@@ -1,0 +1,43 @@
+# Reusable protocol check (isthmos/.github#23). Callers pass protocol-ref; see protocol.yml.
+name: Protocol check
+
+on:
+  workflow_call:
+    inputs:
+      protocol-ref:
+        description: Ref of isthmos/.github to check out when job.workflow_sha or job.workflow_repository is empty.
+        type: string
+        required: false
+        default: develop
+
+jobs:
+  protocol-check:
+    name: Protocol check
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    steps:
+      - name: Check out isthmos/.github at job.workflow_sha
+        if: ${{ job.workflow_sha != '' && job.workflow_repository != '' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .protocol
+
+      - name: Check out isthmos/.github at the protocol-ref input
+        if: ${{ job.workflow_sha == '' || job.workflow_repository == '' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: isthmos/.github
+          ref: ${{ inputs.protocol-ref }}
+          path: .protocol
+
+      # The script reads the body from $GITHUB_EVENT_PATH; it is never interpolated here.
+      - name: Pull request links its issue (AGENTS.md §3.6)
+        run: python3 .protocol/tests/protocol-check/protocol_check.py
+
+      # Empty on purpose: the drift check is added by A-DISTRIB.
+      - name: Drift check
+        run: "true"
