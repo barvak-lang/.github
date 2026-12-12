@@ -64,7 +64,7 @@ MILESTONES = ["Foundations", "v0.1.0-alpha", "v0.2.0-alpha", "v0.3.0-alpha", "v0
 
 # Planned first day of each milestone; the actual start can only be later.
 EARLIEST = {
-    "Foundations": DAY("2027-01-04"),
+    "Foundations": DAY("2026-12-14"),
     "v0.1.0-alpha": DAY("2027-03-08"),
     "v0.2.0-alpha": DAY("2027-08-02"),
     "v0.3.0-alpha": DAY("2027-09-27"),
@@ -80,6 +80,10 @@ PACE = {"Foundations": 2.0, "v0.1.0-alpha": 2.1, "v0.2.0-alpha": 2.1, "v0.3.0-al
 HUMAN_SLOTS_PER_WEEK = 3
 REVIEW_SLOTS = {"default": 1, "type:rfc": 2}          # per agent pull request
 HUMAN_TASK_SLOTS = {"XS": 1, "S": 2, "M": 3, "L": 6}  # per Human task
+
+# Weeks (by their Monday) with a different capacity (decision of 2026-12-11:
+# 1 slot a week from 2026-12-21 to 2027-01-03).
+HUMAN_SLOTS_IN_WEEK = {DAY("2026-12-21"): 1, DAY("2026-12-28"): 1}
 
 # Business days for the human decision after the review of a critical-path RFC.
 DECISION_MARGIN = {"R-PROCESS": 5, "R-COMPLANG": 5, "R-RUSTV01": 5, "R-HEALTHPRIM": 5,
@@ -112,8 +116,9 @@ TASK_SCHEDULE_IN = {"H-SERVICES": "v0.2.0-alpha"}
 START_EARLY = ["C-SCAFFOLD", "C-CI", "S-LEX", "C-INDENT", "X-SKELETON"]
 
 # Tasks that cannot start before a date (decision of 2026-12-10: recalibrate the
-# schedule after 6 weeks of Foundations).
-NOT_BEFORE = {"A-RECAL": DAY("2027-02-15")}
+# schedule after 6 weeks of Foundations; decision of 2026-12-11: Foundations starts on
+# 2026-12-14 and the two holiday weeks do not count, so 2027-02-08).
+NOT_BEFORE = {"A-RECAL": DAY("2027-02-08")}
 
 DATE_FIELDS = ["Start date", "Target date"]
 
@@ -152,13 +157,18 @@ class Human:
     def __init__(self, slots_per_week):
         self.slots_per_week = slots_per_week
         self.used = {}
+        self.capacity = {}
+
+    def capacity_of(self, day):
+        return HUMAN_SLOTS_IN_WEEK.get(monday(day), self.slots_per_week)
 
     def take(self, day, slots):
         """Take `slots` from the week of `day` onwards; return the day the last one is taken
         (`day` itself in its own week, a Monday in a later week)."""
         last = day
         while slots > 0:
-            free = self.slots_per_week - self.used.get(week(day), 0)
+            self.capacity[week(day)] = self.capacity_of(day)
+            free = self.capacity[week(day)] - self.used.get(week(day), 0)
             if free > 0:
                 taken = min(free, slots)
                 self.used[week(day)] = self.used.get(week(day), 0) + taken
@@ -284,9 +294,9 @@ def print_plan(spans, human, done_keys):
             note += "  [starts early]" if item["key"] in START_EARLY else ""
             print(f"  {item['start']} → {item['end']}  {item['size']:>2} {who} "
                   f"{item['key']:<16} {item['title']}{note}")
-    full = sum(1 for used in human.used.values() if used >= HUMAN_SLOTS_PER_WEEK)
+    full = sum(1 for wk, used in human.used.items() if used >= human.capacity[wk])
     print(f"\nHuman: {len(human.used)} weeks with work, {full} of them at full capacity "
-          f"({HUMAN_SLOTS_PER_WEEK} slots a week)")
+          f"({HUMAN_SLOTS_PER_WEEK} slots a week; {len(HUMAN_SLOTS_IN_WEEK)} weeks with their own capacity)")
 
 # ------------------------------------------------------------------ apply
 
