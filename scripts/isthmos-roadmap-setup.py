@@ -529,6 +529,41 @@ task("D-PROTOFIX", ".github", "Foundations", "E-FOUND",
      interfaces=["scripts/isthmos-roadmap-setup.py"],
      verify="python3 scripts/isthmos-roadmap-setup.py --update A-PROTOCHECK,A-DISTRIB; read the rendered bodies of #23, #25 and the two new tasks; read the Ready review comment on #23.")
 
+task("D-REFRULE", ".github", "Foundations", "E-FOUND",
+     "Allow edits to reference/ files listed in an issue's Interfaces", ["type:chore", "area:governance"],
+     size="XS", priority="Medium",
+     context="Decisions of 2026-12-11. AGENTS.md §6 rule 7 forbids any edit under `reference/`, so not even an issue can ask for one. The same task records two lessons learned on isthmos/.github#29: #3 (values a session chooses for the setup script are [MINE]) and #4 (`gh pr edit` fails; labels go through the REST API). Decisions of 2026-12-12, after the two Ready reviews: the wording of FR-1 to FR-3 equals the AGENTS.md text, the §7.3 clarification (FR-5), a Verification made of `grep` commands, and markdownlint moved to its own task (F-MDLINT).",
+     fr=["FR-1: AGENTS.md §6 rule 7 says that files under `reference/` are never edited, \"unless the issue you are working on lists the file by name in its Interfaces. A folder or a glob does not count. Even then, the file is not translated and keeps its original language.\"",
+         "FR-2: AGENTS.md §3.4 says: \"This includes the values you choose when you create issues with the setup script, project fields included: propose them before you run the script, because it applies them on GitHub when it creates the issue.\"",
+         "FR-3: AGENTS.md §8 has the comment \"Labels on a pull request or an issue. `gh pr edit` and `gh issue view` fail: they query the retired classic Projects API. Read and edit issues and pull requests with `gh api`.\" followed by the commands `gh api -X POST repos/isthmos/<repo>/issues/<number>/labels -f \"labels[]=needs:review\"` and `gh api repos/isthmos/<repo>/issues/<number> --jq .body`.",
+         "FR-4: The setup script records this task (D-REFRULE) and the new task F-MDLINT.",
+         "FR-5: AGENTS.md §7.3 adds: \"Setting fields when the setup script creates an issue is not a change of fields; those values follow §3.4.\""],
+     ac=["AC-1: AGENTS.md §6 rule 7 states FR-1.",
+         "AC-2: AGENTS.md §3.4 states FR-2.",
+         "AC-3: AGENTS.md §8 states FR-3.",
+         "AC-4: The setup script has the D-REFRULE and F-MDLINT entries (FR-4).",
+         "AC-5: AGENTS.md §7.3 states FR-5."],
+     scope_out=["markdownlint configuration and fixes (F-MDLINT)"],
+     interfaces=["AGENTS.md (§3.4, §6 rule 7, §7.3, §8)", "scripts/isthmos-roadmap-setup.py (records D-REFRULE and F-MDLINT)"],
+     verify="""# each phrase must sit on one line of AGENTS.md
+grep -cF -e 'unless the issue you are working on lists the file by name in its Interfaces.' -e 'A folder or a glob does not count.' -e 'Even then, the file is not translated and keeps its original language.' AGENTS.md   # AC-1: prints 3
+grep -cF -e 'This includes the values you choose when you create issues with the setup script,' -e 'project fields included: propose them before you run the script' AGENTS.md   # AC-2: prints 2
+grep -cF -e '`gh pr edit` and `gh issue view` fail: they query' -e 'the retired classic Projects API. Read and edit issues and pull requests with `gh api`.' -e 'gh api -X POST repos/isthmos/<repo>/issues/<number>/labels -f "labels[]=needs:review"' -e 'gh api repos/isthmos/<repo>/issues/<number> --jq .body' AGENTS.md   # AC-3: prints 4
+grep -c -e '^task("D-REFRULE"' -e '^task("F-MDLINT"' scripts/isthmos-roadmap-setup.py   # AC-4: prints 2 (entries at the start of a line)
+grep -cF -e 'Setting fields when the setup script creates an issue is not a change of fields;' -e 'those values follow §3.4.' AGENTS.md   # AC-5: prints 2""")
+
+task("F-MDLINT", ".github", "Foundations", "E-FOUND",
+     "Add a markdownlint configuration to .github and fix the existing errors", ["type:chore", "area:ci"],
+     size="XS", priority="Low",
+     context="Decision of 2026-12-12. isthmos/.github has no markdownlint configuration, so `npx markdownlint-cli2` applies the default rules and reports errors in files that already exist (47 in AGENTS.md alone on 2026-12-12). AGENTS.md §6 rule 7 excludes `reference/` from the format check. Found by the first Ready review of isthmos/.github#55.",
+     fr=["FR-1: A markdownlint-cli2 configuration at the root of isthmos/.github that excludes `reference/`.",
+         "FR-2: The Markdown files of isthmos/.github outside `reference/` pass `npx markdownlint-cli2` with that configuration, fixing the existing errors."],
+     ac=["AC-1: `npx markdownlint-cli2` run at the repository root reports no errors.",
+         "AC-2: The configuration excludes `reference/`."],
+     scope_out=["Running markdownlint in CI", "Files under `reference/`", "Other repositories"],
+     interfaces=["markdownlint-cli2 configuration file at the repository root", "Markdown files of isthmos/.github outside reference/"],
+     verify="npx markdownlint-cli2   # at the repository root, with the configuration and its reference/ exclusion: no errors")
+
 epic("E-RFC", "rfcs", "Foundations",
      "Epic: RFC process and recorded decisions", ["type:rfc", "area:governance"],
      goal="Every design decision is written down with its reasoning so humans and agents can rely on it.",
