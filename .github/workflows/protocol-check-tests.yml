@@ -1,10 +1,11 @@
-# Tests of the protocol check script (isthmos/.github#23).
+# Tests of the protocol check and drift check scripts (isthmos/.github#23, #25).
 name: Protocol check tests
 
 on:
   pull_request:
     paths:
       - "tests/protocol-check/**"
+      - "tests/drift-check/**"
       - ".github/workflows/protocol-check*.yml"
 
 jobs:
@@ -20,3 +21,5 @@ jobs:
           persist-credentials: false
       - name: Run the tests
         run: python3 -m unittest discover -s tests/protocol-check
+      - name: Run the drift check tests
+        run: python3 -m unittest discover -s tests/drift-check

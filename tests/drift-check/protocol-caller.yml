@@ -1,0 +1,11 @@
+# Caller of the protocol check in spec, rfcs and isthmos (isthmos/.github#25).
+name: Protocol
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+jobs:
+  protocol:
+    # Provisional: @develop until A-PROTOPIN pins a tag.
+    uses: isthmos/.github/.github/workflows/protocol-check.yml@develop
