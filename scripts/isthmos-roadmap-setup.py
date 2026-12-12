@@ -503,6 +503,20 @@ task("D-TASKKINDS", ".github", "Foundations", "E-FOUND",
      interfaces=["scripts/isthmos-roadmap-setup.py", "AGENTS.md", "docs/decisions/*.md"],
      verify="python3 scripts/isthmos-roadmap-setup.py --update ALL; compare the blocked-by links with the scripts; read the rendered bodies of #64, #59 and #84.")
 
+task("D-SCHEDSTART", ".github", "Foundations", "E-FOUND",
+     "Start Foundations on 2026-12-14 with reduced holiday capacity", ["type:chore", "area:governance"],
+     size="XS", priority="High",
+     context="Decision of 2026-12-11: Foundations starts on Monday 2026-12-14 instead of 2027-01-04. From 2026-12-21 to 2027-01-03 the human reviewer has 1 slot a week instead of 3. The recalibration (A-RECAL) keeps its rule of six weeks of Foundations, not counting the two holiday weeks.",
+     fr=["FR-1: The schedule script starts Foundations on 2026-12-14.",
+         "FR-2: The schedule script gives the weeks that start on 2026-12-21 and 2026-12-28 a capacity of 1 slot; every other week keeps 3.",
+         "FR-3: A-RECAL cannot start before 2027-02-08.",
+         "FR-4: The schedule summary counts a week as full against that week's own capacity.",
+         "FR-5: docs/CONTEXT.md shows the new milestone dates and the recalibration date."],
+     ac=["AC-1: The simulation (`python3 scripts/isthmos-roadmap-schedule.py`) starts Foundations on 2026-12-14 and takes at most 1 review slot in each holiday week.",
+         "AC-2: After a person approves the simulated dates, `--apply` sets the same milestone due dates in the four repositories."],
+     interfaces=["scripts/isthmos-roadmap-schedule.py", "scripts/isthmos-roadmap-setup.py (this task)", "docs/CONTEXT.md"],
+     verify="python3 scripts/isthmos-roadmap-schedule.py   # simulation, shown to a person before --apply")
+
 task("D-READYREVIEW", ".github", "Foundations", "E-FOUND",
      "Add the Ready review rule to AGENTS.md §2", ["type:chore", "area:governance"],
      size="XS", priority="High",
