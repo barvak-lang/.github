@@ -25,6 +25,7 @@ jobs:
           repository: ${{ job.workflow_repository }}
           ref: ${{ job.workflow_sha }}
           path: .protocol
+          persist-credentials: false
 
       - name: Check out isthmos/.github at the protocol-ref input
         if: ${{ job.workflow_sha == '' || job.workflow_repository == '' }}
@@ -33,6 +34,7 @@ jobs:
           repository: isthmos/.github
           ref: ${{ inputs.protocol-ref }}
           path: .protocol
+          persist-credentials: false
 
       # The script reads the body from $GITHUB_EVENT_PATH; it is never interpolated here.
       - name: Pull request links its issue (AGENTS.md §3.6)
