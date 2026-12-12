@@ -566,17 +566,45 @@ grep -cF -e '`gh pr edit` and `gh issue view` fail: they query' -e 'the retired 
 grep -c -e '^task("D-REFRULE"' -e '^task("F-MDLINT"' scripts/isthmos-roadmap-setup.py   # AC-4: prints 2 (entries at the start of a line)
 grep -cF -e 'Setting fields when the setup script creates an issue is not a change of fields;' -e 'those values follow §3.4.' AGENTS.md   # AC-5: prints 2""")
 
+task("D-MDLINTFIX", ".github", "Foundations", "E-FOUND",
+     "Roadmap scripts: correct the markdownlint task and add the Verification-run rule", ["type:chore", "area:governance"],
+     size="XS", priority="Medium",
+     context="Decisions of 2026-12-12. The first Ready review of isthmos/.github#57 (F-MDLINT) found five blocking problems, among them a Verification command that lints nothing (https://github.com/isthmos/.github/issues/57#issuecomment-7656442535). Lesson learned #6 on isthmos/.github#29: the session that writes a task runs each Verification command once before it creates the issue.",
+     fr=["FR-1: The F-MDLINT entry of the setup script states the configuration (`.markdownlint-cli2.jsonc`, MD013 at 120 without code blocks or tables, MD060 off, `**/reference/**` ignored), the per-file `markdownlint-disable-file` comments for MD041 and MD033, the files where the remaining errors are fixed, the version pinned in the command without `package.json`, the blocked-by link to isthmos/.github#51, the label `area:governance` instead of `area:ci`, and a Verification that runs `npx markdownlint-cli2@0.24.2 \"**/*.md\"`.",
+         "FR-2: AGENTS.md §2 says, just before the Ready review paragraph: \"The session that writes a Task runs each Verification command once before it creates the issue, and confirms that the command does what it says.\"",
+         "FR-3: The setup script records this task (D-MDLINTFIX)."],
+     ac=["AC-1: The body of isthmos/.github#57 on GitHub matches the F-MDLINT entry after `--update F-MDLINT`, it is blocked by isthmos/.github#51, and its labels are `type:chore` and `area:governance`.",
+         "AC-2: AGENTS.md §2 states FR-2.",
+         "AC-3: The setup script has the D-MDLINTFIX entry (FR-3).",
+         "AC-4: A fresh session has reviewed isthmos/.github#57 against AGENTS.md §2 and recorded the review as a comment on it."],
+     scope_out=["Implementing F-MDLINT (the configuration and the file fixes)"],
+     interfaces=["scripts/isthmos-roadmap-setup.py (F-MDLINT and D-MDLINTFIX entries)", "AGENTS.md (§2)"],
+     verify="""grep -cF -e 'The session that writes a Task runs each Verification command once before it creates the issue,' -e 'and confirms that the command does what it says.' AGENTS.md   # AC-2: prints 2
+grep -c -e '^task("D-MDLINTFIX"' scripts/isthmos-roadmap-setup.py   # AC-3: prints 1
+gh api repos/isthmos/.github/issues/57 --jq '[.labels[].name] | sort | join(",")'   # AC-1: area:governance,type:chore
+gh api repos/isthmos/.github/issues/57/dependencies/blocked_by --jq '.[].number'   # AC-1: 51""")
+
 task("F-MDLINT", ".github", "Foundations", "E-FOUND",
-     "Add a markdownlint configuration to .github and fix the existing errors", ["type:chore", "area:ci"],
-     size="XS", priority="Low",
-     context="Decision of 2026-12-12. isthmos/.github has no markdownlint configuration, so `npx markdownlint-cli2` applies the default rules and reports errors in files that already exist (47 in AGENTS.md alone on 2026-12-12). AGENTS.md §6 rule 7 excludes `reference/` from the format check. Found by the first Ready review of isthmos/.github#55.",
-     fr=["FR-1: A markdownlint-cli2 configuration at the root of isthmos/.github that excludes `reference/`.",
-         "FR-2: The Markdown files of isthmos/.github outside `reference/` pass `npx markdownlint-cli2` with that configuration, fixing the existing errors."],
-     ac=["AC-1: `npx markdownlint-cli2` run at the repository root reports no errors.",
-         "AC-2: The configuration excludes `reference/`."],
-     scope_out=["Running markdownlint in CI", "Files under `reference/`", "Other repositories"],
-     interfaces=["markdownlint-cli2 configuration file at the repository root", "Markdown files of isthmos/.github outside reference/"],
-     verify="npx markdownlint-cli2   # at the repository root, with the configuration and its reference/ exclusion: no errors")
+     "Add a markdownlint configuration to .github and fix the existing errors", ["type:chore", "area:governance"],
+     size="XS", priority="Low", blocked_by=["D-SCHEDSTART"],
+     context="Decisions of 2026-12-12, after the first Ready review of this task. isthmos/.github has no markdownlint configuration: `npx markdownlint-cli2@0.24.2 \"**/*.md\"` with the default rules reports 260 issues in 8 files on `develop` at 8f182a3 (2026-12-12), most of them MD013 (line length, 202) and MD060 (table column style, 34). With the configuration of FR-1, 27 remain: 2 MD041 and 2 MD033 (FR-2), 3 MD013 (FR-4), and 20 MD032, MD022 and MD012 (FR-3). Applying FR-1 to FR-4 on a copy of that commit gave `Summary: 0 issues` with exit code 0, and the words of `docs/CONTEXT.md` did not change. AGENTS.md §6 rule 7 excludes `reference/` from the format check. isthmos/.github#51 changed `docs/CONTEXT.md` and is listed as a dependency.",
+     fr=["FR-1: `.markdownlint-cli2.jsonc` at the repository root sets MD013 to `line_length: 120` with `code_blocks: false` and `tables: false`, disables MD060, and has `**/reference/**` in `ignores`. No other rule is changed in the configuration.",
+         "FR-2: MD041 is disabled only in `CLAUDE.md` and `.github/pull_request_template.md`, and MD033 only in `.github/pull_request_template.md`, with a `<!-- markdownlint-disable-file ... -->` comment on the first line of each file (markdownlint-cli2 has no per-file setting in the configuration).",
+         "FR-3: The MD032, MD022 and MD012 errors are fixed in the files (blank lines around lists and headings, no repeated blank lines), without changing their wording.",
+         "FR-4: Lines longer than 120 characters outside code blocks and tables are wrapped, without changing their wording: three on `develop` at 8f182a3, one in `.github/pull_request_template.md` and two in `docs/CONTEXT.md`.",
+         "FR-5: The dated records in `docs/decisions/` may be reflowed (FR-3, FR-4) but their content does not change."],
+     nfr=["NFR-1: The markdownlint-cli2 version is pinned in the command (`markdownlint-cli2@0.24.2`); no `package.json` is added."],
+     ac=["AC-1: `npx markdownlint-cli2@0.24.2 \"**/*.md\"` at the repository root exits with code 0 and prints `Summary: 0 issues`, after merging the current `develop` into the branch.",
+         "AC-2: A temporary `reference/x.md` with a known error is not linted: the command still prints `Summary: 0 issues` and the file count does not change. The temporary file is not committed.",
+         "AC-3: `.markdownlint-cli2.jsonc` matches FR-1, and only `CLAUDE.md` and `.github/pull_request_template.md` have a `markdownlint-disable-file` comment, as in FR-2."],
+     scope_out=["Running markdownlint in CI", "Files under `reference/`", "Other repositories", "Non-Markdown files such as `.github/ISSUE_TEMPLATE/*.yml`"],
+     interfaces=[".markdownlint-cli2.jsonc (new, repository root)", "AGENTS.md", "CLAUDE.md", "README.md", "docs/CONTEXT.md", ".github/pull_request_template.md", "docs/decisions/2026-12-09-agent-specialization-and-rust-target.md", "docs/decisions/2026-12-11-design-vision-review.md", "docs/decisions/2026-12-11-fhir-version-support.md"],
+     verify="""git fetch origin && git merge origin/develop
+npx markdownlint-cli2@0.24.2 "**/*.md"; echo "exit=$?"   # AC-1: Summary: 0 issues, exit=0
+mkdir -p reference && printf 'x\\n\\n\\n# bad\\n' > reference/x.md
+npx markdownlint-cli2@0.24.2 "**/*.md"; echo "exit=$?"   # AC-2: same file count, Summary: 0 issues, exit=0
+rm -r reference
+cat .markdownlint-cli2.jsonc; grep -rl 'markdownlint-disable-file' --include='*.md' .   # AC-3: only CLAUDE.md and .github/pull_request_template.md""")
 
 epic("E-RFC", "rfcs", "Foundations",
      "Epic: RFC process and recorded decisions", ["type:rfc", "area:governance"],
