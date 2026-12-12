@@ -73,9 +73,10 @@ Fields: Status, Type (native issue type), Executor, Size, Priority, Start date, 
    on GitHub or commit it. While you wait: if the proposal is necessary to complete the
    task, apply the stop rule (section 5); if it is optional, finish the task without it and
    list it in the "Proposals [MINE]" section of the pull request.
-   This includes the values you pass to the setup script when you create issues (priority,
-   size, labels, milestone, parent epic, dependencies): propose them before you run the
-   script, because it applies them on GitHub when it creates the issue.
+   This includes the values you choose for the setup script when you create issues
+   (priority, size, labels, milestone, parent epic, dependencies, and the project fields
+   Executor, Size, Priority and Agent role): propose them before you run the script,
+   because it applies them on GitHub when it creates the issue.
 5. **Verify** with the commands in the Verification section. Run them; do not assume.
 6. **Open a pull request into `develop`** using the repository template:
    - the body contains `Closes isthmos/<repo>#<number>`;
@@ -139,8 +140,9 @@ Typical triggers:
    except files under `reference/` (rule 7).
 6. **Small commits** that say what changed, why, and how it was verified.
 7. **`reference/` is source material.** Files under `reference/` keep their original
-   language, are excluded from the format check (markdownlint) and are never edited unless
-   an issue lists the file in its Interfaces.
+   language, are excluded from the format check (markdownlint) and are never edited, unless
+   the issue you are working on lists the file by name in its Interfaces (a folder
+   or a glob does not count). Even then, the file is not translated and keeps its language.
 
 ## 7. Never
 
@@ -167,8 +169,10 @@ gh project field-list 1 --owner isthmos --format json \
 git fetch origin
 git worktree add ../<repo>-issue-<number> -b feature/issue-<number>-<slug> origin/develop
 
-# Labels on a pull request (`gh pr edit` fails: it queries the retired classic Projects API)
+# Labels on a pull request or an issue. `gh pr edit` and `gh issue view` fail: they query
+# the retired classic Projects API. Read and edit issues and pull requests with `gh api`.
 gh api -X POST repos/isthmos/<repo>/issues/<number>/labels -f "labels[]=needs:review"
+gh api repos/isthmos/<repo>/issues/<number> --jq .body
 
 # Set Status on an item
 gh project item-edit --id <item-id> --project-id <project-id> \
