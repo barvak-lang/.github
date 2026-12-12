@@ -1,0 +1,6 @@
+{
+  "pull_request": {
+    "number": 1,
+    "body": "## Linked issue\n\n$(touch /tmp/pwned) `rm -rf ~` ${{ github.token }}\n"
+  }
+}

@@ -1,0 +1,12 @@
+# Caller of the protocol check in isthmos/.github (isthmos/.github#23).
+name: Protocol
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+jobs:
+  protocol:
+    uses: ./.github/workflows/protocol-check.yml
+    with:
+      protocol-ref: ${{ github.event.pull_request.head.sha }}
