@@ -73,10 +73,9 @@ Fields: Status, Type (native issue type), Executor, Size, Priority, Start date, 
    on GitHub or commit it. While you wait: if the proposal is necessary to complete the
    task, apply the stop rule (section 5); if it is optional, finish the task without it and
    list it in the "Proposals [MINE]" section of the pull request.
-   This includes the values you choose for the setup script when you create issues
-   (priority, size, labels, milestone, parent epic, dependencies, and the project fields
-   Executor, Size, Priority and Agent role): propose them before you run the script,
-   because it applies them on GitHub when it creates the issue.
+   This includes the values you choose when you create issues with the setup script,
+   project fields included: propose them before you run the script, because it applies
+   them on GitHub when it creates the issue.
 5. **Verify** with the commands in the Verification section. Run them; do not assume.
 6. **Open a pull request into `develop`** using the repository template:
    - the body contains `Closes isthmos/<repo>#<number>`;
@@ -140,15 +139,18 @@ Typical triggers:
    except files under `reference/` (rule 7).
 6. **Small commits** that say what changed, why, and how it was verified.
 7. **`reference/` is source material.** Files under `reference/` keep their original
-   language, are excluded from the format check (markdownlint) and are never edited, unless
-   the issue you are working on lists the file by name in its Interfaces (a folder
-   or a glob does not count). Even then, the file is not translated and keeps its language.
+   language, are excluded from the format check (markdownlint) and are never edited,
+   unless the issue you are working on lists the file by name in its Interfaces.
+   A folder or a glob does not count.
+   Even then, the file is not translated and keeps its original language.
 
 ## 7. Never
 
 1. Never push directly to `main` or `develop`.
 2. Never merge, close or reopen issues or pull requests you did not create for the task.
 3. Never change project fields other than Status, or labels other than those named here.
+   Setting fields when the setup script creates an issue is not a change of fields;
+   those values follow §3.4.
 4. Never add a runtime dependency without an accepted RFC.
 5. Never edit another agent's branch.
 6. Never apply on GitHub, or commit, an addition of your own (`[MINE]`) before a human

@@ -532,19 +532,25 @@ task("D-PROTOFIX", ".github", "Foundations", "E-FOUND",
 task("D-REFRULE", ".github", "Foundations", "E-FOUND",
      "Allow edits to reference/ files listed in an issue's Interfaces", ["type:chore", "area:governance"],
      size="XS", priority="Medium",
-     context="Decisions of 2026-12-11. AGENTS.md §6 rule 7 forbids any edit under `reference/`, so not even an issue can ask for one. The same task records two lessons learned on isthmos/.github#29: #3 (values a session chooses for the setup script are [MINE]) and #4 (`gh pr edit` fails; labels go through the REST API). Decisions of 2026-12-12, after the first Ready review: the wording of FR-1 to FR-3, a Verification made of one `grep` per AC, and markdownlint moved to its own task (F-MDLINT).",
-     fr=["FR-1: AGENTS.md §6 rule 7: files under `reference/` are never edited, unless the issue being worked on lists the file by name in its Interfaces; a folder or a glob does not count. Even then, the file is not translated and keeps its original language.",
-         "FR-2: AGENTS.md §3.4: the values the session chooses for the setup script when it creates issues (priority, size, labels, milestone, parent epic, dependencies, and the project fields Executor, Size, Priority and Agent role) are [MINE] and are proposed before the script runs.",
-         "FR-3: AGENTS.md §8: the REST commands to set labels on pull requests and issues and to read an issue or pull request, with the reason: `gh pr edit` and `gh issue view` fail because they query the retired classic Projects API, so issues and pull requests are read and edited with `gh api`.",
-         "FR-4: The setup script records this task (D-REFRULE) and the new task F-MDLINT."],
+     context="Decisions of 2026-12-11. AGENTS.md §6 rule 7 forbids any edit under `reference/`, so not even an issue can ask for one. The same task records two lessons learned on isthmos/.github#29: #3 (values a session chooses for the setup script are [MINE]) and #4 (`gh pr edit` fails; labels go through the REST API). Decisions of 2026-12-12, after the two Ready reviews: the wording of FR-1 to FR-3 equals the AGENTS.md text, the §7.3 clarification (FR-5), a Verification made of `grep` commands, and markdownlint moved to its own task (F-MDLINT).",
+     fr=["FR-1: AGENTS.md §6 rule 7 says that files under `reference/` are never edited, \"unless the issue you are working on lists the file by name in its Interfaces. A folder or a glob does not count. Even then, the file is not translated and keeps its original language.\"",
+         "FR-2: AGENTS.md §3.4 says: \"This includes the values you choose when you create issues with the setup script, project fields included: propose them before you run the script, because it applies them on GitHub when it creates the issue.\"",
+         "FR-3: AGENTS.md §8 has the comment \"Labels on a pull request or an issue. `gh pr edit` and `gh issue view` fail: they query the retired classic Projects API. Read and edit issues and pull requests with `gh api`.\" followed by the commands `gh api -X POST repos/isthmos/<repo>/issues/<number>/labels -f \"labels[]=needs:review\"` and `gh api repos/isthmos/<repo>/issues/<number> --jq .body`.",
+         "FR-4: The setup script records this task (D-REFRULE) and the new task F-MDLINT.",
+         "FR-5: AGENTS.md §7.3 adds: \"Setting fields when the setup script creates an issue is not a change of fields; those values follow §3.4.\""],
      ac=["AC-1: AGENTS.md §6 rule 7 states FR-1.",
          "AC-2: AGENTS.md §3.4 states FR-2.",
-         "AC-3: AGENTS.md §8 states FR-3."],
+         "AC-3: AGENTS.md §8 states FR-3.",
+         "AC-4: The setup script has the D-REFRULE and F-MDLINT entries (FR-4).",
+         "AC-5: AGENTS.md §7.3 states FR-5."],
      scope_out=["markdownlint configuration and fixes (F-MDLINT)"],
-     interfaces=["AGENTS.md", "scripts/isthmos-roadmap-setup.py (records D-REFRULE and F-MDLINT)"],
-     verify="""grep -cF -e 'the issue you are working on lists the file by name in its Interfaces' -e 'the file is not translated and keeps its language' AGENTS.md   # AC-1: prints 2
-grep -cF -e 'values you choose for the setup script' -e 'Executor, Size, Priority and Agent role' AGENTS.md   # AC-2: prints 2
-grep -cF -e '`gh pr edit` and `gh issue view` fail' -e 'gh api -X POST repos/isthmos/<repo>/issues/<number>/labels' -e 'gh api repos/isthmos/<repo>/issues/<number> --jq .body' AGENTS.md   # AC-3: prints 3""")
+     interfaces=["AGENTS.md (§3.4, §6 rule 7, §7.3, §8)", "scripts/isthmos-roadmap-setup.py (records D-REFRULE and F-MDLINT)"],
+     verify="""# each phrase must sit on one line of AGENTS.md
+grep -cF -e 'unless the issue you are working on lists the file by name in its Interfaces.' -e 'A folder or a glob does not count.' -e 'Even then, the file is not translated and keeps its original language.' AGENTS.md   # AC-1: prints 3
+grep -cF -e 'This includes the values you choose when you create issues with the setup script,' -e 'project fields included: propose them before you run the script' AGENTS.md   # AC-2: prints 2
+grep -cF -e '`gh pr edit` and `gh issue view` fail: they query' -e 'the retired classic Projects API. Read and edit issues and pull requests with `gh api`.' -e 'gh api -X POST repos/isthmos/<repo>/issues/<number>/labels -f "labels[]=needs:review"' -e 'gh api repos/isthmos/<repo>/issues/<number> --jq .body' AGENTS.md   # AC-3: prints 4
+grep -c -e '^task("D-REFRULE"' -e '^task("F-MDLINT"' scripts/isthmos-roadmap-setup.py   # AC-4: prints 2 (entries at the start of a line)
+grep -cF -e 'Setting fields when the setup script creates an issue is not a change of fields;' -e 'those values follow §3.4.' AGENTS.md   # AC-5: prints 2""")
 
 task("F-MDLINT", ".github", "Foundations", "E-FOUND",
      "Add a markdownlint configuration to .github and fix the existing errors", ["type:chore", "area:ci"],
