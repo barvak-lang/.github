@@ -164,9 +164,9 @@ DOCS = {
                  verify="Review the rendered Markdown on GitHub; run `npx markdownlint-cli2 \"**/*.md\"`."),
 }
 
-# Agent tasks in isthmos that change no code: they use the .github documentation profile
-# (decision of 2026-12-12: the copy of the synced files).
-NO_CODE_TASKS = {"A-COPY-ISTHMOS"}
+# Agent tasks that change no code and write no chapter or RFC: they use the .github documentation
+# profile (decision of 2026-12-12: the copies of the synced files).
+NO_CODE_TASKS = {"A-COPY-SPEC", "A-COPY-RFCS", "A-COPY-ISTHMOS"}
 
 # Human tasks: no build requirements, no CHANGELOG, no pull request.
 HUMAN_VERIFY = "Read the decision recorded on this issue."
@@ -315,26 +315,27 @@ task("A-PUSHHARDEN", ".github", "Foundations", "E-AGENTSPEC",
 task("A-DISTRIB", ".github", "Foundations", "E-AGENTSPEC",
      "Drift check for the files synced from isthmos/.github", ["type:chore", "area:governance", "area:ci"],
      size="M", priority="High", blocked_by=["A-PROTOCHECK", "A-PUSHGUARD"],
-     context="Claude Code and Codex read the instructions of the repository they work in, and the private repositories do not inherit the organization's issue forms. Decision of 2026-12-09: no GitHub App and no secrets; copies are updated by normal pull requests and a CI drift check detects differences. Decisions of 2026-12-12, after the first Ready review (https://github.com/isthmos/.github/issues/25#issuecomment-7658066784): this task is split. It keeps, in isthmos/.github, the drift check and its step in the protocol check; A-COPY-SPEC, A-COPY-RFCS and A-COPY-ISTHMOS copy the files to each repository, each blocked by this task, so the drift step exists before the copies are checked. The drift check compares against the isthmos/.github files checked out in `.protocol/`, that is, the ref the workflow was called with (`develop` today, the tag of A-PROTOPIN later). This task also removes the `.pyc` files committed with A-PROTOCHECK.",
-     fr=["FR-1: `tests/drift-check/drift_check.py`, a Python 3 script that uses only the standard library, compares the files of the calling repository with those of isthmos/.github in `.protocol/` and fails when a synced file is missing or differs, printing the diff and how to fix it. Synced files: the common block of AGENTS.md, that is, the whole AGENTS.md of isthmos/.github between the lines `<!-- BEGIN isthmos contract: synced from isthmos/.github, do not edit -->` and `<!-- END isthmos contract -->`; CLAUDE.md; `.github/ISSUE_TEMPLATE/*`; `.github/pull_request_template.md`; `.githooks/pre-push`; `.claude/settings.json`; `.claude/hooks/*`; `agents/roles/*.md`; `.claude/agents/*.md`. Every such file in isthmos/.github must exist, identical, in the calling repository.",
+     context="Claude Code and Codex read the instructions of the repository they work in, and the private repositories do not inherit the organization's issue forms. Decision of 2026-12-09: no GitHub App and no secrets; copies are updated by normal pull requests and a CI drift check detects differences. Decisions of 2026-12-12, after the first Ready review (https://github.com/isthmos/.github/issues/25#issuecomment-7658066784): this task is split. It keeps, in isthmos/.github, the drift check and its steps in the protocol check; A-COPY-SPEC, A-COPY-RFCS and A-COPY-ISTHMOS copy the files to each repository, each blocked by this task. The drift check compares against the isthmos/.github files checked out in `.protocol/`, that is, the ref the workflow was called with (`develop` today, the tag of A-PROTOPIN later). There is no plan B: if a private repository cannot call the reusable workflow, A-COPY-SPEC applies the stop rule. The drift steps are skipped in isthmos/.github, so they first run for real in the copy pull requests. This task also removes the `.pyc` files committed with A-PROTOCHECK. Decisions of 2026-12-12, after the second Ready review (https://github.com/isthmos/.github/issues/25#issuecomment-7658420492): extra files are accepted, the executable bit is compared, and the drift steps run even when an earlier step failed.",
+     fr=["FR-1: `tests/drift-check/drift_check.py`, a Python 3 script that uses only the standard library, checks the calling repository against isthmos/.github and fails when a synced file is missing or differs, printing the diff and how to fix it: (a) the calling repository's AGENTS.md starts with the line `<!-- BEGIN isthmos contract: synced from isthmos/.github, do not edit -->`, and the text between that line and the line `<!-- END isthmos contract -->` equals the whole AGENTS.md of `.protocol/`; the text after the end marker is not compared; (b) every file of `.protocol/` among `CLAUDE.md`, `.github/ISSUE_TEMPLATE/*`, `.github/pull_request_template.md`, `.githooks/pre-push`, `.claude/settings.json`, `.claude/hooks/*`, `agents/roles/*.md` and `.claude/agents/*.md` exists in the calling repository with the same content and the same executable bit; (c) extra files of the calling repository in those folders are accepted.",
          "FR-2: `tests/drift-check/protocol-caller.yml` is the expected `.github/workflows/protocol.yml` of spec, rfcs and isthmos: it calls `isthmos/.github/.github/workflows/protocol-check.yml@develop` on the five event types of A-PROTOCHECK, with a comment marking that reference as provisional until A-PROTOPIN. The script fails when the caller of the calling repository differs from it.",
-         "FR-3: The script never compares `.github/workflows/protocol-check.yml`: under plan B a repository carries its own copy, which differs from that of isthmos/.github.",
-         "FR-4: The drift step of `.github/workflows/protocol-check.yml` checks out the calling repository with `actions/checkout` pinned by SHA (`persist-credentials: false`) into the path `.caller`, and runs `python3 .protocol/tests/drift-check/drift_check.py`. The step has `if: github.repository != 'isthmos/.github'`, because isthmos/.github is the source.",
+         "FR-3: Without arguments the script reads `.protocol` and `.caller` relative to the working directory; `--protocol <dir>` and `--caller <dir>` override them, for the tests. Exit codes: 0 when nothing differs, 1 when something differs, 2 when a directory is missing or the arguments are wrong.",
+         "FR-4: The drift check in `.github/workflows/protocol-check.yml` is two steps that replace the empty `Drift check` step: one checks out the calling repository with `actions/checkout` pinned by SHA (`persist-credentials: false`) into the path `.caller`, and one runs `python3 .protocol/tests/drift-check/drift_check.py`. Both steps have `if: always() && github.repository != 'isthmos/.github'`: they run even when the link check failed, and isthmos/.github, the source, skips them.",
          "FR-5: Tests in `tests/drift-check/` (`unittest`) with sample trees, and `.github/workflows/protocol-check-tests.yml` also runs them: its paths filter adds `tests/drift-check/**` and it runs `python3 -m unittest discover -s tests/drift-check`.",
          "FR-6: `__pycache__/` is added to `.gitignore`, and the `.pyc` files in `tests/protocol-check/__pycache__/` are deleted."],
      nfr=["NFR-1: No secrets and no GitHub App; the check reads only what the two checkouts bring.",
           "NFR-2: The NFRs of A-PROTOCHECK still hold for the job: `timeout-minutes: 2`, `permissions: contents: read`, no action other than `actions/checkout` pinned by SHA, and no `${{ github.event.* }}` text interpolated in a `run:` step."],
-     ac=["AC-1: `python3 -m unittest discover -s tests/drift-check` passes with these cases: an identical copy passes; an edited line inside the common block fails; missing markers fail; a missing or different file of FR-1 fails, including a role file present only in isthmos/.github; a caller different from `protocol-caller.yml` fails; a different `.github/workflows/protocol-check.yml` in the calling repository is ignored; the text after the end marker is not compared.",
-         "AC-2: Reading `protocol-check.yml` shows the drift step of FR-4, with its `if:` and the checkout into `.caller`, and NFR-2.",
-         "AC-3: On this task's own pull request in isthmos/.github, the protocol check passes and the drift step is skipped; `Protocol check tests` ran and passed.",
+     ac=["AC-1: `python3 -m unittest discover -s tests/drift-check` passes with these cases: an identical copy passes (exit 0); an edited line inside the common block fails (exit 1); an AGENTS.md that does not start with the begin marker, or lacks the end marker, fails; a missing or different file of FR-1 (b) fails, including a role file present only in isthmos/.github; a different executable bit fails; an extra file in a synced folder passes; a caller different from `protocol-caller.yml` fails; the text after the end marker is not compared; a missing directory exits 2.",
+         "AC-2: Reading `protocol-check.yml` shows the two steps of FR-4, each with its `if:`, the checkout into `.caller`, and NFR-2.",
+         "AC-3: On this task's own pull request in isthmos/.github, the protocol check passes and its run shows the two drift steps as skipped; `Protocol check tests` ran and passed.",
          "AC-4: `.gitignore` has the line `__pycache__/` and no `.pyc` file is tracked."],
-     scope_out=["Copying the files to spec, rfcs and isthmos (A-COPY-SPEC, A-COPY-RFCS, A-COPY-ISTHMOS)", "Pinning the callers to a tag (A-PROTOPIN)", "Automatic synchronization", "Links in AGENTS.md to files that exist only in isthmos/.github (accepted, decision of 2026-12-12)", "Running the drift check on events other than pull requests"],
-     interfaces=["tests/drift-check/ (drift_check.py, its tests, sample trees, protocol-caller.yml)", ".github/workflows/protocol-check.yml (drift step and the checkout of the calling repository)", ".github/workflows/protocol-check-tests.yml (paths filter and drift tests)", ".gitignore", "tests/protocol-check/__pycache__/ (deleted)"],
+     scope_out=["Copying the files to spec, rfcs and isthmos (A-COPY-SPEC, A-COPY-RFCS, A-COPY-ISTHMOS)", "A plan B for private repositories (removed; A-COPY-SPEC applies the stop rule if the call fails)", "Pinning the callers to a tag (A-PROTOPIN)", "Automatic synchronization", "Links in AGENTS.md to files that exist only in isthmos/.github (accepted, decision of 2026-12-12)", "Running the drift check on events other than pull requests"],
+     interfaces=["tests/drift-check/ (drift_check.py, its tests, sample trees, protocol-caller.yml)", ".github/workflows/protocol-check.yml (the two drift steps, replacing the empty one)", ".github/workflows/protocol-check-tests.yml (paths filter and drift tests)", ".gitignore", "tests/protocol-check/__pycache__/ (deleted)"],
      verify="""python3 -m unittest discover -s tests/drift-check   # AC-1
-grep -n -e "github.repository != 'isthmos/.github'" -e 'path: .caller' -e 'drift_check.py' .github/workflows/protocol-check.yml   # AC-2: three matches, then read the step
-gh pr checks <pr> -R isthmos/.github   # AC-3: protocol / Protocol check and Protocol check tests pass; the drift step shows as skipped in the run
-grep -c 'tests/drift-check' .github/workflows/protocol-check-tests.yml   # AC-3: 2 (paths filter and test command)
-grep -qx '__pycache__/' .gitignore && git ls-files '*.pyc' | wc -l   # AC-4: prints 0""")
+for p in "github.repository != 'isthmos/.github'" 'always()' 'path: .caller' 'drift_check.py'; do grep -qF "$p" .github/workflows/protocol-check.yml || echo "MISSING $p"; done   # AC-2: prints nothing; then read the two steps
+gh pr checks <pr> -R isthmos/.github   # AC-3: protocol / Protocol check and Protocol check tests pass
+gh run view "$(gh run list -R isthmos/.github --branch <branch> --workflow Protocol --limit 1 --json databaseId --jq '.[0].databaseId')" -R isthmos/.github --json jobs --jq '.jobs[].steps[] | "\\(.name) \\(.conclusion)"'   # AC-3: the two drift steps show skipped
+for p in 'tests/drift-check/**' 'unittest discover -s tests/drift-check'; do grep -qF "$p" .github/workflows/protocol-check-tests.yml || echo "MISSING $p"; done   # AC-3: prints nothing
+grep -qx '__pycache__/' .gitignore || echo "MISSING __pycache__/ in .gitignore"; git ls-files '*.pyc' | wc -l   # AC-4: prints 0 and nothing else""")
 
 _COPY_FILES = ["CLAUDE.md", ".github/ISSUE_TEMPLATE/bug.yml", ".github/ISSUE_TEMPLATE/config.yml",
                ".github/ISSUE_TEMPLATE/epic.yml", ".github/ISSUE_TEMPLATE/rfc.yml", ".github/ISSUE_TEMPLATE/task.yml",
@@ -346,13 +347,15 @@ _COPY_CHECK = (
     "test -x .githooks/pre-push && test -x .claude/hooks/block-protected-push.sh || echo \"NOT EXECUTABLE\"   # AC-1: prints nothing\n"
     "cmp -s ../isthmos-github-ref/tests/drift-check/protocol-caller.yml .github/workflows/protocol.yml || echo \"DIFF .github/workflows/protocol.yml\"   # AC-2: prints nothing\n"
     "sed -n '/^<!-- BEGIN isthmos contract: synced from isthmos\\/.github, do not edit -->$/,/^<!-- END isthmos contract -->$/p' AGENTS.md | sed '1d;$d' | cmp -s - ../isthmos-github-ref/AGENTS.md || echo \"DIFF AGENTS.md common block\"   # AC-1: prints nothing\n"
-    "awk 'f && NF {print; exit} /^<!-- END isthmos contract -->$/ {f=1}' AGENTS.md   # AC-1: prints None yet.\n"
-    "gh pr checks <pr> -R isthmos/{repo}   # AC-3: protocol / Protocol check passes, drift step included\n"
-    "# AC-4: from a branch based on the feature branch, open a throwaway draft pull request with the feature branch as its base that changes one line inside the common block of AGENTS.md; `gh pr checks <throwaway-pr> -R isthmos/{repo}` shows the drift step failing; close the throwaway pull request and delete its branch.\n"
+    "awk 'f && NF {print; if (++n == 2) exit} /^<!-- END isthmos contract -->$/ {f=1}' AGENTS.md   # AC-1: prints the heading of FR-1 and None yet.\n"
+    "gh pr checks <pr> -R isthmos/{repo}   # AC-3: protocol / Protocol check passes\n"
+    "gh run view \"$(gh run list -R isthmos/{repo} --branch <branch> --workflow Protocol --limit 1 --json databaseId --jq '.[0].databaseId')\" -R isthmos/{repo} --json jobs --jq '.jobs[].steps[] | \"\\(.name) \\(.conclusion)\"'   # AC-3: the two drift steps show success\n"
+    "# AC-4: from a branch based on the feature branch, open a throwaway draft pull request with the feature branch as its base, a body that contains `Closes isthmos/{repo}#<this issue>` (so the link check passes; the base is not the default branch, so nothing is closed), and one changed line inside the common block of AGENTS.md; the run of the throwaway pull request (same `gh run view` command, with its branch) shows the drift step failing; close the throwaway pull request and delete its branch.\n"
     "# AC-5 is verified by a person in the pull request review: in a Claude Code session in this repository, /memory shows AGENTS.md loaded through CLAUDE.md.")
-for _repo, _key, _next in [("spec", "A-COPY-SPEC", "S-OUTLINE"), ("rfcs", "A-COPY-RFCS", "R-PROCESS"),
-                           ("isthmos", "A-COPY-ISTHMOS", "C-SCAFFOLD")]:
-    _fr = [f"FR-1: AGENTS.md is the line `<!-- BEGIN isthmos contract: synced from isthmos/.github, do not edit -->`, then the whole AGENTS.md of isthmos/.github@develop unchanged, then the line `<!-- END isthmos contract -->`; after the end marker comes the section specific to isthmos/{_repo}, which starts with the line `None yet.`",
+for _repo, _key, _next, _blockers in [("spec", "A-COPY-SPEC", "S-OUTLINE", ["A-DISTRIB"]),
+                                      ("rfcs", "A-COPY-RFCS", "R-PROCESS", ["A-DISTRIB", "A-COPY-SPEC"]),
+                                      ("isthmos", "A-COPY-ISTHMOS", "C-SCAFFOLD", ["A-DISTRIB", "A-COPY-SPEC"])]:
+    _fr = [f"FR-1: AGENTS.md is the line `<!-- BEGIN isthmos contract: synced from isthmos/.github, do not edit -->`, then the whole AGENTS.md of isthmos/.github@develop unchanged, then the line `<!-- END isthmos contract -->`; after the end marker comes the section specific to isthmos/{_repo}: the heading `## Rules specific to isthmos/{_repo}` followed by the line `None yet.`",
            "FR-2: These files are identical copies of those of isthmos/.github@develop, with the same executable bit: " + ", ".join(f"`{f}`" for f in _COPY_FILES) + ".",
            "FR-3: `.github/workflows/protocol.yml` is an identical copy of `tests/drift-check/protocol-caller.yml` of isthmos/.github@develop: it calls the protocol check at `@develop`, marked as provisional until A-PROTOPIN."]
     _ac = ["AC-1: AGENTS.md and the files of FR-2 match isthmos/.github@develop as FR-1 and FR-2 say.",
@@ -365,17 +368,20 @@ for _repo, _key, _next in [("spec", "A-COPY-SPEC", "S-OUTLINE"), ("rfcs", "A-COP
                 f"It replaces the copy requirements formerly in {_next}, which is now blocked by this task. "
                 "The common block of AGENTS.md names files that exist only in isthmos/.github (the README and the setup script); this is accepted. "
                 "Once a person merges the pull request, GraphQL `issueTemplates` lists the forms of this repository.")
+    _verify = _COPY_CHECK.replace("{repo}", _repo)
     if _repo == "spec":
-        _context += " isthmos/spec is private, and the organization is on the Free plan: this task verifies that a private repository can call the reusable workflow of the public isthmos/.github (AC-2 of A-PROTOCHECK)."
-        _fr.append("FR-4: If the call of FR-3 fails because isthmos/spec is private, plan B applies in this repository: `.github/workflows/protocol-check.yml` is a copy of that of isthmos/.github whose two checkout steps use `repository: isthmos/.github` and `ref: develop` instead of `job.workflow_repository` and `job.workflow_sha`, and `.github/workflows/protocol.yml` calls it by local path. The drift check does not compare that copy (FR-3 of A-DISTRIB).")
-        _ac.append("AC-6: The result of the call from this private repository, and plan B if it was applied, is recorded on this issue with a link to the run.")
-        _ifaces.append(".github/workflows/protocol-check.yml (only under plan B)")
+        _context += " isthmos/spec is private, and the organization is on the Free plan: this task is the first to call the reusable workflow of the public isthmos/.github from a private repository (AC-2 of A-PROTOCHECK). There is no plan B (decision of 2026-12-12): if the call fails, the agent applies the stop rule and a person decides with the real result. A-COPY-RFCS and A-COPY-ISTHMOS wait for this task."
+        _fr.append("FR-4: If the protocol check cannot call the reusable workflow from this private repository, the agent records the run on this issue and applies the stop rule (AGENTS.md §5); it does not change the caller or copy the workflow.")
+        _ac.append("AC-6: The result of the call from this private repository is recorded on this issue with a link to the run (`https://github.com/isthmos/spec/actions/runs/...`).")
+        _verify += "\ngh api repos/isthmos/spec/issues/39/comments --jq '.[].body' | grep -c 'https://github.com/isthmos/spec/actions/runs/'   # AC-6: 1 or more"
+    else:
+        _context += " It waits for A-COPY-SPEC, which is the first to call the reusable workflow from a private repository."
     task(_key, _repo, "Foundations", "E-AGENTSPEC",
          f"Copy the isthmos contract, forms, hooks and protocol caller to {_repo}", ["type:chore", "area:governance", "area:ci"],
-         size="S", priority="High", blocked_by=["A-DISTRIB"], context=_context, fr=_fr,
+         size="S", priority="High", blocked_by=_blockers, context=_context, fr=_fr,
          nfr=["NFR-1: Copies only; no file of FR-1 to FR-3 is edited by hand."],
          ac=_ac, scope_out=["Changing the synced files (they change in isthmos/.github)", "Rules specific to this repository beyond `None yet.`", "Pinning the caller (A-PROTOPIN)"],
-         interfaces=_ifaces, verify=_COPY_CHECK.replace("{repo}", _repo))
+         interfaces=_ifaces, verify=_verify)
 
 task("A-PROTOPIN", ".github", "Foundations", "E-AGENTSPEC",
      "Pin the protocol check to a tag in every repository", ["type:chore", "area:ci"],
@@ -411,7 +417,7 @@ ROLE_FORMAT = ("Sections: Purpose, Reference material (pinned versions), Owns (p
 
 task("A-ROLE-ORCH", ".github", "Foundations", "E-AGENTSPEC",
      "Role instructions: orchestrator (and the role file format)", ["type:docs", "area:governance"],
-     size="S", priority="High", blocked_by=["A-ROLES", "A-DISTRIB"],
+     size="S", priority="High", blocked_by=["A-ROLES", "A-DISTRIB", "A-COPY-SPEC", "A-COPY-RFCS", "A-COPY-ISTHMOS"],
      context="A role exists only once it has instructions: reference material, conventions, owned files, tests it must pass and what it never does. Instructions are tool-neutral; the Claude Code subagent is a thin wrapper. This first role file also fixes the format every other role file follows. The orchestrator decomposes epics into Tasks (only in Backlog), orders dependencies and watches coherence.",
      fr=["FR-1: `agents/roles/orchestrator.md` and `.claude/agents/orchestrator.md`. " + ROLE_FORMAT,
          "FR-2: `agents/roles/FORMAT.md` describes the format, the line limits and how nested per-package AGENTS.md files (with a CLAUDE.md importing them) are used for packages owned by a single role; C-SCAFFOLD creates those once the packages exist.",
@@ -658,18 +664,18 @@ cat .markdownlint-cli2.jsonc; grep -rl 'markdownlint-disable-file' --include='*.
 task("D-DISTSPLIT", ".github", "Foundations", "E-FOUND",
      "Roadmap scripts: split the distribution task by repository", ["type:chore", "area:governance"],
      size="S", priority="High",
-     context="Decisions of 2026-12-12, after the first Ready review of isthmos/.github#25 (Not ready, https://github.com/isthmos/.github/issues/25#issuecomment-7658066784): one issue across four repositories cannot be closed by one pull request, and most of its ACs could only be checked after a person merged.",
-     fr=["FR-1: A-DISTRIB (#25) keeps, in isthmos/.github, the drift check script with its tests, the drift step of the protocol check (skipped in isthmos/.github), the removal of the committed `.pyc` files and `__pycache__/` in `.gitignore`.",
-         "FR-2: New tasks A-COPY-SPEC, A-COPY-RFCS and A-COPY-ISTHMOS, one in each repository (Foundations, epic E-AGENTSPEC, the labels of A-DISTRIB, size S, priority High, Executor Agent), each blocked by A-DISTRIB; A-COPY-SPEC verifies the call from a private repository and applies plan B there if it fails.",
-         "FR-3: S-OUTLINE, R-PROCESS and C-SCAFFOLD are blocked by the copy task of their repository instead of A-DISTRIB, and their Context names it; A-PROTOPIN is blocked by the three copy tasks; A-ROLE-ORCH stays blocked by A-DISTRIB.",
-         "FR-4: `A-COPY-ISTHMOS` changes no code, so it uses the documentation profile of isthmos/.github instead of a code stack (`NO_CODE_TASKS`).",
+     context="Decisions of 2026-12-12, after the first Ready review of isthmos/.github#25 (Not ready, https://github.com/isthmos/.github/issues/25#issuecomment-7658066784): one issue across four repositories cannot be closed by one pull request, and most of its ACs could only be checked after a person merged. Further decisions of 2026-12-12 after the second round of reviews (#25, spec#39, rfcs#19, isthmos#93): no plan B, copies in `NO_CODE_TASKS`, extra files accepted, executable bit compared, drift steps with `if: always()`, #27 blocked by the three copies, a heading for the repository section.",
+     fr=["FR-1: A-DISTRIB (#25) keeps, in isthmos/.github, the drift check script with its tests, the drift steps of the protocol check (skipped in isthmos/.github), the removal of the committed `.pyc` files and `__pycache__/` in `.gitignore`. There is no plan B and no exception for the protocol workflows in the drift check.",
+         "FR-2: New tasks A-COPY-SPEC, A-COPY-RFCS and A-COPY-ISTHMOS, one in each repository (Foundations, epic E-AGENTSPEC, the labels of A-DISTRIB, size S, priority High, Executor Agent), each blocked by A-DISTRIB; A-COPY-SPEC verifies the call from a private repository and applies the stop rule if it fails; A-COPY-RFCS and A-COPY-ISTHMOS are also blocked by A-COPY-SPEC.",
+         "FR-3: S-OUTLINE, R-PROCESS and C-SCAFFOLD are blocked by the copy task of their repository instead of A-DISTRIB, and their Context names it; A-PROTOPIN and A-ROLE-ORCH are blocked by the three copy tasks; A-ROLE-ORCH stays blocked by A-DISTRIB too.",
+         "FR-4: The three copy tasks change no code and write no chapter or RFC, so they use the documentation profile of isthmos/.github (`NO_CODE_TASKS`).",
          "FR-5: The setup script records this task (D-DISTSPLIT)."],
      ac=["AC-1: The bodies of #25, the three copy tasks, A-PROTOPIN, S-OUTLINE, R-PROCESS and C-SCAFFOLD on GitHub match the script after `--update`.",
          "AC-2: The blocked-by links match FR-2 and FR-3.",
          "AC-3: A fresh session has reviewed #25 and the three copy tasks against AGENTS.md §2 and recorded each review as a comment on the issue."],
      scope_out=["Implementing the drift check or the copies"],
      interfaces=["scripts/isthmos-roadmap-setup.py"],
-     verify="""for i in .github/27 .github/49 spec/16 rfcs/5 isthmos/28; do echo "$i <- $(gh api repos/isthmos/${i%/*}/issues/${i#*/}/dependencies/blocked_by --jq '[.[] | "\\(.repository_url | split("/") | last)#\\(.number)"] | sort | join(" ")')"; done   # AC-2
+     verify="""for i in .github/27 .github/49 spec/16 rfcs/5 isthmos/28 spec/39 rfcs/19 isthmos/93; do echo "$i <- $(gh api repos/isthmos/${i%/*}/issues/${i#*/}/dependencies/blocked_by --jq '[.[] | "\\(.repository_url | split("/") | last)#\\(.number)"] | sort | join(" ")')"; done   # AC-2
 gh api repos/isthmos/.github/issues/25/dependencies/blocking --jq '[.[] | "\\(.repository_url | split("/") | last)#\\(.number)"] | sort | join(" ")'   # AC-2: .github#27 and the three copy tasks
 grep -c -e '^task("D-DISTSPLIT"' scripts/isthmos-roadmap-setup.py   # FR-5: prints 1""")
 
