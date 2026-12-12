@@ -23,6 +23,9 @@ A Task issue has these sections, in this order. A Task missing any of them is no
 apply the stop rule. A Task whose Interfaces section is missing, empty or says "To be determined"
 must not be moved to Ready; an agent that finds one in Ready applies the stop rule.
 
+The session that writes a Task runs each Verification command once before it creates the issue,
+and confirms that the command does what it says.
+
 Before a Task moves to Ready, a fresh session that has not worked on it reviews it against
 this section without implementing anything: every section is complete, the FRs agree with
 each other and with Interfaces, the dependencies are complete and acyclic, and every AC is
