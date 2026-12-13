@@ -663,6 +663,19 @@ npx markdownlint-cli2@0.24.2 "**/*.md"; echo "exit=$?"   # AC-2: same file count
 rm -r reference
 cat .markdownlint-cli2.jsonc; grep -rl 'markdownlint-disable-file' --include='*.md' .; git diff --quiet origin/develop -- CLAUDE.md && echo "CLAUDE.md unchanged"   # AC-3: only .github/pull_request_template.md, and CLAUDE.md unchanged""")
 
+task("F-WTNOTRACK", ".github", "Foundations", "E-FOUND",
+     "AGENTS.md: create task worktrees without upstream tracking", ["type:chore", "area:governance"],
+     size="XS", priority="High",
+     context="Lesson learned #7 (https://github.com/isthmos/.github/issues/29#issuecomment-7675845214): the worktree command of AGENTS.md §8 creates the feature branch tracking `origin/develop`, so a `git push` without arguments could target `develop`. With `--no-track` the branch has no upstream until its first push. Decision of 2026-12-13.",
+     fr=["FR-1: The worktree command in AGENTS.md §8 becomes `git worktree add --no-track ../<repo>-issue-<number> -b feature/issue-<number>-<slug> origin/develop`; the rest of AGENTS.md does not change."],
+     ac=["AC-1: AGENTS.md has exactly one `git worktree add` command, and it is the command of FR-1.",
+         "AC-2: In a clone of isthmos/.github, the command of FR-1 creates a branch with no upstream."],
+     scope_out=["The copies of AGENTS.md in spec, rfcs and isthmos", "Other changes to AGENTS.md", "Other repositories"],
+     interfaces=["AGENTS.md (§8, the worktree command)"],
+     verify="""grep -cF 'git worktree add --no-track ../<repo>-issue-<number> -b feature/issue-<number>-<slug> origin/develop' AGENTS.md   # AC-1: prints 1
+grep -c 'git worktree add ' AGENTS.md   # AC-1: prints 1
+git worktree add --no-track ../notrack-test -b notrack-test origin/develop && git -C ../notrack-test rev-parse --abbrev-ref '@{u}'; git worktree remove ../notrack-test && git branch -D notrack-test   # AC-2: rev-parse fails with "no upstream configured" (in the local language)""")
+
 task("D-DISTSPLIT", ".github", "Foundations", "E-FOUND",
      "Roadmap scripts: split the distribution task by repository", ["type:chore", "area:governance"],
      size="S", priority="High",
