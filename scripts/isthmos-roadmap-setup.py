@@ -166,7 +166,7 @@ DOCS = {
 
 # Agent tasks that change no code and write no chapter or RFC: they use the .github documentation
 # profile (decision of 2026-12-12: the copies of the synced files).
-NO_CODE_TASKS = {"A-COPY-SPEC", "A-COPY-RFCS", "A-COPY-ISTHMOS"}
+NO_CODE_TASKS = {"A-COPY-SPEC", "A-COPY-RFCS", "A-COPY-ISTHMOS", "A-SYNC-SPEC", "A-SYNC-RFCS", "A-SYNC-ISTHMOS"}
 
 # Human tasks: no build requirements, no CHANGELOG, no pull request.
 HUMAN_VERIFY = "Read the decision recorded on this issue."
@@ -697,6 +697,23 @@ grep -c 'git worktree add ' AGENTS.md   # AC-1: prints 1
 git worktree add --no-track ../notrack-test -b notrack-test origin/develop && git -C ../notrack-test rev-parse --abbrev-ref '@{u}'; git worktree remove ../notrack-test && git branch -D notrack-test   # AC-2: rev-parse fails with "no upstream configured" (in the local language)
 tr '\\n' ' ' < AGENTS.md | tr -s ' ' | grep -cF 'The stop rule applies to a task already claimed (§3.2). If a task does not meet the conditions of §3.1, the agent reports it to the person running the session, without commenting on the issue and without changing its status or its labels.'   # AC-3: prints 1
 git fetch origin && git diff origin/develop -- AGENTS.md   # AC-3: only the lines of FR-1 and FR-2; then read §5""")
+
+for _repo in ["spec", "rfcs", "isthmos"]:
+    task(f"A-SYNC-{_repo.upper()}", _repo, "Foundations", "E-AGENTSPEC",
+         f"Sync AGENTS.md from isthmos/.github to {_repo}", ["type:chore", "area:governance"],
+         size="XS", priority="High", blocked_by=["F-WTNOTRACK"],
+         context=f"isthmos/.github#65 changed AGENTS.md after the copy to isthmos/{_repo} was merged, so the drift check fails on every pull request of this repository until the copy is synced. Decision of 2026-12-14: one sync task per repository, blocked by #65, with the verification of the copy tasks.",
+         fr=["FR-1: The text between the lines `<!-- BEGIN isthmos contract: synced from isthmos/.github, do not edit -->` and `<!-- END isthmos contract -->` of AGENTS.md becomes the whole AGENTS.md of isthmos/.github@develop, unchanged; the markers and the text after the end marker do not change.",
+             "FR-2: No other file changes; the other synced files and `.github/workflows/protocol.yml` already match isthmos/.github@develop."],
+         ac=["AC-1: AGENTS.md and the files of FR-2 of the copy task match isthmos/.github@develop, and AGENTS.md keeps its markers and its section specific to this repository.",
+             "AC-2: `.github/workflows/protocol.yml` matches `protocol-caller.yml`.",
+             "AC-3: On this task's own pull request, the protocol check of isthmos/.github runs and passes, drift step included.",
+             "AC-4: A throwaway pull request that edits one line inside the common block of AGENTS.md makes the drift step fail.",
+             "AC-5: In a Claude Code session in this repository, AGENTS.md is loaded through CLAUDE.md (verified by a person in the pull request review)."],
+         nfr=["NFR-1: Copies only; the common block of AGENTS.md is not edited by hand."],
+         scope_out=["Changing AGENTS.md itself (it changes in isthmos/.github)", "Rules specific to this repository", "Other synced files, unless the verification shows they differ (then apply the stop rule)"],
+         interfaces=["AGENTS.md"],
+         verify=_COPY_CHECK.replace("{repo}", _repo))
 
 epic("E-RFC", "rfcs", "Foundations",
      "Epic: RFC process and recorded decisions", ["type:rfc", "area:governance"],
