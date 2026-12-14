@@ -680,6 +680,23 @@ task("D-DISTSPLIT", ".github", "Foundations", "E-FOUND",
      verify="""for i in .github/27 .github/49 spec/16 rfcs/5 isthmos/28 spec/39 rfcs/19 isthmos/93; do echo "$i <- $(gh api repos/isthmos/${i%/*}/issues/${i#*/}/dependencies/blocked_by --jq '[.[] | "\\(.repository_url | split("/") | last)#\\(.number)"] | sort | join(" ")')"; done   # AC-2
 gh api repos/isthmos/.github/issues/25/dependencies/blocking --jq '[.[] | "\\(.repository_url | split("/") | last)#\\(.number)"] | sort | join(" ")'   # AC-2: .github#27 and the three copy tasks
 grep -c -e '^task("D-DISTSPLIT"' scripts/isthmos-roadmap-setup.py   # FR-5: prints 1""")
+task("F-WTNOTRACK", ".github", "Foundations", "E-FOUND",
+     "AGENTS.md: worktrees without upstream tracking, and the stop rule only for claimed tasks", ["type:chore", "area:governance"],
+     size="XS", priority="High",
+     context="Lesson learned #7 (https://github.com/isthmos/.github/issues/29#issuecomment-7675845214): the worktree command of AGENTS.md §8 creates the feature branch tracking `origin/develop`, so a `git push` without arguments could target `develop`. With `--no-track` the branch has no upstream until its first push. Lesson learned #8 (https://github.com/isthmos/.github/issues/29#issuecomment-7675940554): two agents reacted differently to a task that did not meet §3.1; one only reported it, the other applied the stop rule and moved it to Blocked. Decision of 2026-12-14: the report goes to the person running the session, not to the issue. Both changes go in one task so they reach the copies of AGENTS.md in spec, rfcs and isthmos at once. Decisions of 2026-12-13.",
+     fr=["FR-1: The worktree command in AGENTS.md §8 becomes `git worktree add --no-track ../<repo>-issue-<number> -b feature/issue-<number>-<slug> origin/develop`.",
+         "FR-2: AGENTS.md §5 gets this text after the numbered steps, before the typical triggers: `The stop rule applies to a task already claimed (§3.2). If a task does not meet the conditions of §3.1, the agent reports it to the person running the session, without commenting on the issue and without changing its status or its labels.`",
+         "FR-3: Nothing else in AGENTS.md changes."],
+     ac=["AC-1: AGENTS.md has exactly one `git worktree add` command, and it is the command of FR-1.",
+         "AC-2: In a clone of isthmos/.github, the command of FR-1 creates a branch with no upstream.",
+         "AC-3: AGENTS.md §5 has the text of FR-2 between the numbered steps and the typical triggers, and the diff of AGENTS.md against `develop` has only the changes of FR-1 and FR-2."],
+     scope_out=["The copies of AGENTS.md in spec, rfcs and isthmos", "Other changes to AGENTS.md", "Other repositories"],
+     interfaces=["AGENTS.md (§5, the text of FR-2; §8, the worktree command)"],
+     verify="""grep -cF 'git worktree add --no-track ../<repo>-issue-<number> -b feature/issue-<number>-<slug> origin/develop' AGENTS.md   # AC-1: prints 1
+grep -c 'git worktree add ' AGENTS.md   # AC-1: prints 1
+git worktree add --no-track ../notrack-test -b notrack-test origin/develop && git -C ../notrack-test rev-parse --abbrev-ref '@{u}'; git worktree remove ../notrack-test && git branch -D notrack-test   # AC-2: rev-parse fails with "no upstream configured" (in the local language)
+tr '\\n' ' ' < AGENTS.md | tr -s ' ' | grep -cF 'The stop rule applies to a task already claimed (§3.2). If a task does not meet the conditions of §3.1, the agent reports it to the person running the session, without commenting on the issue and without changing its status or its labels.'   # AC-3: prints 1
+git fetch origin && git diff origin/develop -- AGENTS.md   # AC-3: only the lines of FR-1 and FR-2; then read §5""")
 
 epic("E-RFC", "rfcs", "Foundations",
      "Epic: RFC process and recorded decisions", ["type:rfc", "area:governance"],

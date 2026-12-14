@@ -40,6 +40,15 @@ jobs:
       - name: Pull request links its issue (AGENTS.md §3.6)
         run: python3 .protocol/tests/protocol-check/protocol_check.py
 
-      # Empty on purpose: the drift check is added by A-DISTRIB.
+      # Drift check (isthmos/.github#25). It runs even when an earlier step failed, but not
+      # after a cancellation; isthmos/.github, the source of the synced files, skips it.
+      - name: Check out the calling repository for the drift check
+        if: ${{ !cancelled() && github.repository != 'isthmos/.github' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: .caller
+          persist-credentials: false
+
       - name: Drift check
-        run: "true"
+        if: ${{ !cancelled() && github.repository != 'isthmos/.github' }}
+        run: python3 .protocol/tests/drift-check/drift_check.py
