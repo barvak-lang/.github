@@ -190,8 +190,9 @@ Local layout: one clone per repository under the same parent folder.
   before they are applied on GitHub or committed (AGENTS.md §3.4, §7.6).
 - Learning loop: PRs have a Lessons learned section; lessons become CI checks, tests or rules.
 - Priority lives only in the project field, not in issue bodies.
-- Stop rule: on any ambiguity, comment the question on the issue, add `needs:human-decision`,
-  set Status=Blocked and stop. Never guess.
+- Stop rule: on any ambiguity in a claimed task, comment the question on the issue, add
+  `needs:human-decision`, set Status=Blocked and stop. Never guess. A task that does not meet the
+  conditions to be picked is not claimed: the agent reports it to the person running the session.
 - Design decisions only through RFCs accepted by a human. Humans move Tasks to Ready and approve merges.
 - Never real patient data: synthetic data only.
 
