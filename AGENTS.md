@@ -122,6 +122,10 @@ On any ambiguity, contradiction, missing requirement or failing precondition:
 4. Remove the label `agent:working`.
 5. Stop. Do not guess, do not continue with a partial interpretation.
 
+The stop rule applies to a task already claimed (§3.2). If a task does not meet the conditions
+of §3.1, the agent reports it to the person running the session, without commenting on the
+issue and without changing its status or its labels.
+
 Typical triggers:
 
 - a requirement can be read in more than one way;
@@ -172,7 +176,7 @@ gh project field-list 1 --owner isthmos --format json \
 
 # Own worktree for a task, in its own folder (one per agent session)
 git fetch origin
-git worktree add ../<repo>-issue-<number> -b feature/issue-<number>-<slug> origin/develop
+git worktree add --no-track ../<repo>-issue-<number> -b feature/issue-<number>-<slug> origin/develop
 
 # Labels on a pull request or an issue. `gh pr edit` and `gh issue view` fail: they query
 # the retired classic Projects API. Read and edit issues and pull requests with `gh api`.
