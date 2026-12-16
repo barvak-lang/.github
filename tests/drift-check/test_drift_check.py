@@ -127,6 +127,29 @@ class DriftCheck(unittest.TestCase):
         write(self.protocol, "agents/roles/new-role.md", "New role\n")
         self.assertIn("missing", self.assert_fails_on("agents/roles/new-role.md"))
 
+    def test_roles_readme_missing_is_not_reported(self):
+        write(self.protocol, "agents/roles/README.md", "# Sample roles index\n")
+        code, output = self.run_check()
+        self.assertEqual(code, 0, output)
+        self.assertNotIn("agents/roles/README.md", output)
+
+    def test_roles_readme_different_is_not_reported(self):
+        write(self.protocol, "agents/roles/README.md", "# Sample roles index\n")
+        write(self.caller, "agents/roles/README.md", "# Other index\n")
+        code, output = self.run_check()
+        self.assertEqual(code, 0, output)
+        self.assertNotIn("agents/roles/README.md", output)
+
+    def test_roles_readme_keeps_other_files_synced(self):
+        write(self.protocol, "agents/roles/README.md", "# Sample roles index\n")
+        write(self.protocol, "agents/roles/FORMAT.md", "Sample format\n")
+        write(self.protocol, ".claude/agents/README.md", "Sample agents index\n")
+        code, output = self.run_check()
+        self.assertEqual(code, 1, output)
+        self.assertIn("::error::agents/roles/FORMAT.md: missing", output)
+        self.assertIn("::error::.claude/agents/README.md: missing", output)
+        self.assertNotIn("agents/roles/README.md", output)
+
     def test_different_executable_bit_fails(self):
         os.chmod(self.caller / ".githooks/pre-push", 0o644)
         self.assertIn("executable bit", self.assert_fails_on(".githooks/pre-push"))
