@@ -847,6 +847,30 @@ task("F-SETUPSCOPE", ".github", "Foundations", "E-FOUND",
 python3 -m unittest discover -s tests/setup-script -v 2>&1 | grep -cE '^test_ac[1-4]_.* ok$'   # AC-5: prints 4 or more
 grep -c -- '--force' scripts/isthmos-roadmap-setup.py   # AC-4: prints 0""")
 
+task("F-REGISTRY1216", ".github", "Foundations", "E-FOUND",
+     "Record the roadmap registry changes of 2026-12-16", ["type:chore", "area:governance"],
+     size="XS", priority="High",
+     context="On 2026-12-16 about 25 issue bodies were rewritten on GitHub from `scripts/isthmos-roadmap-setup.py` in a branch with no pull request: the records of isthmos/.github#69, #70 and #71 and the human decisions applied to isthmos/rfcs#5, isthmos/spec#16, isthmos/spec#17, isthmos/spec#37, the chapter tasks and isthmos/.github#31. Until that registry reaches `develop`, running `--update` from `develop` would rewrite those bodies with the old text (lesson learned #11, https://github.com/isthmos/.github/issues/29#issuecomment-7784001744). This task brings the registry to `develop` in its own pull request. It implements none of #69, #70 and #71; each is implemented later in its own branch from `develop`. Decisions of 2026-12-16.",
+     fr=["FR-1: `develop` gets the registry of the setup script as applied on GitHub on 2026-12-16: the entries F-REREVIEW (#69), F-DOCVERIFY (#70), F-SETUPSCOPE (#71) and this task, and the changes to R-PROCESS, S-OUTLINE, S-MVP, T-SYNTAX, A-ADVISORS, the documentation profile of spec and the chapter tasks.",
+         "FR-2: The pull request changes only the registry: no profile logic, no creation mode and no AGENTS.md; it does not implement #69, #70 or #71, and its title and body say so."],
+     ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
+         "AC-2: The diff against `develop` touches only `scripts/isthmos-roadmap-setup.py`.",
+         "AC-3: The title and body of the pull request say that it only records the registry and does not implement #69, #70 or #71."],
+     scope_out=["Implementing isthmos/.github#69, #70 or #71", "Changes to F-MDLINT (#57), whose decision of 2026-12-16 is recorded as a comment and applied when that task is next updated"],
+     interfaces=["scripts/isthmos-roadmap-setup.py (registry entries only)"],
+     verify="""git fetch origin && git diff --name-only origin/develop...HEAD   # AC-2: prints only scripts/isthmos-roadmap-setup.py
+python3 - <<'PY'   # AC-1: prints [] (needs gh)
+import subprocess
+s = open("scripts/isthmos-roadmap-setup.py").read(); m = 'if __name__ == "__main__":'; i = s.rindex(m)
+g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g)
+index = {it["key"]: it for it in g["ITEMS"]}
+for key, (repo, number) in g["existing_issues"]().items(): index[key]["number"] = number
+keys = ["F-REREVIEW", "F-DOCVERIFY", "F-SETUPSCOPE", "F-REGISTRY1216", "R-PROCESS", "S-OUTLINE", "S-MVP", "T-SYNTAX", "A-ADVISORS", "S-LEX", "S-TYPES", "S-FLOW", "S-FUNC", "S-ERR", "S-MOD", "S-TEST", "S-CLASS", "S-ASYNC", "S-NS", "S-AUDIT", "S-PKG", "S-AUTH", "S-DATA", "S-PROFILE", "S-API", "S-VIEW"]
+live = {k: subprocess.run(["gh", "api", f"repos/isthmos/{index[k]['repo']}/issues/{index[k]['number']}", "--jq", ".body"], capture_output=True, text=True).stdout for k in keys if "number" in index.get(k, {})}
+print([k for k in keys if k not in live or live[k].strip() != g["render"](index[k], index).strip()])
+PY
+# AC-3: verified by the person who reviews the pull request: the title and body say registry only, no implementation of #69, #70 or #71.""")
+
 _SYNC_CHECK = (
     "rm -rf ../isthmos-github-ref-{repo} && git clone --depth 1 --branch develop https://github.com/isthmos/.github.git ../isthmos-github-ref-{repo}\n"
     "sed -n '/^<!-- BEGIN isthmos contract: synced from isthmos\\/.github, do not edit -->$/,/^<!-- END isthmos contract -->$/p' AGENTS.md | sed '1d;$d' | cmp -s - ../isthmos-github-ref-{repo}/AGENTS.md || echo \"DIFF AGENTS.md common block\"   # AC-1: prints nothing\n"
