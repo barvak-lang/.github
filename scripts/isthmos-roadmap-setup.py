@@ -753,10 +753,12 @@ task("F-DOCVERIFY", ".github", "Foundations", "E-FOUND",
      fr=["FR-1: In `DOCS` of scripts/isthmos-roadmap-setup.py (the documentation profiles of .github, spec and rfcs), the default Verification lints only the Markdown files of the task: `npx markdownlint-cli2@0.24.2` followed by the Markdown paths of its Interfaces (the text of each entry before ` (`, kept when it ends in `.md`), then `; echo \"exit=$?\"`, with the comment `# lint: \"Linting:\" counts every file above, \"Summary: 0 issues\", exit=0`. A task with no Markdown path in its Interfaces gets no lint line. `\"**/*.md\"` no longer appears in any default.",
          "FR-2: In the three profiles, the manual check is the line `# Reviewed by the person who reviews the pull request: the rendered Markdown on GitHub and every link.`",
          "FR-3: Tasks that have their own Verification do not change.",
-         "FR-4: The open issues that use the default Verification are updated on GitHub with `--update`."],
+         "FR-4: The open issues that use the default Verification are updated on GitHub with `--update`.",
+         "FR-5: Before markdownlint, the same line checks that every path of FR-1 exists: `ls -d <paths> >/dev/null && ` in front of `npx markdownlint-cli2@0.24.2 <paths>`, so a missing file makes the line fail (decision of 2026-12-16: markdownlint alone reports `Linting: 0 files` and exit 0 when a file is missing)."],
      ac=["AC-1: No Agent documentation task that uses the default Verification renders `**/*.md`, an unpinned `markdownlint-cli2`, or a Verification without the reviewer line of FR-2.",
-         "AC-2: The Verification of S-LEX (isthmos/spec, chapter 01) renders exactly the lint line of FR-1 for `chapters/01-lexical-structure.md README.md`, followed by the reviewer line.",
-         "AC-3: The body of every open issue that uses the default Verification is equal on GitHub to what the script renders."],
+         "AC-2: The Verification of S-LEX (isthmos/spec, chapter 01) renders exactly the line of FR-5 and FR-1 for `chapters/01-lexical-structure.md README.md`, followed by the reviewer line.",
+         "AC-3: The body of every open issue that uses the default Verification is equal on GitHub to what the script renders.",
+         "AC-4: Run in a folder where its files do not exist, the lint line of S-LEX fails: `ls` reports the missing files and the line prints an exit code other than 0."],
      scope_out=["The Verification of tasks that have their own (for example isthmos/rfcs#5 and isthmos/spec#16, which get their own in this change of their records)", "A markdownlint configuration for spec and rfcs"],
      interfaces=["scripts/isthmos-roadmap-setup.py (`DOCS`, `profile()`)"],
      verify="""python3 - <<'PY'   # AC-1: prints []
@@ -764,7 +766,7 @@ src = open("scripts/isthmos-roadmap-setup.py").read().replace('if __name__ == "_
 docs = [i for i in g["ITEMS"] if i["kind"] == "task" and i["executor"] == "Agent" and not i["stack"] and not i["verify"]]
 print([i["key"] for i in docs if "**/*.md" in g["profile"](i)[2] or "markdownlint-cli2 " in g["profile"](i)[2] or "# Reviewed by the person who reviews the pull request: the rendered Markdown on GitHub and every link." not in g["profile"](i)[2]])
 PY
-python3 - <<'PY'   # AC-2: prints the lint line for chapters/01-lexical-structure.md README.md, then the reviewer line
+python3 - <<'PY'   # AC-2: prints the line of FR-5 and FR-1 for chapters/01-lexical-structure.md README.md, then the reviewer line
 src = open("scripts/isthmos-roadmap-setup.py").read().replace('if __name__ == "__main__":', 'if False:'); g = {"__name__": "x"}; exec(src, g)
 print(g["profile"]([i for i in g["ITEMS"] if i["key"] == "S-LEX"][0])[2])
 PY
@@ -776,7 +778,12 @@ for key, (repo, number) in g["existing_issues"]().items(): index[key]["number"] 
 docs = [i for i in g["ITEMS"] if i["kind"] == "task" and i["executor"] == "Agent" and not i["stack"] and not i["verify"] and "number" in i]
 live = {i["key"]: json.loads(subprocess.run(["gh", "api", f"repos/isthmos/{i['repo']}/issues/{i['number']}"], capture_output=True, text=True).stdout) for i in docs}
 print([k for k, v in live.items() if v["state"] == "open" and v["body"].strip() != g["render"](index[k], index).strip()])
-PY""")
+PY
+line=$(python3 - <<'PY'
+src = open("scripts/isthmos-roadmap-setup.py").read().replace('if __name__ == "__main__":', 'if False:'); g = {"__name__": "x"}; exec(src, g)
+print(g["profile"]([i for i in g["ITEMS"] if i["key"] == "S-LEX"][0])[2].splitlines()[0])
+PY
+); d=$(mktemp -d); (cd "$d" && bash -c "$line"); rm -rf "$d"   # AC-4: ls reports the two missing files and the line prints exit=2""")
 
 task("F-SETUPSCOPE", ".github", "Foundations", "E-FOUND",
      "Setup script: in creation mode, touch only the issues that are missing", ["type:chore", "area:governance"],
@@ -1038,7 +1045,7 @@ task("A-ADVISORS", ".github", "v0.1.0-alpha", "E-AGENTSPEC",
      size="M", priority="High", blocked_by=["A-ROLE-ORCH", "A-PROTOCHECK"],
      context="Decision of 2026-12-09: two domain roles advise; they draft RFCs and review PRs and never implement. They are activated for the RFC 'Health primitives in the core type system' (R-HEALTHPRIM), in draft and review mode only. Their domain is where invented codes and wrong versions do the most damage (AGENTS.md §6.2).",
      fr=["FR-1: `agents/roles/fhir.md` and `agents/roles/terminology.md` plus `.claude/agents/` wrappers, in the format of A-ROLE-ORCH.",
-         "FR-2: Both own only RFC drafts (`rfcs/text/**`, status Draft) and PR review comments.",
+         "FR-2: Both own only RFC drafts (`rfcs/text/**`, status Proposed) and PR review comments.",
          "FR-3: Add both options to the `Agent role` field.",
          "FR-4: terminology validates every code against a terminology source and never asserts a code from memory. While the choice of sources and editions (SNOMED CT edition, ICD-10 WHO or a national modification, ICD-11, LOINC version) is open, it marks every code as unverified and records the question in the RFC's Unresolved questions.",
          "FR-5: fhir pins the FHIR version and packages it reviews against (R5 by default, R4 supported, R6 experimental; FHIR version support RFC).",
