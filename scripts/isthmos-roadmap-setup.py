@@ -778,6 +778,25 @@ live = {i["key"]: json.loads(subprocess.run(["gh", "api", f"repos/isthmos/{i['re
 print([k for k, v in live.items() if v["state"] == "open" and v["body"].strip() != g["render"](index[k], index).strip()])
 PY""")
 
+task("F-SETUPSCOPE", ".github", "Foundations", "E-FOUND",
+     "Setup script: in creation mode, touch only the issues that are missing", ["type:chore", "area:governance"],
+     size="S", priority="Medium",
+     context="Creating isthmos/.github#69 with the setup script took more than ten minutes and wrote to issues that already existed: creation mode looks up the id of every issue, sets the issue type of every issue (`set_issue_types`) and recreates every label with `--force`, so an issue type or a label changed by hand goes back to the value in the script. Sub-issue links, dependencies and project fields are already written only for new issues. Until this task is merged, new issues are created by hand with `gh api` and then `--update`. Decisions of 2026-12-16.",
+     fr=["FR-1: In creation mode (without `--update`), the script looks up ids, sets the issue type, links the parent and the blockers, and adds to the project only the issues it creates; from an existing issue it reads only what a new issue needs (its number and, when it is the parent or a blocker of a new issue, its id).",
+         "FR-2: A label is created only when it is missing in a repository, without `--force`; an existing label keeps its color and description.",
+         "FR-3: `--update` does not change."],
+     nfr=["NFR-1: The tests use only the Python standard library (`unittest`) and a fake `gh` executable on `PATH` that records every call; they never call GitHub."],
+     ac=["AC-1: With the fake `gh` reporting every key as existing except one, every write call (issue creation, issue PATCH, sub-issue link, dependency link, project item-add and item-edit, label creation) refers to the new issue, or to a label that was missing.",
+         "AC-2: An existing issue whose issue type and project Priority the fake `gh` reports as changed by hand receives no PATCH and no item-edit in that run, so the manual values are not overwritten.",
+         "AC-3: When the missing key has a parent and a blocker that already exist, the run links the new issue to both.",
+         "AC-4: An existing label is not created or edited again; `--force` is gone from the script.",
+         "AC-5: The tests pass, one per AC-1 to AC-4, each named `test_ac<n>_...`."],
+     scope_out=["Changes to `--update`", "Running the script in creation mode against GitHub as part of this task", "Adding the tests to a workflow"],
+     interfaces=["scripts/isthmos-roadmap-setup.py (creation mode: `setup_labels`, `create_issues`, `set_issue_types`, `link_relations`, `add_to_project`)", "tests/setup-script/ (new)"],
+     verify="""python3 -m unittest discover -s tests/setup-script -v   # AC-1 to AC-5: every test ok
+python3 -m unittest discover -s tests/setup-script -v 2>&1 | grep -cE '^test_ac[1-4]_.* ok$'   # AC-5: prints 4 or more
+grep -c -- '--force' scripts/isthmos-roadmap-setup.py   # AC-4: prints 0""")
+
 _SYNC_CHECK = (
     "rm -rf ../isthmos-github-ref-{repo} && git clone --depth 1 --branch develop https://github.com/isthmos/.github.git ../isthmos-github-ref-{repo}\n"
     "sed -n '/^<!-- BEGIN isthmos contract: synced from isthmos\\/.github, do not edit -->$/,/^<!-- END isthmos contract -->$/p' AGENTS.md | sed '1d;$d' | cmp -s - ../isthmos-github-ref-{repo}/AGENTS.md || echo \"DIFF AGENTS.md common block\"   # AC-1: prints nothing\n"
