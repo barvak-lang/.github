@@ -166,7 +166,7 @@ DOCS = {
 
 # Agent tasks that change no code and write no chapter or RFC: they use the .github documentation
 # profile (decision of 2026-12-12: the copies of the synced files).
-NO_CODE_TASKS = {"A-COPY-SPEC", "A-COPY-RFCS", "A-COPY-ISTHMOS", "A-SYNC-SPEC", "A-SYNC-RFCS", "A-SYNC-ISTHMOS"}
+NO_CODE_TASKS = {"A-COPY-SPEC", "A-COPY-RFCS", "A-COPY-ISTHMOS", "A-SYNC-SPEC", "A-SYNC-RFCS", "A-SYNC-ISTHMOS", "A-SYNC2-SPEC", "A-SYNC2-RFCS", "A-SYNC2-ISTHMOS", "A-PROTPATHS"}
 
 # Human tasks: no build requirements, no CHANGELOG, no pull request.
 HUMAN_VERIFY = "Read the decision recorded on this issue."
@@ -239,7 +239,7 @@ task("A-ROLES", ".github", "Foundations", "E-AGENTSPEC",
      "Define agent roles and add the Agent role field to the project", ["type:chore", "area:governance"],
      executor="Human", size="S", priority="High",
      context="All agents are generalists today; Executor only separates Agent from Human. Roles per compiler stage let each agent load only the instructions, references and tests of its stage. Decisions of 2026-12-09: active roles orchestrator, grammar-parser, semantics-types, execution, qa-conformance and reviewer; advisory roles fhir and terminology (RFC drafts and reviews only, activated by A-ADVISORS for R-HEALTHPRIM); planned tooling-lsp and package-manager; openEHR excluded until an epic requires it. The orchestrator may create Tasks only in Backlog; only humans move them to Ready. Related: isthmos/.github#10 (board views by role).",
-     fr=["FR-1: `agents/roles/README.md` lists every role with kind (implementer, reviewer, advisory), purpose, owned paths, what it never does and status (active, advisory, planned, excluded).",
+     fr=["FR-1: `agents/roles/README.md` lists every role with kind (implementer, reviewer, advisory), purpose, owned paths, what it never does and status (active, advisory, planned, excluded). qa-conformance owns `tests/golden/**` and `tests/conformance/**` in isthmos/isthmos, the protected paths of isthmos/.github#26 (decision of 2026-12-16).",
          "FR-2: Single-select project field `Agent role` with one option per active role; advisory roles are added by A-ADVISORS.",
          "FR-3: `scripts/isthmos-roadmap-setup.py` declares the field and a role per Task and sets it idempotently.",
          "FR-4: The orchestrator's permission is recorded: it creates Tasks only in Backlog."],
@@ -401,18 +401,57 @@ task("A-PROTOPIN", ".github", "Foundations", "E-AGENTSPEC",
 
 task("A-QAGUARD", ".github", "Foundations", "E-AGENTSPEC",
      "Protect conformance tests from implementing agents", ["type:chore", "area:ci"],
-     size="M", priority="High", blocked_by=["A-PROTOCHECK"],
-     context="An agent that can edit the tests can make them pass by changing them. Only qa-conformance writes golden and conformance tests. Without branch protection the guard is a CI check, and since every agent and the human share one GitHub account, a declared role or an approval label cannot be verified. The rule is therefore structural: tests and implementation never travel in the same pull request, so every change to a protected test is reviewed on its own.",
-     fr=["FR-1: Each repository declares its protected paths in `.github/protected-paths.txt` (for isthmos: `tests/conformance/**`, `tests/golden/**`).",
-         "FR-2: The protocol check fails a PR that touches a protected path and any path outside the protected paths. There are no exceptions.",
-         "FR-3: AGENTS.md §5 gains the trigger 'a protected test looks wrong': apply the stop rule, never edit the test.",
-         "FR-4: AGENTS.md states the known limit: the rule separates test changes from implementation changes; whether a tests-only PR is legitimate is decided in human review."],
-     nfr=["NFR-1: No paid GitHub features."],
-     ac=["AC-1: A throwaway PR touching `tests/golden/` and `packages/` fails.",
-         "AC-2: A throwaway PR touching only `tests/golden/` passes, and one touching only `packages/` passes."],
-     scope_out=["Writing the tests"],
-     interfaces=[".github/protected-paths.txt", ".github/workflows/protocol-check.yml", "AGENTS.md §5 and §7"],
-     verify="Open a throwaway draft PR in isthmos/isthmos touching tests/golden/, check the failure, close it.")
+     size="M", priority="High", blocked_by=["A-PROTOCHECK", "A-DISTRIB"],
+     context="An agent that can edit the tests can make them pass by changing them. Only qa-conformance writes golden and conformance tests. Without branch protection the guard is a CI check, and since every agent and the human share one GitHub account, a declared role or an approval label cannot be verified. The rule is therefore structural: tests and implementation never travel in the same pull request, so every change to a protected test is reviewed on its own. Human decisions of 2026-12-16 on the Ready review (https://github.com/isthmos/.github/issues/26#issuecomment-7784700788), all as recommended: the design of FR-1 to FR-3; unit and snapshot tests written by implementers under `packages/**` (for example those of isthmos/isthmos#43, #47, #58, #64 and #81) are not protected, only the paths a repository declares are; isthmos/isthmos declares `tests/golden/**` and `tests/conformance/**` and runs the end-to-end check in its own task (A-PROTPATHS), which blocks isthmos/isthmos#28; the change to AGENTS.md goes together with isthmos/.github#69, and the sync tasks of spec, rfcs and isthmos (A-SYNC2-*) wait for both. The step reuses the checkout of the calling repository added by isthmos/.github#25.",
+     fr=["FR-1: A repository may declare its protected paths in `.github/protected-paths.txt`: one pattern per line, only in the form `<dir>/**` (every path under `<dir>/`); blank lines and lines that start with `#` are ignored; any other line makes the check exit with code 2. A missing file means the repository has no protected paths. `.github/protected-paths.txt` itself is always a protected path, whether the file exists or not.",
+         "FR-2: A new script, `tests/protocol-check/protected_paths.py` (Python standard library only; exit 0 passes, 1 breaks the rule, 2 invalid input), fails when a pull request touches a protected path and any path outside the protected paths. There are no exceptions. It reads the list from the base side (`HEAD^1`), never from the pull request's own copy, and takes the changed paths from `git diff --name-only --no-renames HEAD^1 HEAD` in the checkout of the calling repository; a rename counts as touching both the old and the new path, and a deletion counts as touching the path. On failure it lists the protected and the unprotected paths found.",
+         "FR-3: In `.github/workflows/protocol-check.yml`, the checkout of the calling repository (`.caller`) gets `fetch-depth: 2`, so it holds the merge commit of the pull request and its base parent, and a new step named `Protected paths (AGENTS.md §5)`, after that checkout, runs the script with the same `if: ${{ !cancelled() && github.repository != 'isthmos/.github' }}` as the drift steps.",
+         "FR-4: In the typical triggers of AGENTS.md §5, the item `- the task would touch files outside its Interfaces section.` ends with `;` instead of `.`, and the list gains, as its last item: `- a protected test looks wrong: never edit it; the question names the test and why it looks wrong, and a qa-conformance task fixes it.`",
+         "FR-5: AGENTS.md §5 ends, after the typical triggers, with the paragraph: `Protected tests: a pull request that touches a path listed in `.github/protected-paths.txt`, or that file itself, cannot touch any other path. Known limit: the rule separates test changes from implementation changes; whether a tests-only pull request is legitimate is decided in human review.`",
+         "FR-6: The two `.pyc` files tracked under `tests/protocol-check/__pycache__/` are removed from the repository; `.gitignore` already lists `__pycache__/`.",
+         "FR-7: Nothing else in AGENTS.md changes."],
+     nfr=["NFR-1: No paid GitHub features.",
+          "NFR-2: The job keeps `timeout-minutes: 2` and `permissions: contents: read`; no action other than `actions/checkout`, pinned by SHA; no `${{ github.event.* }}` text in a `run:` step.",
+          "NFR-3: The failure message names the AGENTS.md rule it enforces (§5, protected tests)."],
+     ac=["AC-1: `python3 -m unittest discover -s tests/protocol-check -v` passes, with one test per case, each named `test_protected_...`: a mixed change fails with exit 1 and the output names the rule and the paths; protected paths only pass; unprotected paths only pass; a change to `.github/protected-paths.txt` together with another path fails; a rename from a protected to an unprotected path fails; a missing list passes; comments and blank lines are ignored; an invalid pattern exits with 2.",
+         "AC-2: `protocol-check.yml` has the step of FR-3 with its `if:`, the `.caller` checkout has `fetch-depth: 2`, and `timeout-minutes: 2` and `permissions: contents: read` are unchanged.",
+         "AC-3: AGENTS.md §5 contains the trigger of FR-4 and the paragraph of FR-5 once each, and the diff of AGENTS.md against `develop` has only those; checked by reading the diff, and the pull request says so.",
+         "AC-4: No `.pyc` file is tracked.",
+         "AC-5: On this task's own pull request, `protocol / Protocol check` and `Protocol check tests` pass."],
+     scope_out=["Writing or fixing the tests", "Declaring the protected paths of isthmos/isthmos and the end-to-end check with throwaway pull requests (A-PROTPATHS)", "The copies of AGENTS.md in spec, rfcs and isthmos (A-SYNC2-SPEC, A-SYNC2-RFCS, A-SYNC2-ISTHMOS, blocked by this task and by isthmos/.github#69)", "Unit and snapshot tests under `packages/**`, which are not protected"],
+     interfaces=["tests/protocol-check/protected_paths.py (new)", "tests/protocol-check/test_protected_paths.py (new)", ".github/workflows/protocol-check.yml (the `.caller` checkout and the new step)", "AGENTS.md (§5)", "tests/protocol-check/__pycache__/ (the two tracked `.pyc` files, removed)"],
+     verify="""python3 -m unittest discover -s tests/protocol-check -v 2>&1 | tail -1   # AC-1: prints OK
+python3 -m unittest discover -s tests/protocol-check -v 2>&1 | grep -cE '^test_protected_.* ok$'   # AC-1: prints 8 or more
+grep -cF 'name: Protected paths (AGENTS.md §5)' .github/workflows/protocol-check.yml   # AC-2: prints 1
+grep -cF 'protected_paths.py' .github/workflows/protocol-check.yml   # AC-2: prints 1
+grep -cF 'fetch-depth: 2' .github/workflows/protocol-check.yml   # AC-2: prints 1
+grep -cF "github.repository != 'isthmos/.github'" .github/workflows/protocol-check.yml   # AC-2: prints 3 (the .caller checkout, the drift check and the new step)
+grep -cE '^ +(timeout-minutes: 2|contents: read)$' .github/workflows/protocol-check.yml   # AC-2: prints 2
+tr '\\n' ' ' < AGENTS.md | tr -s ' ' | grep -oF -- '- a protected test looks wrong: never edit it; the question names the test and why it looks wrong, and a qa-conformance task fixes it.' | wc -l   # AC-3: prints 1
+tr '\\n' ' ' < AGENTS.md | tr -s ' ' | grep -oF -- 'Protected tests: a pull request that touches a path listed in `.github/protected-paths.txt`, or that file itself, cannot touch any other path. Known limit: the rule separates test changes from implementation changes; whether a tests-only pull request is legitimate is decided in human review.' | wc -l   # AC-3: prints 1
+git fetch origin && git diff origin/develop -- AGENTS.md   # AC-3: only the lines of FR-4 and FR-5, in §5
+git ls-files '*.pyc' | wc -l   # AC-4: prints 0
+gh pr checks <pr> -R isthmos/.github   # AC-5: protocol / Protocol check and Protocol check tests pass""")
+
+task("A-PROTPATHS", "isthmos", "Foundations", "E-AGENTSPEC",
+     "Declare the protected test paths of isthmos and check the rule end to end", ["type:chore", "area:ci"],
+     size="S", priority="High", blocked_by=["A-QAGUARD", "A-SYNC2-ISTHMOS"],
+     context="Human decisions of 2026-12-16 on the Ready review of isthmos/.github#26 (https://github.com/isthmos/.github/issues/26#issuecomment-7784700788, B3 and B4): this repository declares its protected test paths in its own task, and the end-to-end check of the rule runs here. The check reads the list from the base side of a pull request, so the list must be on `develop` before the first golden or conformance test arrives, and the end-to-end check uses throwaway pull requests whose base is this task's branch, where the list already exists. It waits for the sync of AGENTS.md (A-SYNC2-ISTHMOS) so the drift check passes, and C-SCAFFOLD (isthmos/isthmos#28) waits for it.",
+     fr=["FR-1: Add `.github/protected-paths.txt` with exactly two lines, `tests/conformance/**` and `tests/golden/**`, in the format of isthmos/.github#26 FR-1.",
+         "FR-2: This task's pull request changes only `.github/protected-paths.txt`, as the rule requires for a change to the list.",
+         "FR-3: After pushing the branch of FR-1, open three throwaway draft pull requests whose base is that branch, from the branches `feature/issue-<number>-e2e-mixed` (adds `tests/golden/e2e-check.txt` and `packages/e2e-check.txt`), `feature/issue-<number>-e2e-tests` (adds only `tests/golden/e2e-check.txt`) and `feature/issue-<number>-e2e-packages` (adds only `packages/e2e-check.txt`), where `<number>` is this issue's number; each file holds the line `e2e check`. Record the conclusion of the step `Protected paths (AGENTS.md §5)` of each, then close the three pull requests and delete their branches."],
+     nfr=["NFR-1: The throwaway files hold only the line `e2e check` and are never merged."],
+     ac=["AC-1: `.github/protected-paths.txt` has exactly the two lines of FR-1.",
+         "AC-2: The step `Protected paths (AGENTS.md §5)` fails on the mixed pull request and passes on the other two.",
+         "AC-3: The three throwaway pull requests are closed and their branches deleted.",
+         "AC-4: On this task's own pull request, the protocol check passes, the step `Protected paths (AGENTS.md §5)` included."],
+     scope_out=["Writing golden or conformance tests", "Changes to the check itself (isthmos/.github#26)"],
+     interfaces=[".github/protected-paths.txt (new)", "three throwaway draft pull requests and their branches (FR-3; closed and deleted)"],
+     verify="""cat .github/protected-paths.txt   # AC-1: prints tests/conformance/** and tests/golden/**
+for b in e2e-mixed e2e-tests e2e-packages; do gh run view "$(gh run list -R isthmos/isthmos --branch "feature/issue-<number>-$b" --workflow protocol.yml --limit 1 --json databaseId --jq '.[0].databaseId')" -R isthmos/isthmos --json jobs --jq ".jobs[].steps[] | select(.name == \\"Protected paths (AGENTS.md §5)\\") | \\"$b \\(.conclusion)\\""; done   # AC-2: e2e-mixed failure, e2e-tests success, e2e-packages success
+git ls-remote --heads origin 'feature/issue-<number>-e2e-*' | wc -l   # AC-3: prints 0
+gh pr list -R isthmos/isthmos --state open --json headRefName --jq '[.[] | select(.headRefName | contains("-e2e-"))] | length'   # AC-3: prints 0
+gh pr checks <pr> -R isthmos/isthmos   # AC-4: protocol / Protocol check passes""")
 
 ROLE_FORMAT = ("Sections: Purpose, Reference material (pinned versions), Owns (paths), Must pass (commands), "
                "Never, Stop triggers. The Claude Code subagent `.claude/agents/<role>.md` has frontmatter "
@@ -775,20 +814,20 @@ git diff origin/develop -- docs/CONTEXT.md   # AC-4: only the stop rule bullet""
 task("F-REREVIEW", ".github", "Foundations", "E-FOUND",
      "AGENTS.md: when an edit after the Ready review requires a new review", ["type:chore", "area:governance"],
      size="XS", priority="Medium",
-     context="The agents of the sync tasks isthmos/rfcs#22, isthmos/spec#42 and isthmos/isthmos#96 found that their issue bodies had been edited after their Ready reviews, and AGENTS.md §2 does not say whether such an edit requires a new review. A human decided it for those three issues (https://github.com/isthmos/rfcs/issues/22#issuecomment-7781916165); this task writes the rule into §2. Decisions of 2026-12-16. This task changes the synced block of AGENTS.md, so it goes together with the next change to AGENTS.md, to avoid syncing spec, rfcs and isthmos again only for this; it stays in Backlog until then.",
+     context="The agents of the sync tasks isthmos/rfcs#22, isthmos/spec#42 and isthmos/isthmos#96 found that their issue bodies had been edited after their Ready reviews, and AGENTS.md §2 does not say whether such an edit requires a new review. A human decided it for those three issues (https://github.com/isthmos/rfcs/issues/22#issuecomment-7781916165); this task writes the rule into §2. Decisions of 2026-12-16. This task changes the synced block of AGENTS.md, so it goes together with the next change to AGENTS.md, to avoid syncing spec, rfcs and isthmos again only for this. Human decision of 2026-12-16: it goes together with isthmos/.github#26; the sync tasks A-SYNC2-SPEC, A-SYNC2-RFCS and A-SYNC2-ISTHMOS already exist and wait for both.",
      fr=["FR-1: In AGENTS.md §2, after `The review is recorded as a comment on the issue.`, add: `An edit after the Ready review that changes the meaning of an FR, an AC, Interfaces or Dependencies requires a new review. An edit that only fixes wording, applies what the review asked for, or adjusts a Verification command without changing what it proves does not; note it on the issue.`",
-         "FR-2: The pull request also creates, with the setup script, the sync tasks for spec, rfcs and isthmos, blocked by this task, as the sync tasks of isthmos/.github#67 did (lesson learned #10).",
+         "FR-2: This task creates no tasks: the sync tasks for spec, rfcs and isthmos (A-SYNC2-SPEC, A-SYNC2-RFCS, A-SYNC2-ISTHMOS) already exist, blocked by this task and by isthmos/.github#26 (lesson learned #10).",
          "FR-3: Nothing else in AGENTS.md changes."],
      ac=["AC-1: §2 of AGENTS.md contains the text of FR-1 once.",
          "AC-2: The diff of AGENTS.md against `develop` has only the text of FR-1, in §2; checked by reading the diff, and the pull request says so.",
-         "AC-3: The pull request changes only AGENTS.md and the setup script, which has the entries of the three sync tasks.",
-         "AC-4: This task blocks the sync tasks for spec, rfcs and isthmos (decision of 2026-12-16, lesson learned #10)."],
+         "AC-3: The pull request changes only AGENTS.md.",
+         "AC-4: This task blocks the sync tasks for spec, rfcs and isthmos (A-SYNC2-*)."],
      scope_out=["Implementing the sync tasks (each one is its own task in its repository)", "Other changes to AGENTS.md"],
-     interfaces=["AGENTS.md (§2)", "scripts/isthmos-roadmap-setup.py (only for the sync tasks of FR-2)"],
+     interfaces=["AGENTS.md (§2)"],
      verify="""t='An edit after the Ready review that changes the meaning of an FR, an AC, Interfaces or Dependencies requires a new review. An edit that only fixes wording, applies what the review asked for, or adjusts a Verification command without changing what it proves does not; note it on the issue.'
 sed -n '/^## 2\\./,/^## 3\\./p' AGENTS.md | tr '\\n' ' ' | tr -s ' ' | grep -oF -- "$t" | wc -l   # AC-1: prints 1
 git fetch origin && git diff origin/develop -- AGENTS.md   # AC-2: only the text of FR-1, in §2
-git diff --name-only origin/develop...HEAD   # AC-3, after committing: prints AGENTS.md and scripts/isthmos-roadmap-setup.py
+git diff --name-only origin/develop...HEAD   # AC-3, after committing: prints only AGENTS.md
 gh api repos/isthmos/.github/issues/69/dependencies/blocking --jq '.[] | "\\(.repository_url | split("/") | last)#\\(.number) \\(.title)"'   # AC-4: prints the three sync tasks of spec, rfcs and isthmos""")
 
 task("F-DOCVERIFY", ".github", "Foundations", "E-FOUND",
@@ -920,6 +959,21 @@ for _repo in ["spec", "rfcs", "isthmos"]:
          f"Sync AGENTS.md from isthmos/.github to {_repo}", ["type:chore", "area:governance"],
          size="XS", priority="High", blocked_by=["F-STOPREFINE"],
          context=f"isthmos/.github#65 changed AGENTS.md after the copy to isthmos/{_repo} was merged, so the drift check fails on every pull request of this repository until the copy is synced. The task in Dependencies changes AGENTS.md again; this task waits for it, so each repository is synced once. Decisions of 2026-12-14: one sync task per repository, with the verification of the copy tasks except the throwaway pull request and the manual CLAUDE.md check, which the copy tasks already proved.",
+         fr=["FR-1: The text between the lines `<!-- BEGIN isthmos contract: synced from isthmos/.github, do not edit -->` and `<!-- END isthmos contract -->` of AGENTS.md becomes the whole AGENTS.md of isthmos/.github@develop, unchanged; the markers and the text after the end marker do not change.",
+             "FR-2: No other file changes. These files and `.github/workflows/protocol.yml` already match isthmos/.github@develop: " + ", ".join(f"`{f}`" for f in _COPY_FILES) + "."],
+         ac=["AC-1: The text between the markers of AGENTS.md equals the AGENTS.md of isthmos/.github@develop; AGENTS.md starts with the begin marker, and the text from the end marker on is unchanged.",
+             "AC-2: The files listed in FR-2 match isthmos/.github@develop, `.github/workflows/protocol.yml` matches `protocol-caller.yml`, and the pull request changes only AGENTS.md.",
+             "AC-3: On this task's own pull request, the protocol check of isthmos/.github runs and passes, drift steps included."],
+         nfr=["NFR-1: Copies only; the common block of AGENTS.md is not edited by hand."],
+         scope_out=["Changing AGENTS.md itself (it changes in isthmos/.github)", "Rules specific to this repository", "The files listed in FR-2: if the verification shows that one differs, apply the stop rule"],
+         interfaces=["AGENTS.md"],
+         verify=_SYNC_CHECK.replace("{repo}", _repo))
+
+for _repo in ["spec", "rfcs", "isthmos"]:
+    task(f"A-SYNC2-{_repo.upper()}", _repo, "Foundations", "E-AGENTSPEC",
+         f"Sync AGENTS.md from isthmos/.github to {_repo} (after #26 and #69)", ["type:chore", "area:governance"],
+         size="XS", priority="High", blocked_by=["A-QAGUARD", "F-REREVIEW"],
+         context=f"isthmos/.github#26 and #69 change the synced block of AGENTS.md, so once they are merged the drift check fails on every pull request of isthmos/{_repo} until the copy is synced. Human decision of 2026-12-16 (lesson learned #10): one sync task per repository that waits for both tasks, so each repository is synced once, with the verification of the earlier sync tasks.",
          fr=["FR-1: The text between the lines `<!-- BEGIN isthmos contract: synced from isthmos/.github, do not edit -->` and `<!-- END isthmos contract -->` of AGENTS.md becomes the whole AGENTS.md of isthmos/.github@develop, unchanged; the markers and the text after the end marker do not change.",
              "FR-2: No other file changes. These files and `.github/workflows/protocol.yml` already match isthmos/.github@develop: " + ", ".join(f"`{f}`" for f in _COPY_FILES) + "."],
          ac=["AC-1: The text between the markers of AGENTS.md equals the AGENTS.md of isthmos/.github@develop; AGENTS.md starts with the begin marker, and the text from the end marker on is unchanged.",
@@ -1100,7 +1154,7 @@ for key, role, purpose, extra_blockers in [
     ("A-ROLE-GRAMMAR", "grammar-parser", "Owns the Langium grammar, the AST and syntax errors.", []),
     ("A-ROLE-SEMANTICS", "semantics-types", "Owns scoping, the type system and validations.", []),
     ("A-ROLE-EXEC", "execution", "Owns code generation to Rust, the runtime and the standard library, as defined by the accepted Rust target RFC for v0.1.", ["R-RUSTV01"]),
-    ("A-ROLE-QA", "qa-conformance", "Writes golden and conformance tests from the specification and the RFCs; never writes implementation.", []),
+    ("A-ROLE-QA", "qa-conformance", "Writes golden and conformance tests from the specification and the RFCs, and owns `tests/golden/**` and `tests/conformance/**` in isthmos/isthmos, the protected paths of isthmos/.github#26; never writes implementation.", []),
     ("A-ROLE-REVIEWER", "reviewer", "Reviews pull requests against the issue, the RFCs and the stage contracts; owns no paths and only comments.", []),
 ]:
     task(key, ".github", "Foundations", "E-AGENTSPEC",
@@ -1235,7 +1289,7 @@ epic("E-COMPILER", "isthmos", "v0.1.0-alpha",
 
 task("C-SCAFFOLD", "isthmos", "v0.1.0-alpha", "E-COMPILER",
      "Scaffold the monorepo with Langium and pnpm workspaces", ["type:chore", "area:grammar"],
-     size="M", priority="High", blocked_by=["D-TASKKINDS", "F-AGENTS", "R-COMPLANG", "A-COPY-ISTHMOS", "A-PUSHGUARD", "A-QAGUARD"],
+     size="M", priority="High", blocked_by=["D-TASKKINDS", "F-AGENTS", "R-COMPLANG", "A-COPY-ISTHMOS", "A-PUSHGUARD", "A-QAGUARD", "A-SYNC2-ISTHMOS", "A-PROTPATHS"],
      context="Base for every compiler task (RFC 0009, isthmos/rfcs#7: compiler and LSP implementation language). The package list follows RFC 0009. AGENTS.md, CLAUDE.md and hooks are copied to this repository by A-COPY-ISTHMOS; nested per-package AGENTS.md content comes from the role tasks (format in A-ROLE-ORCH).",
      fr=["FR-1: pnpm workspace with packages: `language` (grammar, AST, validators), `cli`, `lsp` and `vscode-extension`. The code generation package and the `isthmos-runtime` crate are not created here: the walking skeleton (X-SKELETON) creates them after the Rust target RFC for v0.1 (isthmos/rfcs#9) is accepted.",
          "FR-2: Langium generated from `yo langium`, reorganized into the packages above; grammar file `packages/language/src/isthmos.langium`.",
