@@ -140,7 +140,18 @@ Typical triggers:
 - the task needs a design decision that no accepted RFC covers;
 - a verification command fails for a reason outside the scope;
 - a blocker reopens, or a new one appears, after the task is claimed;
-- the task would touch files outside its Interfaces section.
+- the task would touch files outside its Interfaces section;
+- a protected test looks wrong: never edit it; the question names the test and why it looks
+  wrong, and a qa-conformance task fixes it.
+
+Protected tests: a pull request that touches a path listed in `.github/protected-paths.txt`, or
+that file itself, cannot touch any other path. Two kinds of pull request are exempt, because
+their changes already passed this rule in their own pull requests: from a `release/*` branch
+into `main`, and from `main` into `develop`. A `hotfix/*` pull request into `main` is not exempt:
+a fix that needs a test change is split into two pull requests. Known limit: the rule separates
+test changes from implementation changes; whether a tests-only pull request is legitimate is
+decided in human review; commits pushed directly to a `release/*` branch are not checked, and
+the person who merges the release reviews them.
 
 ## 6. Always
 
