@@ -152,17 +152,32 @@ CODE_DOD = [
 ]
 
 # Documentation tasks (Agent tasks in .github, spec and rfcs): no build requirements, no CHANGELOG.
+# Their default Verification lints only the Markdown files of the task's Interfaces (docs_lint)
+# and ends with the reviewer line (decisions of 2026-12-16, isthmos/.github#70).
+DOCS_REVIEW = "# Reviewed by the person who reviews the pull request: the rendered Markdown on GitHub and every link."
 DOCS = {
     ".github": dict(nfr=[], dod=["Files render correctly on GitHub and every link resolves."],
-                    verify="Open the rendered files on GitHub and check every link."),
+                    verify=DOCS_REVIEW),
     "spec": dict(nfr=["NFR-1: Written in English; normative statements use the BCP 14 key words (MUST, SHOULD, MAY; RFC 2119 and RFC 8174)."],
                  dod=["Every chapter or document the task creates is linked from the specification README.",
                       "Every code example is fully and explicitly typed, uses descriptive identifiers and an `isthmos` code block, and is marked illustrative until the syntax RFCs are accepted.",
                       "Open questions are filed as new issues, not left as TODOs in the text."],
-                 verify="Review the rendered Markdown on GitHub; run `npx markdownlint-cli2 \"**/*.md\"`."),
+                 verify=DOCS_REVIEW),
     "rfcs": dict(nfr=[], dod=["RFC follows the template, has a status, and is listed in the RFC index."],
-                 verify="Review the rendered Markdown on GitHub; run `npx markdownlint-cli2 \"**/*.md\"`."),
+                 verify=DOCS_REVIEW),
 }
+
+
+def docs_lint(item):
+    """Lint line for the Markdown paths of a documentation task's Interfaces, or "" if it has none.
+    `ls -d` fails first when a path is missing, because markdownlint alone exits 0 on no files.
+    `NNNN` becomes a four-digit glob: the RFC process gives the file its number (isthmos/rfcs#5)."""
+    paths = [entry.split(" (")[0].replace("NNNN", "[0-9][0-9][0-9][0-9]") for entry in item["interfaces"]]
+    paths = " ".join(path for path in paths if path.endswith(".md"))
+    if not paths:
+        return ""
+    return (f'ls -d {paths} >/dev/null && npx markdownlint-cli2@0.24.2 {paths}; echo "exit=$?"'
+            '   # lint: "Linting:" counts every file above, "Summary: 0 issues", exit=0\n')
 
 # Agent tasks that change no code and write no chapter or RFC: they use the .github documentation
 # profile (decision of 2026-12-12: the copies of the synced files).
@@ -189,7 +204,7 @@ def profile(item):
                 cmds.append(STACKS[name]["verify"])
         return nfr, COMMON_DOD + dod + CODE_DOD, item["verify"] or "\n".join(cmds)
     docs = DOCS[".github" if item["key"] in NO_CODE_TASKS else item["repo"]]
-    return docs["nfr"], COMMON_DOD + docs["dod"], item["verify"] or docs["verify"]
+    return docs["nfr"], COMMON_DOD + docs["dod"], item["verify"] or docs_lint(item) + docs["verify"]
 
 # ------------------------------------------------------------------ issues
 # Each item: key, kind (epic|task), repo, milestone, title, labels,
