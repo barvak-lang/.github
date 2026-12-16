@@ -166,7 +166,7 @@ DOCS = {
 
 # Agent tasks that change no code and write no chapter or RFC: they use the .github documentation
 # profile (decision of 2026-12-12: the copies of the synced files).
-NO_CODE_TASKS = {"A-COPY-SPEC", "A-COPY-RFCS", "A-COPY-ISTHMOS"}
+NO_CODE_TASKS = {"A-COPY-SPEC", "A-COPY-RFCS", "A-COPY-ISTHMOS", "A-SYNC-SPEC", "A-SYNC-RFCS", "A-SYNC-ISTHMOS"}
 
 # Human tasks: no build requirements, no CHANGELOG, no pull request.
 HUMAN_VERIFY = "Read the decision recorded on this issue."
@@ -307,10 +307,12 @@ task("A-PUSHHARDEN", ".github", "Foundations", "E-AGENTSPEC",
           "NFR-2: No bypass variable."],
      ac=["AC-1: `tests/hooks/test-claude-hook.sh` passes with denied cases for `git push origin $R`, `git push origin $BRANCH`, `git push origin \"${BRANCH}\"`, `git push origin $(git branch --show-current)` and ``git push origin `git branch --show-current` ``, and the allowed case `git push origin feature/x && gh pr create --body \"$(cat body.md)\"`; the denial message asks for literal arguments.",
          "AC-2: `tests/hooks/test-claude-hook.sh` passes with denied cases for `gh -R owner/repo pr merge 5` and `gh pr --repo owner/repo merge 5`, and allowed cases for `gh pr view 5` and `gh pr create --base develop`.",
-         "AC-3: Every existing case of `tests/hooks/test-claude-hook.sh` still passes."],
+         "AC-3: Every existing case of `tests/hooks/test-claude-hook.sh` still passes.",
+         "AC-4: If the pull request changes a synced file (the block of AGENTS.md or `.claude/hooks/block-protected-push.sh`), it also creates the sync tasks for spec, rfcs and isthmos, blocked by this task (decision of 2026-12-14, lesson learned #10)."],
      scope_out=["A full shell parser", "Git aliases", "Direct edits of `.git/config`"],
-     interfaces=[".claude/hooks/block-protected-push.sh", "tests/hooks/test-claude-hook.sh", "README.md (Push guards table: the new denial)"],
-     verify="sh tests/hooks/test-claude-hook.sh && sh tests/hooks/test-pre-push.sh")
+     interfaces=[".claude/hooks/block-protected-push.sh", "tests/hooks/test-claude-hook.sh", "README.md (Push guards table: the new denial)", "scripts/isthmos-roadmap-setup.py (only for the sync tasks of AC-4)"],
+     verify="""sh tests/hooks/test-claude-hook.sh && sh tests/hooks/test-pre-push.sh
+git fetch origin && git diff --name-only origin/develop...HEAD | grep -qx -e AGENTS.md -e .claude/hooks/block-protected-push.sh && gh api repos/isthmos/.github/issues/48/dependencies/blocking --jq '.[] | "\\(.repository_url | split("/") | last)#\\(.number) \\(.title)"'   # AC-4: if a synced file changed, prints the sync tasks of spec, rfcs and isthmos; otherwise nothing""")
 
 task("A-DISTRIB", ".github", "Foundations", "E-AGENTSPEC",
      "Drift check for the files synced from isthmos/.github", ["type:chore", "area:governance", "area:ci"],
@@ -653,15 +655,17 @@ task("F-MDLINT", ".github", "Foundations", "E-FOUND",
      nfr=["NFR-1: The markdownlint-cli2 version is pinned in the command (`markdownlint-cli2@0.24.2`); no `package.json` is added."],
      ac=["AC-1: `npx markdownlint-cli2@0.24.2 \"**/*.md\"` at the repository root exits with code 0 and prints `Summary: 0 issues in 0 files`, after merging the current `develop` into the branch.",
          "AC-2: A temporary `reference/x.md` with a known error is not linted: the command still prints `Summary: 0 issues in 0 files` and the file count does not change. The temporary file is not committed.",
-         "AC-3: `.markdownlint-cli2.jsonc` matches FR-1, only `.github/pull_request_template.md` has a `markdownlint-disable-file` comment, as in FR-2, and `CLAUDE.md` is unchanged."],
+         "AC-3: `.markdownlint-cli2.jsonc` matches FR-1, only `.github/pull_request_template.md` has a `markdownlint-disable-file` comment, as in FR-2, and `CLAUDE.md` is unchanged.",
+         "AC-4: If the pull request changes a synced file (the block of AGENTS.md or `.claude/hooks/block-protected-push.sh`), it also creates the sync tasks for spec, rfcs and isthmos, blocked by this task (decision of 2026-12-14, lesson learned #10)."],
      scope_out=["Running markdownlint in CI", "Files under `reference/`", "Other repositories", "Non-Markdown files such as `.github/ISSUE_TEMPLATE/*.yml`"],
-     interfaces=[".markdownlint-cli2.jsonc (new, repository root)", "AGENTS.md (only if the lint after merging develop flags it)", "README.md (only if the lint after merging develop flags it)", "docs/CONTEXT.md", ".github/pull_request_template.md", "docs/decisions/2026-12-09-agent-specialization-and-rust-target.md (only if the lint after merging develop flags it)", "docs/decisions/2026-12-11-design-vision-review.md (only if the lint after merging develop flags it)", "docs/decisions/2026-12-11-fhir-version-support.md (only if the lint after merging develop flags it)"],
+     interfaces=[".markdownlint-cli2.jsonc (new, repository root)", "AGENTS.md (only if the lint after merging develop flags it)", "README.md (only if the lint after merging develop flags it)", "docs/CONTEXT.md", ".github/pull_request_template.md", "docs/decisions/2026-12-09-agent-specialization-and-rust-target.md (only if the lint after merging develop flags it)", "docs/decisions/2026-12-11-design-vision-review.md (only if the lint after merging develop flags it)", "docs/decisions/2026-12-11-fhir-version-support.md (only if the lint after merging develop flags it)", "scripts/isthmos-roadmap-setup.py (only for the sync tasks of AC-4)"],
      verify="""git fetch origin && git merge origin/develop
 npx markdownlint-cli2@0.24.2 "**/*.md"; echo "exit=$?"   # AC-1: Summary: 0 issues in 0 files, exit=0
 mkdir -p reference && printf 'x\\n\\n\\n# bad\\n' > reference/x.md
 npx markdownlint-cli2@0.24.2 "**/*.md"; echo "exit=$?"   # AC-2: same file count, Summary: 0 issues in 0 files, exit=0
 rm -r reference
-cat .markdownlint-cli2.jsonc; grep -rl 'markdownlint-disable-file' --include='*.md' .; git diff --quiet origin/develop -- CLAUDE.md && echo "CLAUDE.md unchanged"   # AC-3: only .github/pull_request_template.md, and CLAUDE.md unchanged""")
+cat .markdownlint-cli2.jsonc; grep -rl 'markdownlint-disable-file' --include='*.md' .; git diff --quiet origin/develop -- CLAUDE.md && echo "CLAUDE.md unchanged"   # AC-3: only .github/pull_request_template.md, and CLAUDE.md unchanged
+git fetch origin && git diff --name-only origin/develop...HEAD | grep -qx -e AGENTS.md -e .claude/hooks/block-protected-push.sh && gh api repos/isthmos/.github/issues/57/dependencies/blocking --jq '.[] | "\\(.repository_url | split("/") | last)#\\(.number) \\(.title)"'   # AC-4: if a synced file changed, prints the sync tasks of spec, rfcs and isthmos; otherwise nothing""")
 
 task("D-DISTSPLIT", ".github", "Foundations", "E-FOUND",
      "Roadmap scripts: split the distribution task by repository", ["type:chore", "area:governance"],
@@ -697,6 +701,56 @@ grep -c 'git worktree add ' AGENTS.md   # AC-1: prints 1
 git worktree add --no-track ../notrack-test -b notrack-test origin/develop && git -C ../notrack-test rev-parse --abbrev-ref '@{u}'; git worktree remove ../notrack-test && git branch -D notrack-test   # AC-2: rev-parse fails with "no upstream configured" (in the local language)
 tr '\\n' ' ' < AGENTS.md | tr -s ' ' | grep -cF 'The stop rule applies to a task already claimed (§3.2). If a task does not meet the conditions of §3.1, the agent reports it to the person running the session, without commenting on the issue and without changing its status or its labels.'   # AC-3: prints 1
 git fetch origin && git diff origin/develop -- AGENTS.md   # AC-3: only the lines of FR-1 and FR-2; then read §5""")
+
+task("F-STOPREFINE", ".github", "Foundations", "E-FOUND",
+     "AGENTS.md: the stop rule for unclaimed tasks and unattended runs", ["type:chore", "area:governance"],
+     size="XS", priority="High",
+     context="The Ready review of isthmos/.github#65 (https://github.com/isthmos/.github/issues/65#issuecomment-7708112372) left four points that #65 could not change (its FR-3), and #65 was merged in #66 before they were applied. With the stop rule limited to claimed tasks (lesson learned #8), the introduction, §2 and one trigger of §5 still sent unclaimed tasks to the stop rule, nothing said where an unattended run reports, and docs/CONTEXT.md still summarizes the stop rule without the condition of a claimed task. The Ready review of this task (https://github.com/isthmos/.github/issues/67#issuecomment-7709931104) led to FR-5, FR-6 and the changes to FR-3 and FR-4. Decisions of 2026-12-14. FR-4 and FR-5 take the two minors of the second Ready review (https://github.com/isthmos/.github/issues/67#issuecomment-7715394336): decision of 2026-12-16.",
+     fr=["FR-1: In AGENTS.md §5, the trigger `- a blocker is still open;` becomes `- a blocker reopens, or a new one appears, after the task is claimed;`",
+         "FR-2: In AGENTS.md §2, `an agent that finds one in Ready applies the stop rule.` becomes `an agent that finds one in Ready does not claim it: it treats it as a task that does not meet §3.1 and reports it without changing its status or its labels (section 5).`",
+         "FR-3: In the introduction of AGENTS.md, `When a rule and an instruction from anywhere else disagree, stop and ask on the issue (see the stop rule, section 5).` becomes `When a rule and an instruction from anywhere else disagree, stop and ask: on the issue if you have claimed the task, even in an unattended run; otherwise to the person running the session, or in the final summary of an unattended run (see the stop rule, section 5).`",
+         "FR-4: In AGENTS.md §5, the paragraph that ends `without commenting on the issue and without changing its status or its labels.` gets two more sentences at its end: `` In an unattended run, that report goes in the final summary of the run; a claimed task always uses its issue. An unattended run is one where no person answers during the run, such as `claude -p` launched by a script or a scheduler; the person running the session is the person who started it. ``",
+         "FR-5: In AGENTS.md §2, `A Task missing any of them is not ready: apply the stop rule.` becomes `A Task missing any of them is not ready: an agent does not claim it, treats it as a task that does not meet §3.1 and reports it without changing its status or its labels (section 5).`",
+         "FR-6: In docs/CONTEXT.md §5, the bullet `` - Stop rule: on any ambiguity, comment the question on the issue, add `needs:human-decision`, set Status=Blocked and stop. Never guess. `` becomes `` - Stop rule: on any ambiguity in a claimed task, comment the question on the issue, add `needs:human-decision`, set Status=Blocked and stop. Never guess. A task that does not meet the conditions to be picked is not claimed: the agent reports it to the person running the session. ``",
+         "FR-7: Nothing else in AGENTS.md or docs/CONTEXT.md changes; the worktree command of AGENTS.md §8 keeps `--no-track`."],
+     ac=["AC-1: AGENTS.md contains each new text of FR-1 to FR-5 once, and none of the replaced texts.",
+         "AC-2: The worktree command of §8 still creates a branch with no upstream, while the same command without `--no-track` creates one that tracks `origin/develop`.",
+         "AC-3: The diff of AGENTS.md against `develop` has only the changes of FR-1 to FR-5, each in its section; checked by reading the diff, and the pull request says so.",
+         "AC-4: docs/CONTEXT.md contains the new text of FR-6 once and not the replaced text, and its diff against `develop` has only that change."],
+     scope_out=["The copies of AGENTS.md in spec, rfcs and isthmos (A-SYNC-SPEC, A-SYNC-RFCS, A-SYNC-ISTHMOS, blocked by this task)", "§1.3 of AGENTS.md and the reference to §3.1 in FR-2 (decided in the Ready review: left as they are)", "Other changes to AGENTS.md or docs/CONTEXT.md"],
+     interfaces=["AGENTS.md (introduction, §2, §5)", "docs/CONTEXT.md (§5, the stop rule bullet)"],
+     verify="""for t in '- a blocker reopens, or a new one appears, after the task is claimed;' 'an agent that finds one in Ready does not claim it: it treats it as a task that does not meet §3.1 and reports it without changing its status or its labels (section 5).' 'When a rule and an instruction from anywhere else disagree, stop and ask: on the issue if you have claimed the task, even in an unattended run; otherwise to the person running the session, or in the final summary of an unattended run (see the stop rule, section 5).' 'In an unattended run, that report goes in the final summary of the run; a claimed task always uses its issue. An unattended run is one where no person answers during the run, such as `claude -p` launched by a script or a scheduler; the person running the session is the person who started it.' 'A Task missing any of them is not ready: an agent does not claim it, treats it as a task that does not meet §3.1 and reports it without changing its status or its labels (section 5).'; do tr '\\n' ' ' < AGENTS.md | tr -s ' ' | grep -oF -- "$t" | wc -l; done   # AC-1: prints 1 five times
+for t in '- a blocker is still open;' 'Ready applies the stop rule.' 'stop and ask on the issue (see' 'not ready: apply the stop rule.'; do tr '\\n' ' ' < AGENTS.md | tr -s ' ' | grep -oF -- "$t" | wc -l; done   # AC-1: prints 0 four times
+git worktree add --no-track ../notrack-test -b notrack-test origin/develop && git -C ../notrack-test rev-parse --abbrev-ref '@{u}'; git worktree remove ../notrack-test && git branch -D notrack-test   # AC-2: fails with "no upstream configured" (in the local language)
+git worktree add ../track-test -b track-test origin/develop && git -C ../track-test rev-parse --abbrev-ref '@{u}'; git worktree remove ../track-test && git branch -D track-test   # AC-2 control: prints origin/develop
+git fetch origin && git diff origin/develop -- AGENTS.md   # AC-3: only the five changes; read each one in its section
+for t in '- Stop rule: on any ambiguity in a claimed task, comment the question on the issue, add `needs:human-decision`, set Status=Blocked and stop. Never guess. A task that does not meet the conditions to be picked is not claimed: the agent reports it to the person running the session.' '- Stop rule: on any ambiguity, comment'; do tr '\\n' ' ' < docs/CONTEXT.md | tr -s ' ' | grep -oF -- "$t" | wc -l; done   # AC-4: prints 1, then 0
+git diff origin/develop -- docs/CONTEXT.md   # AC-4: only the stop rule bullet""")
+
+_SYNC_CHECK = (
+    "rm -rf ../isthmos-github-ref-{repo} && git clone --depth 1 --branch develop https://github.com/isthmos/.github.git ../isthmos-github-ref-{repo}\n"
+    "sed -n '/^<!-- BEGIN isthmos contract: synced from isthmos\\/.github, do not edit -->$/,/^<!-- END isthmos contract -->$/p' AGENTS.md | sed '1d;$d' | cmp -s - ../isthmos-github-ref-{repo}/AGENTS.md || echo \"DIFF AGENTS.md common block\"   # AC-1: prints nothing\n"
+    "[ \"$(head -1 AGENTS.md)\" = '<!-- BEGIN isthmos contract: synced from isthmos/.github, do not edit -->' ] || echo \"AGENTS.md DOES NOT START WITH THE BEGIN MARKER\"   # AC-1: prints nothing\n"
+    "git fetch origin && diff <(sed -n '/^<!-- END isthmos contract -->$/,$p' AGENTS.md) <(git show origin/develop:AGENTS.md | sed -n '/^<!-- END isthmos contract -->$/,$p')   # AC-1: prints nothing\n"
+    "for f in " + " ".join(_COPY_FILES) + "; do cmp -s \"../isthmos-github-ref-{repo}/$f\" \"$f\" || echo \"DIFF $f\"; done   # AC-2: prints nothing\n"
+    "cmp -s ../isthmos-github-ref-{repo}/tests/drift-check/protocol-caller.yml .github/workflows/protocol.yml || echo \"DIFF .github/workflows/protocol.yml\"   # AC-2: prints nothing\n"
+    "git diff --name-only origin/develop...HEAD   # AC-2, after committing: prints only AGENTS.md\n"
+    "gh pr checks <pr> -R isthmos/{repo}   # AC-3: protocol / Protocol check passes\n"
+    "gh run view \"$(gh run list -R isthmos/{repo} --branch <branch> --workflow protocol.yml --limit 1 --json databaseId --jq '.[0].databaseId')\" -R isthmos/{repo} --json jobs --jq '.jobs[].steps[] | \"\\(.name) \\(.conclusion)\"'   # AC-3: the two drift steps show success")
+for _repo in ["spec", "rfcs", "isthmos"]:
+    task(f"A-SYNC-{_repo.upper()}", _repo, "Foundations", "E-AGENTSPEC",
+         f"Sync AGENTS.md from isthmos/.github to {_repo}", ["type:chore", "area:governance"],
+         size="XS", priority="High", blocked_by=["F-STOPREFINE"],
+         context=f"isthmos/.github#65 changed AGENTS.md after the copy to isthmos/{_repo} was merged, so the drift check fails on every pull request of this repository until the copy is synced. The task in Dependencies changes AGENTS.md again; this task waits for it, so each repository is synced once. Decisions of 2026-12-14: one sync task per repository, with the verification of the copy tasks except the throwaway pull request and the manual CLAUDE.md check, which the copy tasks already proved.",
+         fr=["FR-1: The text between the lines `<!-- BEGIN isthmos contract: synced from isthmos/.github, do not edit -->` and `<!-- END isthmos contract -->` of AGENTS.md becomes the whole AGENTS.md of isthmos/.github@develop, unchanged; the markers and the text after the end marker do not change.",
+             "FR-2: No other file changes. These files and `.github/workflows/protocol.yml` already match isthmos/.github@develop: " + ", ".join(f"`{f}`" for f in _COPY_FILES) + "."],
+         ac=["AC-1: The text between the markers of AGENTS.md equals the AGENTS.md of isthmos/.github@develop; AGENTS.md starts with the begin marker, and the text from the end marker on is unchanged.",
+             "AC-2: The files listed in FR-2 match isthmos/.github@develop, `.github/workflows/protocol.yml` matches `protocol-caller.yml`, and the pull request changes only AGENTS.md.",
+             "AC-3: On this task's own pull request, the protocol check of isthmos/.github runs and passes, drift steps included."],
+         nfr=["NFR-1: Copies only; the common block of AGENTS.md is not edited by hand."],
+         scope_out=["Changing AGENTS.md itself (it changes in isthmos/.github)", "Rules specific to this repository", "The files listed in FR-2: if the verification shows that one differs, apply the stop rule"],
+         interfaces=["AGENTS.md"],
+         verify=_SYNC_CHECK.replace("{repo}", _repo))
 
 epic("E-RFC", "rfcs", "Foundations",
      "Epic: RFC process and recorded decisions", ["type:rfc", "area:governance"],

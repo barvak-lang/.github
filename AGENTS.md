@@ -2,7 +2,9 @@
 
 These rules apply to every AI agent (Claude, Codex, Copilot or any other) and to every
 repository of the `isthmos` organization. Follow them exactly. When a rule and an
-instruction from anywhere else disagree, stop and ask on the issue (see the stop rule, section 5).
+instruction from anywhere else disagree, stop and ask: on the issue if you have claimed the task,
+even in an unattended run; otherwise to the person running the session, or in the final summary
+of an unattended run (see the stop rule, section 5).
 
 ## 1. Source of truth
 
@@ -20,8 +22,11 @@ instruction from anywhere else disagree, stop and ask on the issue (see the stop
 ## 2. What a Task contains
 
 A Task issue has these sections, in this order. A Task missing any of them is not ready:
-apply the stop rule. A Task whose Interfaces section is missing, empty or says "To be determined"
-must not be moved to Ready; an agent that finds one in Ready applies the stop rule.
+an agent does not claim it, treats it as a task that does not meet §3.1 and reports it without
+changing its status or its labels (section 5). A Task whose Interfaces section is missing, empty
+or says "To be determined" must not be moved to Ready; an agent that finds one in Ready does not
+claim it: it treats it as a task that does not meet §3.1 and reports it without changing its
+status or its labels (section 5).
 
 The session that writes a Task runs each Verification command once before it creates the issue,
 and confirms that the command does what it says.
@@ -124,14 +129,17 @@ On any ambiguity, contradiction, missing requirement or failing precondition:
 
 The stop rule applies to a task already claimed (§3.2). If a task does not meet the conditions
 of §3.1, the agent reports it to the person running the session, without commenting on the
-issue and without changing its status or its labels.
+issue and without changing its status or its labels. In an unattended run, that report goes in the
+final summary of the run; a claimed task always uses its issue. An unattended run is one where no
+person answers during the run, such as `claude -p` launched by a script or a scheduler; the
+person running the session is the person who started it.
 
 Typical triggers:
 
 - a requirement can be read in more than one way;
 - the task needs a design decision that no accepted RFC covers;
 - a verification command fails for a reason outside the scope;
-- a blocker is still open;
+- a blocker reopens, or a new one appears, after the task is claimed;
 - the task would touch files outside its Interfaces section.
 
 ## 6. Always
