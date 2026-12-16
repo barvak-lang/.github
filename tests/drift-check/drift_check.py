@@ -36,6 +36,12 @@ SYNCED = [
     ".claude/agents/*.md",
 ]
 
+# Files that SYNCED matches but that stay only in isthmos/.github, as exact paths relative
+# to the repository root (isthmos/.github#80).
+NOT_SYNCED = {
+    "agents/roles/README.md",
+}
+
 CALLER_SOURCE = "tests/drift-check/protocol-caller.yml"
 CALLER_TARGET = ".github/workflows/protocol.yml"
 
@@ -61,7 +67,7 @@ def synced_files(protocol):
         for path in protocol.glob(pattern):
             if path.is_file():
                 found.add(path.relative_to(protocol).as_posix())
-    return sorted(found)
+    return sorted(found - NOT_SYNCED)
 
 
 def _is_executable(path):
