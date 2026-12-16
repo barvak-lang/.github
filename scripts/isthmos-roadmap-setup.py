@@ -1113,7 +1113,8 @@ task("F-REGISTRY1216D", ".github", "Foundations", "E-FOUND",
          "FR-2: The pull request changes only the registry: no profile logic, no creation mode and no AGENTS.md; it implements none of the tasks it changes, and its title and body say so."],
      ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
          "AC-2: The diff against `develop` touches only `scripts/isthmos-roadmap-setup.py`.",
-         "AC-3: The title and body of the pull request say that it only records the registry and implements none of the tasks it changes."],
+         "AC-3: The title and body of the pull request say that it only records the registry and implements none of the tasks it changes.",
+         "AC-4: No key of the registry appears twice (human decision of 2026-12-16, after a copied block duplicated `_SYNC_CHECK` and the sync loops on this branch)."],
      scope_out=["Implementing any of the tasks of FR-1"],
      interfaces=["scripts/isthmos-roadmap-setup.py (registry entries only)"],
      verify="""git fetch origin && git diff --name-only origin/develop...HEAD   # AC-2: prints only scripts/isthmos-roadmap-setup.py
@@ -1128,6 +1129,7 @@ keys = ["R-HEALTHPRIM", "R-RUSTV01", "R-VIEWAPI", "R-FHIRVER", "R-TERMSRC", "F-R
 live = {k: subprocess.run(["gh", "api", f"repos/isthmos/{index[k]['repo']}/issues/{index[k]['number']}", "--jq", ".body"], capture_output=True, text=True).stdout for k in keys if "number" in index.get(k, {})}
 print([k for k in keys if k not in live or live[k].strip() != g["render"](index[k], index).strip()])
 PY
+python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
 # AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""")
 
 task("R-PROCESS", "rfcs", "Foundations", "E-RFC",
