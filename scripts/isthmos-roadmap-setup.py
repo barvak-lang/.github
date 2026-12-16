@@ -236,20 +236,41 @@ epic("E-AGENTSPEC", ".github", "Foundations",
                     "A first lesson has gone through the loop end to end"])
 
 task("A-ROLES", ".github", "Foundations", "E-AGENTSPEC",
-     "Define agent roles and add the Agent role field to the project", ["type:chore", "area:governance"],
-     executor="Human", size="S", priority="High",
-     context="All agents are generalists today; Executor only separates Agent from Human. Roles per compiler stage let each agent load only the instructions, references and tests of its stage. Decisions of 2026-12-09: active roles orchestrator, grammar-parser, semantics-types, execution, qa-conformance and reviewer; advisory roles fhir and terminology (RFC drafts and reviews only, activated by A-ADVISORS for R-HEALTHPRIM); planned tooling-lsp and package-manager; openEHR excluded until an epic requires it. The orchestrator may create Tasks only in Backlog; only humans move them to Ready. Related: isthmos/.github#10 (board views by role).",
-     fr=["FR-1: `agents/roles/README.md` lists every role with kind (implementer, reviewer, advisory), purpose, owned paths, what it never does and status (active, advisory, planned, excluded). qa-conformance owns `tests/golden/**` and `tests/conformance/**` in isthmos/isthmos, the protected paths of isthmos/.github#26 (decision of 2026-12-16).",
-         "FR-2: Single-select project field `Agent role` with one option per active role; advisory roles are added by A-ADVISORS.",
-         "FR-3: `scripts/isthmos-roadmap-setup.py` declares the field and a role per Task and sets it idempotently.",
-         "FR-4: The orchestrator's permission is recorded: it creates Tasks only in Backlog."],
-     nfr=["NFR-1: Roles are added or removed only through `agents/roles/README.md` and the setup script, never by hand on the board."],
-     ac=["AC-1: `gh project field-list 1 --owner isthmos` shows `Agent role` with exactly the active roles.",
-         "AC-2: Running the setup script twice leaves the same field values.",
-         "AC-3: `agents/roles/README.md` lists every role with owned paths and what it never does."],
-     scope_out=["Role instruction files (A-ROLE-* tasks)", "Board views (isthmos/.github#10)"],
-     interfaces=["agents/roles/README.md", "scripts/isthmos-roadmap-setup.py", "Project 1 fields"],
-     verify="gh project field-list 1 --owner isthmos --format json --jq '.fields[] | select(.name==\"Agent role\")'\npython3 scripts/isthmos-roadmap-setup.py && python3 scripts/isthmos-roadmap-setup.py")
+     "Define agent roles in agents/roles/README.md", ["type:chore", "area:governance"],
+     size="S", priority="High",
+     context="All agents are generalists today; Executor only separates Agent from Human. Roles per compiler stage let each agent load only the instructions, references and tests of its stage. Decisions of 2026-12-09: active roles orchestrator, grammar-parser, semantics-types, execution, qa-conformance and reviewer; advisory roles fhir and terminology (RFC drafts and reviews only, activated by A-ADVISORS for R-HEALTHPRIM); planned tooling-lsp and package-manager. Human decisions of 2026-12-16 (https://github.com/isthmos/.github/issues/22#issuecomment-7786649816): this task only writes the README; the `Agent role` project field and the setup script moved to A-ROLEFIELD, blocked by isthmos/.github#71; ownership is by stage and the exact paths come when the compiler packages exist; frontend-react (decision of 2026-12-11) and openehr are planned; the reviewer and orchestrator rules and Role: none are as in FR-3 to FR-5. Related: isthmos/.github#10 (board views by role).",
+     fr=["FR-1: `agents/roles/README.md` lists every role, one H2 per role with a bullet list (no table, so lines stay within markdownlint's default of 80 characters; this repository has no markdownlint configuration yet), each with kind (implementer, reviewer, advisory), purpose, owned paths, what it never does and status: active orchestrator, grammar-parser, semantics-types, execution, qa-conformance and reviewer; advisory fhir and terminology; planned tooling-lsp, package-manager, frontend-react and openehr.",
+         "FR-2: Ownership is by compiler stage: grammar-parser owns the grammar, the AST and syntax errors; semantics-types owns scoping, the type system and validations; execution owns code generation to Rust, the runtime and the standard library. The README says that their exact paths are added once the compiler packages exist (C-SCAFFOLD, isthmos/isthmos#28). The only fixed paths now: qa-conformance owns `tests/golden/**` and `tests/conformance/**` in isthmos/isthmos, the protected paths of isthmos/.github#26; unit and snapshot tests under `packages/**` belong to the role of their stage and are not protected.",
+         "FR-3: reviewer does the Ready review of issues and the review of pull requests, only comments and never owns paths; the reviewing session never worked on that task (AGENTS.md §2). The human review stays with the human.",
+         "FR-4: orchestrator creates Tasks only in Backlog; launches agents on Ready tasks, at most two at a time and never two in the same repository; cleans up after merges; records lessons learned. It never moves a task to Ready and never merges. It proposes no process improvement unless an agent stopped or failed because of it, and then it first explains what happened.",
+         "FR-5: Tasks with no stage (governance, documentation, RFCs, specification chapters) have no role; their pull requests declare `Role: none`.",
+         "FR-6: The README says that the `Agent role` project field and its values are set by A-ROLEFIELD, not by hand."],
+     nfr=["NFR-1: Written in English (AGENTS.md §6.5).", "NFR-2: Roles are added or removed only through `agents/roles/README.md` (and, once A-ROLEFIELD exists, the setup script), never by hand on the board."],
+     ac=["AC-1: `agents/roles/README.md` has one H2 per role of FR-1, each with kind, purpose, owned paths, what it never does and status, with the statuses of FR-1.",
+         "AC-2: The README contains the fixed paths and terms of FR-2, FR-5 and FR-6: `tests/golden/**`, `tests/conformance/**`, `packages/**`, C-SCAFFOLD, `Role: none` and `Agent role`.",
+         "AC-3: The rules of FR-2 to FR-5 say what those requirements say; checked by the person who reviews the pull request.",
+         "AC-4: markdownlint passes on the README."],
+     scope_out=["Role instruction files (A-ROLE-* tasks)", "Board views (isthmos/.github#10)", "The `Agent role` project field and the setup script (A-ROLEFIELD)", "The exact owned paths of the stage roles, added once the compiler packages exist"],
+     interfaces=["agents/roles/README.md (new)"],
+     verify="""ls -d agents/roles/README.md >/dev/null && npx markdownlint-cli2@0.24.2 agents/roles/README.md; echo "exit=$?"   # AC-4: "Linting: 1 file", "Summary: 0 issues", exit=0
+for r in orchestrator grammar-parser semantics-types execution qa-conformance reviewer fhir terminology tooling-lsp package-manager frontend-react openehr; do grep -qE "^## .*\\b$r\\b" agents/roles/README.md || echo "MISSING H2 $r"; done   # AC-1: prints nothing
+for t in 'tests/golden/**' 'tests/conformance/**' 'packages/**' 'C-SCAFFOLD' 'Role: none' 'Agent role'; do grep -qF -- "$t" agents/roles/README.md || echo "MISSING $t"; done   # AC-2: prints nothing
+# AC-1, AC-3: reviewed by the person who reviews the pull request: each role has the five fields with the statuses of FR-1, the rules of FR-2 to FR-5, the rendered Markdown on GitHub and every link.""")
+
+task("A-ROLEFIELD", ".github", "Foundations", "E-AGENTSPEC",
+     "Add the Agent role project field and set it from the setup script", ["type:chore", "area:governance"],
+     size="S", priority="Medium", blocked_by=["F-SETUPSCOPE", "A-ROLES"],
+     context="Split from isthmos/.github#22 by human decision of 2026-12-16 (https://github.com/isthmos/.github/issues/22#issuecomment-7786649816): the roles are defined in `agents/roles/README.md` (#22); this task adds the project field and sets a role per Task from the setup script. It waits for isthmos/.github#71, so the setup script no longer writes to existing issues in creation mode. The agent writes the code of the script and its tests; the person who reviews the pull request runs the script that creates the field and sets the roles (AGENTS.md §2, §7.3).",
+     fr=["FR-1: `scripts/isthmos-roadmap-setup.py` declares the single-select project field `Agent role` with one option per active role of `agents/roles/README.md`; advisory roles are added by A-ADVISORS and planned roles when they become active.",
+         "FR-2: The script declares a role per Task (none for tasks with no stage, decision 7 of isthmos/.github#22) and sets the field idempotently.",
+         "FR-3: The agent does not run the script against GitHub; the person who reviews the pull request runs it after reading the change."],
+     nfr=["NFR-1: Roles are added or removed only through `agents/roles/README.md` and the setup script, never by hand on the board.", "NFR-2: The tests use only the Python standard library and the fake `gh` of isthmos/.github#71; they never call GitHub."],
+     ac=["AC-1: With the fake `gh`, a run creates the field with exactly the active roles and sets each Task's role; a second run makes no write call.",
+         "AC-2: After the person runs the script, `gh project field-list 1 --owner isthmos` shows `Agent role` with exactly the active roles, and running it again changes nothing; checked by the person who reviews the pull request."],
+     scope_out=["Defining the roles (isthmos/.github#22)", "Board views (isthmos/.github#10)", "Running the script against GitHub as the agent"],
+     interfaces=["scripts/isthmos-roadmap-setup.py (the field and the role per Task)", "tests/setup-script/ (tests of the field)"],
+     verify="""python3 -m unittest discover -s tests/setup-script -v   # AC-1: every test ok
+# AC-2: run by the person who reviews the pull request, after reading the change: python3 scripts/isthmos-roadmap-setup.py, then gh project field-list 1 --owner isthmos --format json --jq '.fields[] | select(.name=="Agent role") | .options[].name' prints exactly the active roles; a second run changes nothing.""")
 
 task("A-PROTOCHECK", ".github", "Foundations", "E-AGENTSPEC",
      "Enforce protocol rules in CI with a reusable workflow", ["type:chore", "area:ci"],
@@ -527,13 +548,13 @@ task("F-AGENTS", ".github", "Foundations", "E-FOUND",
 
 task("F-BOARD", ".github", "Foundations", "E-FOUND",
      "Configure the Isthmos Roadmap project board", ["type:chore", "area:governance"],
-     executor="Human", size="S", priority="High", blocked_by=["A-ROLES"],
+     executor="Human", size="S", priority="High", blocked_by=["A-ROLES", "A-ROLEFIELD"],
      context="The project is the work queue for agents and humans.",
      fr=["FR-1: Status options: Backlog, Ready, In progress, In review, Blocked, Done.",
          "FR-2: Views: Board by Status (Tasks only), Table grouped by Milestone, Roadmap by Milestone, 'Agent queue' filtered to Status=Ready and Executor=Agent.",
          "FR-3: Workflows: item closed sets Status=Done; pull request merged sets Status=Done.",
          "FR-4: The Roadmap view uses the Start date and Target date fields.",
-         "FR-5: The Agent queue view is grouped by the `Agent role` field (created by A-ROLES)."],
+         "FR-5: The Agent queue view is grouped by the `Agent role` field (created by A-ROLEFIELD)."],
      ac=["AC-1: The four views exist and the Agent queue shows only Ready agent tasks."])
 
 task("F-GOVERNANCE", ".github", "Foundations", "E-FOUND",
@@ -949,6 +970,31 @@ print([k for k in keys if k not in live or live[k].strip() != g["render"](index[
 PY
 # AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""")
 
+task("F-REGISTRY1216C", ".github", "Foundations", "E-FOUND",
+     "Record the roadmap registry changes of 2026-12-16 (roles)", ["type:chore", "area:governance"],
+     size="XS", priority="High",
+     context="The human decisions of 2026-12-16 on the roles (https://github.com/isthmos/.github/issues/22#issuecomment-7786649816) split isthmos/.github#22: it now only writes `agents/roles/README.md`, with Executor Agent, and the `Agent role` field moves to the new task A-ROLEFIELD, blocked by isthmos/.github#71. The tasks that add options to that field, and the board views, now wait for A-ROLEFIELD. These changes were applied on GitHub with `--update` from this task's branch; this task brings them to `develop` the same day (lesson learned #11). It implements none of the tasks it changes.",
+     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: A-ROLES (#22), the new entries A-ROLEFIELD and this task, and the blocker A-ROLEFIELD of F-BOARD (#10), A-ADVISORS (#31) and A-ROLE-FRONTEND (#40), with the text of F-BOARD FR-5.",
+         "FR-2: The pull request changes only the registry: no profile logic, no creation mode and no AGENTS.md; it implements none of the tasks it changes, and its title and body say so."],
+     ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
+         "AC-2: The diff against `develop` touches only `scripts/isthmos-roadmap-setup.py`.",
+         "AC-3: The title and body of the pull request say that it only records the registry and implements none of the tasks it changes."],
+     scope_out=["Implementing any of the tasks of FR-1"],
+     interfaces=["scripts/isthmos-roadmap-setup.py (registry entries only)"],
+     verify="""git fetch origin && git diff --name-only origin/develop...HEAD   # AC-2: prints only scripts/isthmos-roadmap-setup.py
+python3 - <<'PY'   # AC-1: prints [] (needs gh)
+import subprocess
+s = open("scripts/isthmos-roadmap-setup.py").read(); m = 'if __name__ == "__main__":'; i = s.rindex(m)
+g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g)
+index = {it["key"]: it for it in g["ITEMS"]}
+for key, (repo, number) in g["existing_issues"]().items():
+    if key in index: index[key]["number"] = number
+keys = ["A-ROLES", "A-ROLEFIELD", "F-REGISTRY1216C", "F-BOARD", "A-ADVISORS", "A-ROLE-FRONTEND"]
+live = {k: subprocess.run(["gh", "api", f"repos/isthmos/{index[k]['repo']}/issues/{index[k]['number']}", "--jq", ".body"], capture_output=True, text=True).stdout for k in keys if "number" in index.get(k, {})}
+print([k for k in keys if k not in live or live[k].strip() != g["render"](index[k], index).strip()])
+PY
+# AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""")
+
 _SYNC_CHECK = (
     "rm -rf ../isthmos-github-ref-{repo} && git clone --depth 1 --branch develop https://github.com/isthmos/.github.git ../isthmos-github-ref-{repo}\n"
     "sed -n '/^<!-- BEGIN isthmos contract: synced from isthmos\\/.github, do not edit -->$/,/^<!-- END isthmos contract -->$/p' AGENTS.md | sed '1d;$d' | cmp -s - ../isthmos-github-ref-{repo}/AGENTS.md || echo \"DIFF AGENTS.md common block\"   # AC-1: prints nothing\n"
@@ -1226,7 +1272,7 @@ SPEC_CHAPTERS = [
 ]
 task("A-ADVISORS", ".github", "v0.1.0-alpha", "E-AGENTSPEC",
      "Activate the advisory roles fhir and terminology", ["type:docs", "area:fhir", "area:terminology"],
-     size="M", priority="High", blocked_by=["A-ROLE-ORCH", "A-PROTOCHECK"],
+     size="M", priority="High", blocked_by=["A-ROLE-ORCH", "A-PROTOCHECK", "A-ROLEFIELD"],
      context="Decision of 2026-12-09: two domain roles advise; they draft RFCs and review PRs and never implement. They are activated for the RFC 'Health primitives in the core type system' (R-HEALTHPRIM), in draft and review mode only. Their domain is where invented codes and wrong versions do the most damage (AGENTS.md §6.2).",
      fr=["FR-1: `agents/roles/fhir.md` and `agents/roles/terminology.md` plus `.claude/agents/` wrappers, in the format of A-ROLE-ORCH.",
          "FR-2: Both own only RFC drafts (`rfcs/text/**`, status Proposed) and PR review comments.",
@@ -1798,7 +1844,7 @@ task("R-REACT", "rfcs", "v0.4.0-alpha", "E-API",
 
 task("A-ROLE-FRONTEND", ".github", "v0.4.0-alpha", "E-AGENTSPEC",
      "Role instructions: frontend-react", ["type:docs", "area:governance", "area:view"],
-     size="S", priority="High", blocked_by=["A-ROLE-ORCH", "R-REACT"],
+     size="S", priority="High", blocked_by=["A-ROLE-ORCH", "R-REACT", "A-ROLEFIELD"],
      context="Role frontend-react (decision of 2026-12-11: active from v0.4.0-alpha, after the React and TypeScript target RFC and before the typed client). Owns the React and TypeScript code generation backend, the typed API client and the clinical component library in `packages/clinical-ui`, as defined by the accepted React and TypeScript target RFC. Follows the format fixed by the orchestrator role task.",
      fr=["FR-1: `agents/roles/frontend-react.md` and `.claude/agents/frontend-react.md`. " + ROLE_FORMAT,
          "FR-2: Owned paths are listed.",
