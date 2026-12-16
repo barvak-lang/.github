@@ -22,10 +22,11 @@ of an unattended run (see the stop rule, section 5).
 ## 2. What a Task contains
 
 A Task issue has these sections, in this order. A Task missing any of them is not ready:
-an agent does not claim it and reports it (section 5). A Task whose Interfaces section is
-missing, empty or says "To be determined" must not be moved to Ready; an agent that finds one
-in Ready does not claim it: it treats it as a task that does not meet §3.1 and reports it
-without changing its status or its labels (section 5).
+an agent does not claim it, treats it as a task that does not meet §3.1 and reports it without
+changing its status or its labels (section 5). A Task whose Interfaces section is missing, empty
+or says "To be determined" must not be moved to Ready; an agent that finds one in Ready does not
+claim it: it treats it as a task that does not meet §3.1 and reports it without changing its
+status or its labels (section 5).
 
 The session that writes a Task runs each Verification command once before it creates the issue,
 and confirms that the command does what it says.
@@ -130,8 +131,8 @@ The stop rule applies to a task already claimed (§3.2). If a task does not meet
 of §3.1, the agent reports it to the person running the session, without commenting on the
 issue and without changing its status or its labels. In an unattended run, that report goes in the
 final summary of the run; a claimed task always uses its issue. An unattended run is one where no
-person answers during the run, such as `claude -p` launched by `isthmos-agent.sh`; the person
-running the session is the person who started it.
+person answers during the run, such as `claude -p` launched by a script or a scheduler; the
+person running the session is the person who started it.
 
 Typical triggers:
 
