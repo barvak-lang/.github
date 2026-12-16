@@ -494,7 +494,7 @@ task("F-LICENSE", ".github", "Foundations", "E-FOUND",
 
 task("F-COMMUNITY", ".github", "Foundations", "E-FOUND",
      "Add CONTRIBUTING, CODE_OF_CONDUCT and SECURITY policies", ["type:docs", "area:governance"],
-     size="S", priority="High", blocked_by=["F-LICENSE"],
+     size="S", priority="High", blocked_by=["F-LICENSE", "F-DOCVERIFY"],
      context="Organization-wide community health files live in the .github repository and apply to every repository that has none of its own.",
      fr=["FR-1: CONTRIBUTING.md explains: issues are the only source of requirements, the Status flow, the Gitflow branching model (`main`, `develop`, `feature/issue-<number>-<slug>`, `release/*`, `hotfix/*`), Conventional Commits, and that every PR closes an issue.",
          "FR-2: CODE_OF_CONDUCT.md uses Contributor Covenant 2.1 with a contact address placeholder `conduct@isthmos.org`.",
@@ -542,7 +542,7 @@ task("F-GOVERNANCE", ".github", "Foundations", "E-FOUND",
 
 task("F-PROFILE", ".github", "Foundations", "E-FOUND",
      "Write organization profile README", ["type:docs", "area:governance"],
-     size="XS", priority="Low", blocked_by=["F-AGENTS"],
+     size="XS", priority="Low", blocked_by=["F-AGENTS", "F-DOCVERIFY"],
      context="profile/README.md is shown on github.com/isthmos only when the .github repository is public (planned for the first beta).",
      fr=["FR-1: profile/README.md with logo, one-line pitch ('A programming language for health interoperability'), status (pre-beta), links to spec, RFCs and the roadmap."],
      ac=["AC-1: Renders correctly in the repository view."],
@@ -611,7 +611,7 @@ PY
 
 task("S-MVP", "spec", "Foundations", "E-SPECBASE",
      "Define the v0.1.0-alpha language subset", ["type:spec"],
-     size="S", priority="High", blocked_by=["S-OUTLINE"],
+     size="S", priority="High", blocked_by=["S-OUTLINE", "F-DOCVERIFY"],
      context="v0.1 is an executable, sequential core. Classes and concurrency come in v0.2, health namespaces in v0.3.",
      fr=["FR-1: MVP.md lists in scope: let / const with explicit types; basic types; T?, list[T], nonempty[T], map[K, V], set[T]; arithmetic, comparison, logical (and / or / not), membership (in) and string operators; if / elif / else; match (exhaustive); for … in, while, break, continue, return; function with typed parameters and return type, `-> none`, typed anonymous functions; error / raises / try / except / finally / raise; require / ensure; import between files; minimal stdlib (text, math, dates, console); test blocks with expect; `isthmos check`, `isthmos run`, `isthmos test`.",
          "FR-2: MVP.md lists out of scope with the target version of each item."],
@@ -843,7 +843,7 @@ task("F-DOCVERIFY", ".github", "Foundations", "E-FOUND",
          "AC-2: The Verification of S-LEX (isthmos/spec, chapter 01) renders exactly these two lines: `ls -d chapters/01-lexical-structure.md README.md >/dev/null && npx markdownlint-cli2@0.24.2 chapters/01-lexical-structure.md README.md; echo \"exit=$?\"   # lint: \"Linting:\" counts every file above, \"Summary: 0 issues\", exit=0` and `# Reviewed by the person who reviews the pull request: the rendered Markdown on GitHub and every link.`",
          "AC-3: The body of every open issue that uses the default Verification is equal on GitHub to what the script renders.",
          "AC-4: Run in a folder where its files do not exist, the lint line of S-LEX fails: `ls` reports the missing files and the line prints an exit code other than 0.",
-         "AC-5: The lint line of R-RUSTV01 (isthmos/rfcs#9) is `ls -d text/[0-9][0-9][0-9][0-9]-rust-target-v0-1.md >/dev/null && npx markdownlint-cli2@0.24.2 text/[0-9][0-9][0-9][0-9]-rust-target-v0-1.md; echo \"exit=$?\"` followed by the comment of FR-1."],
+         "AC-5: The lint line of R-RUSTV01 (isthmos/rfcs#9) is `ls -d text/[0-9][0-9][0-9][0-9]-rust-target-v0-1.md README.md >/dev/null && npx markdownlint-cli2@0.24.2 text/[0-9][0-9][0-9][0-9]-rust-target-v0-1.md README.md; echo \"exit=$?\"` followed by the comment of FR-1."],
      scope_out=["The Verification of tasks that have their own (for example isthmos/rfcs#5 and isthmos/spec#16, which get their own in this change of their records)", "A markdownlint configuration for spec and rfcs"],
      interfaces=["scripts/isthmos-roadmap-setup.py (`DOCS`, `profile()`)", "GitHub issue bodies of the tasks of FR-4 (through `--update`)"],
      verify="""python3 - <<'PY'   # AC-1: prints []
@@ -923,7 +923,7 @@ task("F-REGISTRY1216B", ".github", "Foundations", "E-FOUND",
      "Record the roadmap registry corrections of 2026-12-16 (second round)", ["type:chore", "area:governance"],
      size="XS", priority="High",
      context="After isthmos/.github#72 was merged, the human decisions of 2026-12-16 on the Ready reviews of isthmos/.github#26 (https://github.com/isthmos/.github/issues/26#issuecomment-7784700788) and #70 (https://github.com/isthmos/.github/issues/70#issuecomment-7784715115), and the pending alignment of isthmos/rfcs#6, #7, #8, #9, #12 and #18 with the RFC process of isthmos/rfcs#5, were applied to the registry of the setup script and to GitHub with `--update` from this task's branch. Correcting the records of existing tasks is allowed while new process improvements stay frozen (human decision of 2026-12-16). This task brings those changes to `develop` in its own pull request, the same day (lesson learned #11). It implements none of the tasks it changes.",
-     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: A-QAGUARD (#26), F-DOCVERIFY (#70), F-REREVIEW (#69), R-BACKFILL, R-COMPLANG, R-RUSTV01, R-VIEWAPI, R-HEALTHPRIM and R-FHIRVER (isthmos/rfcs#6, #7, #9, #12, #8 and #18), A-ROLES (#22) and A-ROLE-QA (#37) for the owned test paths, the blockers of C-SCAFFOLD (isthmos/isthmos#28), and the new entries A-SYNC2-SPEC, A-SYNC2-RFCS, A-SYNC2-ISTHMOS, A-PROTPATHS and this task.",
+     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: A-QAGUARD (#26), F-DOCVERIFY (#70), F-REREVIEW (#69), R-BACKFILL, R-COMPLANG, R-RUSTV01, R-VIEWAPI, R-HEALTHPRIM and R-FHIRVER (isthmos/rfcs#6, #7, #9, #12, #8 and #18), A-ROLES (#22) and A-ROLE-QA (#37) for the owned test paths, the blockers of C-SCAFFOLD (isthmos/isthmos#28), the blocker F-DOCVERIFY (#70) of S-MVP (isthmos/spec#17), F-COMMUNITY and F-PROFILE, and the new entries A-SYNC2-SPEC, A-SYNC2-RFCS, A-SYNC2-ISTHMOS, A-PROTPATHS and this task.",
          "FR-2: The pull request changes only the registry: no profile logic, no creation mode and no AGENTS.md; it implements none of the tasks it changes, and its title and body say so."],
      ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
          "AC-2: The diff against `develop` touches only `scripts/isthmos-roadmap-setup.py`.",
@@ -938,7 +938,7 @@ g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g)
 index = {it["key"]: it for it in g["ITEMS"]}
 for key, (repo, number) in g["existing_issues"]().items():
     if key in index: index[key]["number"] = number
-keys = ["A-QAGUARD", "F-DOCVERIFY", "F-REREVIEW", "R-BACKFILL", "R-COMPLANG", "R-RUSTV01", "R-VIEWAPI", "R-HEALTHPRIM", "R-FHIRVER", "A-ROLES", "A-ROLE-QA", "C-SCAFFOLD", "A-SYNC2-SPEC", "A-SYNC2-RFCS", "A-SYNC2-ISTHMOS", "A-PROTPATHS", "F-REGISTRY1216B"]
+keys = ["A-QAGUARD", "F-DOCVERIFY", "F-REREVIEW", "R-BACKFILL", "R-COMPLANG", "R-RUSTV01", "R-VIEWAPI", "R-HEALTHPRIM", "R-FHIRVER", "A-ROLES", "A-ROLE-QA", "C-SCAFFOLD", "S-MVP", "F-COMMUNITY", "F-PROFILE", "A-SYNC2-SPEC", "A-SYNC2-RFCS", "A-SYNC2-ISTHMOS", "A-PROTPATHS", "F-REGISTRY1216B"]
 live = {k: subprocess.run(["gh", "api", f"repos/isthmos/{index[k]['repo']}/issues/{index[k]['number']}", "--jq", ".body"], capture_output=True, text=True).stdout for k in keys if "number" in index.get(k, {})}
 print([k for k in keys if k not in live or live[k].strip() != g["render"](index[k], index).strip()])
 PY
