@@ -47,8 +47,16 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: .caller
+          fetch-depth: 2
           persist-credentials: false
 
       - name: Drift check
         if: ${{ !cancelled() && github.repository != 'isthmos/.github' }}
         run: python3 .protocol/tests/drift-check/drift_check.py
+
+      # Protected paths (isthmos/.github#26). The .caller checkout holds the merge commit and its
+      # base parent. Release pull requests into main and back-merges from main into develop are
+      # exempt (AGENTS.md §5).
+      - name: Protected paths (AGENTS.md §5)
+        if: ${{ !cancelled() && github.repository != 'isthmos/.github' && !(startsWith(github.head_ref, 'release/') && github.base_ref == 'main') && !(github.head_ref == 'main' && github.base_ref == 'develop') }}
+        run: python3 .protocol/tests/protocol-check/protected_paths.py
