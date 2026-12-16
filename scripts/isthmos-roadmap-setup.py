@@ -1130,52 +1130,6 @@ print([k for k in keys if k not in live or live[k].strip() != g["render"](index[
 PY
 # AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""")
 
-_SYNC_CHECK = (
-    "rm -rf ../isthmos-github-ref-{repo} && git clone --depth 1 --branch develop https://github.com/isthmos/.github.git ../isthmos-github-ref-{repo}\n"
-    "sed -n '/^<!-- BEGIN isthmos contract: synced from isthmos\\/.github, do not edit -->$/,/^<!-- END isthmos contract -->$/p' AGENTS.md | sed '1d;$d' | cmp -s - ../isthmos-github-ref-{repo}/AGENTS.md || echo \"DIFF AGENTS.md common block\"   # AC-1: prints nothing\n"
-    "[ \"$(head -1 AGENTS.md)\" = '<!-- BEGIN isthmos contract: synced from isthmos/.github, do not edit -->' ] || echo \"AGENTS.md DOES NOT START WITH THE BEGIN MARKER\"   # AC-1: prints nothing\n"
-    "git fetch origin && diff <(sed -n '/^<!-- END isthmos contract -->$/,$p' AGENTS.md) <(git show origin/develop:AGENTS.md | sed -n '/^<!-- END isthmos contract -->$/,$p')   # AC-1: prints nothing\n"
-    "for f in " + " ".join(_COPY_FILES) + "; do cmp -s \"../isthmos-github-ref-{repo}/$f\" \"$f\" || echo \"DIFF $f\"; done   # AC-2: prints nothing\n"
-    "cmp -s ../isthmos-github-ref-{repo}/tests/drift-check/protocol-caller.yml .github/workflows/protocol.yml || echo \"DIFF .github/workflows/protocol.yml\"   # AC-2: prints nothing\n"
-    "git diff --name-only origin/develop...HEAD   # AC-2, after committing: prints only AGENTS.md\n"
-    "gh pr checks <pr> -R isthmos/{repo}   # AC-3: protocol / Protocol check passes\n"
-    "gh run view \"$(gh run list -R isthmos/{repo} --branch <branch> --workflow protocol.yml --limit 1 --json databaseId --jq '.[0].databaseId')\" -R isthmos/{repo} --json jobs --jq '.jobs[].steps[] | \"\\(.name) \\(.conclusion)\"'   # AC-3: the two drift steps show success")
-for _repo in ["spec", "rfcs", "isthmos"]:
-    task(f"A-SYNC-{_repo.upper()}", _repo, "Foundations", "E-AGENTSPEC",
-         f"Sync AGENTS.md from isthmos/.github to {_repo}", ["type:chore", "area:governance"],
-         size="XS", priority="High", blocked_by=["F-STOPREFINE"],
-         context=f"isthmos/.github#65 changed AGENTS.md after the copy to isthmos/{_repo} was merged, so the drift check fails on every pull request of this repository until the copy is synced. The task in Dependencies changes AGENTS.md again; this task waits for it, so each repository is synced once. Decisions of 2026-12-14: one sync task per repository, with the verification of the copy tasks except the throwaway pull request and the manual CLAUDE.md check, which the copy tasks already proved.",
-         fr=["FR-1: The text between the lines `<!-- BEGIN isthmos contract: synced from isthmos/.github, do not edit -->` and `<!-- END isthmos contract -->` of AGENTS.md becomes the whole AGENTS.md of isthmos/.github@develop, unchanged; the markers and the text after the end marker do not change.",
-             "FR-2: No other file changes. These files and `.github/workflows/protocol.yml` already match isthmos/.github@develop: " + ", ".join(f"`{f}`" for f in _COPY_FILES) + "."],
-         ac=["AC-1: The text between the markers of AGENTS.md equals the AGENTS.md of isthmos/.github@develop; AGENTS.md starts with the begin marker, and the text from the end marker on is unchanged.",
-             "AC-2: The files listed in FR-2 match isthmos/.github@develop, `.github/workflows/protocol.yml` matches `protocol-caller.yml`, and the pull request changes only AGENTS.md.",
-             "AC-3: On this task's own pull request, the protocol check of isthmos/.github runs and passes, drift steps included."],
-         nfr=["NFR-1: Copies only; the common block of AGENTS.md is not edited by hand."],
-         scope_out=["Changing AGENTS.md itself (it changes in isthmos/.github)", "Rules specific to this repository", "The files listed in FR-2: if the verification shows that one differs, apply the stop rule"],
-         interfaces=["AGENTS.md"],
-         verify=_SYNC_CHECK.replace("{repo}", _repo))
-
-for _repo in ["spec", "rfcs", "isthmos"]:
-    task(f"A-SYNC2-{_repo.upper()}", _repo, "Foundations", "E-AGENTSPEC",
-         f"Sync AGENTS.md from isthmos/.github to {_repo} (after #26 and #69)", ["type:chore", "area:governance"],
-         size="XS", priority="High", blocked_by=["A-QAGUARD", "F-REREVIEW"],
-         context=f"isthmos/.github#26 and #69 change the synced block of AGENTS.md, so once they are merged the drift check fails on every pull request of isthmos/{_repo} until the copy is synced. Human decision of 2026-12-16 (lesson learned #10): one sync task per repository that waits for both tasks, so each repository is synced once, with the verification of the earlier sync tasks.",
-         fr=["FR-1: The text between the lines `<!-- BEGIN isthmos contract: synced from isthmos/.github, do not edit -->` and `<!-- END isthmos contract -->` of AGENTS.md becomes the whole AGENTS.md of isthmos/.github@develop, unchanged; the markers and the text after the end marker do not change.",
-             "FR-2: No other file changes. These files and `.github/workflows/protocol.yml` already match isthmos/.github@develop: " + ", ".join(f"`{f}`" for f in _COPY_FILES) + "."],
-         ac=["AC-1: The text between the markers of AGENTS.md equals the AGENTS.md of isthmos/.github@develop; AGENTS.md starts with the begin marker, and the text from the end marker on is unchanged.",
-             "AC-2: The files listed in FR-2 match isthmos/.github@develop, `.github/workflows/protocol.yml` matches `protocol-caller.yml`, and the pull request changes only AGENTS.md.",
-             "AC-3: On this task's own pull request, the protocol check of isthmos/.github runs and passes, drift steps included."],
-         nfr=["NFR-1: Copies only; the common block of AGENTS.md is not edited by hand."],
-         scope_out=["Changing AGENTS.md itself (it changes in isthmos/.github)", "Rules specific to this repository", "The files listed in FR-2: if the verification shows that one differs, apply the stop rule"],
-         interfaces=["AGENTS.md"],
-         verify=_SYNC_CHECK.replace("{repo}", _repo))
-
-epic("E-RFC", "rfcs", "Foundations",
-     "Epic: RFC process and recorded decisions", ["type:rfc", "area:governance"],
-     goal="Every design decision is written down with its reasoning so humans and agents can rely on it.",
-     scope=["RFC process and template", "Backfill of decisions already taken"],
-     exit_criteria=["RFC 0000 accepted", "Existing decisions recorded as accepted RFCs"])
-
 task("R-PROCESS", "rfcs", "Foundations", "E-RFC",
      "Define RFC process and template (RFC 0000)", ["type:rfc", "area:governance"],
      size="S", priority="High", blocked_by=["F-AGENTS", "A-COPY-RFCS"],
