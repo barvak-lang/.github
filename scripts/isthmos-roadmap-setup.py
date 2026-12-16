@@ -866,7 +866,8 @@ import subprocess
 s = open("scripts/isthmos-roadmap-setup.py").read(); m = 'if __name__ == "__main__":'; i = s.rindex(m)
 g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g)
 index = {it["key"]: it for it in g["ITEMS"]}
-for key, (repo, number) in g["existing_issues"]().items(): index[key]["number"] = number
+for key, (repo, number) in g["existing_issues"]().items():
+    if key in index: index[key]["number"] = number
 keys = ["F-REREVIEW", "F-DOCVERIFY", "F-SETUPSCOPE", "F-REGISTRY1216", "R-PROCESS", "S-OUTLINE", "S-MVP", "T-SYNTAX", "A-ADVISORS", "S-LEX", "S-TYPES", "S-FLOW", "S-FUNC", "S-ERR", "S-MOD", "S-TEST", "S-CLASS", "S-ASYNC", "S-NS", "S-AUDIT", "S-PKG", "S-AUTH", "S-DATA", "S-PROFILE", "S-API", "S-VIEW"]
 live = {k: subprocess.run(["gh", "api", f"repos/isthmos/{index[k]['repo']}/issues/{index[k]['number']}", "--jq", ".body"], capture_output=True, text=True).stdout for k in keys if "number" in index.get(k, {})}
 print([k for k in keys if k not in live or live[k].strip() != g["render"](index[k], index).strip()])
