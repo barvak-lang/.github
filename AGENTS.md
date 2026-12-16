@@ -36,6 +36,11 @@ this section without implementing anything: every section is complete, the FRs a
 each other and with Interfaces, the dependencies are complete and acyclic, and every AC is
 verifiable by the agent or the Verification section names the person who verifies it in the
 pull request review. The review is recorded as a comment on the issue.
+An edit after the Ready review that changes the meaning of an FR, an NFR, an AC, Scope, Interfaces,
+Dependencies or what a Verification command proves requires a new review, unless it only applies
+what the review asked for. Any other edit, such as one that only fixes wording, applies what the
+review asked for, changes Context, or adjusts a Verification command without changing what it
+proves, does not; note it on the issue.
 
 1. **Context** — why the task exists and its parent epic.
 2. **Functional requirements** — numbered `FR-n`.
