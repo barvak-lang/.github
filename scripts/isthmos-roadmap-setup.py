@@ -518,37 +518,55 @@ epic("E-SPECBASE", "spec", "Foundations",
 task("S-OUTLINE", "spec", "Foundations", "E-SPECBASE",
      "Create specification structure and conventions", ["type:spec"],
      size="S", priority="High", blocked_by=["F-AGENTS", "A-COPY-SPEC"],
-     context="The specification is the output of issues, one Markdown file per chapter. AGENTS.md and CLAUDE.md were copied to this repository by isthmos/spec#39. The Ready review (https://github.com/isthmos/spec/issues/16#issuecomment-7783170723) led to the human decisions of 2026-12-16 recorded on this issue (https://github.com/isthmos/spec/issues/16#issuecomment-7783363913, https://github.com/isthmos/spec/issues/16#issuecomment-7783484594).",
-     fr=["FR-1: README.md has an H1, the line `Status: Draft` right after it as a paragraph of its own, a short paragraph with the purpose of the specification, a table of contents that links the 17 chapter files of FR-2 in order, and a link to CONVENTIONS.md.",
+     context="The specification is the output of issues, one Markdown file per chapter. AGENTS.md and CLAUDE.md were copied to this repository by isthmos/spec#39. The Ready review (https://github.com/isthmos/spec/issues/16#issuecomment-7783170723) led to the human decisions of 2026-12-16 recorded on this issue (https://github.com/isthmos/spec/issues/16#issuecomment-7783363913, https://github.com/isthmos/spec/issues/16#issuecomment-7783484988).",
+     fr=["FR-1: README.md has the H1 `# Isthmos Language Specification`, the line `Status: Draft` right after it as a paragraph of its own, a short paragraph with the purpose of the specification, a table of contents that links the 17 chapter files of FR-2 in order, and a link to CONVENTIONS.md.",
          "FR-2: The 17 chapter files are outlines: each has the H1 given here, the line `Status: Draft` right after it as a paragraph of its own, then one H2 per functional requirement of its chapter task, with a short heading in the words of that requirement, and no body text. Files: `chapters/01-lexical-structure.md` with the H1 `# Chapter 01: lexical structure and syntax`; `chapters/02-types.md` with the H1 `# Chapter 02: type system (v0.1 subset)`; `chapters/03-operators-and-control-flow.md` with the H1 `# Chapter 03: operators and control flow`; `chapters/04-functions.md` with the H1 `# Chapter 04: functions`; `chapters/05-errors-and-contracts.md` with the H1 `# Chapter 05: errors and contracts`; `chapters/06-modules.md` with the H1 `# Chapter 06: modules and imports`; `chapters/07-testing.md` with the H1 `# Chapter 07: testing`; `chapters/08-classes.md` with the H1 `# Chapter 08: classes and modifiers`; `chapters/09-concurrency.md` with the H1 `# Chapter 09: async, Task[T] and structured parallelism`; `chapters/10-standard-namespaces.md` with the H1 `# Chapter 10: built-in standard namespaces`; `chapters/11-audit-provenance-consent.md` with the H1 `# Chapter 11: audit, provenance and consent`; `chapters/12-packages.md` with the H1 `# Chapter 12: packages and supply-chain security`; `chapters/13-authorization.md` with the H1 `# Chapter 13: authorization and scopes`; `chapters/14-data-access.md` with the H1 `# Chapter 14: data access (db, SQL on FHIR)`; `chapters/15-api.md` with the H1 `# Chapter 15: api declarations`; `chapters/16-view.md` with the H1 `# Chapter 16: view, components and extension points`; `chapters/17-profiles.md` with the H1 `# Chapter 17: profiles`.",
-         "FR-3: CONVENTIONS.md states these rules, each with the words in quotes: code examples are \"fully typed\"; no \"single-letter\" identifiers; \"English keywords\"; normative statements use the \"BCP 14\" key words, with the boilerplate sentence of RFC 8174 section 2 copied exactly; Isthmos code blocks use the info string `isthmos`; examples are \"illustrative\" and not normative until the syntax RFCs are accepted; a chapter in draft has the line `Status: Draft` right after its H1."],
-     ac=["AC-1: The 17 chapter files exist with the H1 of FR-2, `Status: Draft` on the third line, at least one H2 and no body text, and README.md links them in order.",
-         "AC-2: README.md has an H1, `Status: Draft` on its third line and a link to CONVENTIONS.md (FR-1).",
-         "AC-3: CONVENTIONS.md contains every rule of FR-3.",
+         "FR-3: CONVENTIONS.md has the H1 `# Specification conventions` and states these rules, each with the words in quotes: code examples are \"fully typed\"; no \"single-letter\" identifiers; \"English keywords\"; normative statements use the \"BCP 14\" key words, with this sentence of RFC 8174 section 2, whose line breaks may change: `The key words \"MUST\", \"MUST NOT\", \"REQUIRED\", \"SHALL\", \"SHALL NOT\", \"SHOULD\", \"SHOULD NOT\", \"RECOMMENDED\", \"NOT RECOMMENDED\", \"MAY\", and \"OPTIONAL\" in this document are to be interpreted as described in BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all capitals, as shown here.`; Isthmos code blocks use the info string `isthmos`; examples are \"illustrative\" and not normative until the syntax RFCs are accepted; a chapter has one of two states, Draft and Accepted, written as `Status: Draft` or `Status: Accepted` right after its H1 as a paragraph of its own.",
+         "FR-4: `.markdownlint-cli2.jsonc` (new, at the repository root) sets `\"config\": { \"MD013\": { \"line_length\": 100, \"tables\": false, \"code_blocks\": false } }` (markdownlint-cli2 reads rules only under `config`) and nothing else (decision of 2026-12-16)."],
+     ac=["AC-1: The 17 chapter files exist with the H1 of FR-2, `Status: Draft` on the third line, one H2 per functional requirement of their chapter task and no body text, and README.md links them in order.",
+         "AC-2: README.md has the H1 of FR-1, `Status: Draft` on its third line and a link to CONVENTIONS.md; its purpose paragraph is checked by the person who reviews the pull request (FR-1).",
+         "AC-3: CONVENTIONS.md has the H1 of FR-3 and every rule of FR-3, the BCP 14 sentence word for word.",
          "AC-4: The files are in English and every normative statement in CONVENTIONS.md uses a BCP 14 key word in capitals (NFR-1); checked by the person who reviews the pull request.",
-         "AC-5: markdownlint passes on README.md, CONVENTIONS.md and the 17 chapter files."],
-     scope_out=["Chapter content beyond the outline (each chapter task)", "MVP.md (isthmos/spec#17)", "A markdownlint configuration for this repository"],
-     interfaces=["README.md", "CONVENTIONS.md", "chapters/*.md"],
+         "AC-5: markdownlint passes on README.md, CONVENTIONS.md and the 17 chapter files.",
+         "AC-6: `.markdownlint-cli2.jsonc` has the MD013 rule of FR-4 and nothing else."],
+     scope_out=["Chapter content beyond the outline (each chapter task)", "MVP.md (isthmos/spec#17)"],
+     interfaces=["README.md", "CONVENTIONS.md", "chapters/*.md", ".markdownlint-cli2.jsonc (new)"],
      verify="""ls -d README.md CONVENTIONS.md chapters/*.md >/dev/null && npx markdownlint-cli2@0.24.2 README.md CONVENTIONS.md chapters/*.md; echo "exit=$?"   # AC-5: Linting: 19 files, Summary: 0 issues, exit=0
 python3 - <<'PY'   # AC-1, AC-2: prints nothing
 import os
-expected = [("chapters/01-lexical-structure.md", "Chapter 01: lexical structure and syntax"), ("chapters/02-types.md", "Chapter 02: type system (v0.1 subset)"), ("chapters/03-operators-and-control-flow.md", "Chapter 03: operators and control flow"), ("chapters/04-functions.md", "Chapter 04: functions"), ("chapters/05-errors-and-contracts.md", "Chapter 05: errors and contracts"), ("chapters/06-modules.md", "Chapter 06: modules and imports"), ("chapters/07-testing.md", "Chapter 07: testing"), ("chapters/08-classes.md", "Chapter 08: classes and modifiers"), ("chapters/09-concurrency.md", "Chapter 09: async, Task[T] and structured parallelism"), ("chapters/10-standard-namespaces.md", "Chapter 10: built-in standard namespaces"), ("chapters/11-audit-provenance-consent.md", "Chapter 11: audit, provenance and consent"), ("chapters/12-packages.md", "Chapter 12: packages and supply-chain security"), ("chapters/13-authorization.md", "Chapter 13: authorization and scopes"), ("chapters/14-data-access.md", "Chapter 14: data access (db, SQL on FHIR)"), ("chapters/15-api.md", "Chapter 15: api declarations"), ("chapters/16-view.md", "Chapter 16: view, components and extension points"), ("chapters/17-profiles.md", "Chapter 17: profiles")]
-for path, title in expected:
+expected = [("chapters/01-lexical-structure.md", "Chapter 01: lexical structure and syntax", 6), ("chapters/02-types.md", "Chapter 02: type system (v0.1 subset)", 3), ("chapters/03-operators-and-control-flow.md", "Chapter 03: operators and control flow", 2), ("chapters/04-functions.md", "Chapter 04: functions", 2), ("chapters/05-errors-and-contracts.md", "Chapter 05: errors and contracts", 2), ("chapters/06-modules.md", "Chapter 06: modules and imports", 1), ("chapters/07-testing.md", "Chapter 07: testing", 1), ("chapters/08-classes.md", "Chapter 08: classes and modifiers", 2), ("chapters/09-concurrency.md", "Chapter 09: async, Task[T] and structured parallelism", 2), ("chapters/10-standard-namespaces.md", "Chapter 10: built-in standard namespaces", 3), ("chapters/11-audit-provenance-consent.md", "Chapter 11: audit, provenance and consent", 2), ("chapters/12-packages.md", "Chapter 12: packages and supply-chain security", 2), ("chapters/13-authorization.md", "Chapter 13: authorization and scopes", 2), ("chapters/14-data-access.md", "Chapter 14: data access (db, SQL on FHIR)", 3), ("chapters/15-api.md", "Chapter 15: api declarations", 3), ("chapters/16-view.md", "Chapter 16: view, components and extension points", 3), ("chapters/17-profiles.md", "Chapter 17: profiles", 5)]
+for path, title, sections in expected:
     if not os.path.exists(path):
         print("MISSING", path); continue
     lines = open(path).read().splitlines()
     if lines[:3] != ["# " + title, "", "Status: Draft"]: print("HEAD", path)
-    if not any(l.startswith("## ") for l in lines): print("NO H2", path)
+    if sum(l.startswith("## ") for l in lines) != sections: print("H2 COUNT", path, "expected", sections)
     if [l for l in lines[3:] if l.strip() and not l.startswith("#")]: print("BODY TEXT", path)
-readme = open("README.md").read()
-rl = readme.splitlines()
-if len(rl) < 3 or not rl[0].startswith("# ") or rl[2] != "Status: Draft": print("README HEAD")
-positions = [readme.find("(" + path + ")") for path, title in expected]
-if -1 in positions or positions != sorted(positions): print("README LINKS", positions)
-if "(CONVENTIONS.md)" not in readme: print("README NO CONVENTIONS LINK")
+if not os.path.exists("README.md"):
+    print("MISSING README.md")
+else:
+    readme = open("README.md").read(); rl = readme.splitlines()
+    if rl[:3] != ["# Isthmos Language Specification", "", "Status: Draft"]: print("README HEAD")
+    positions = [readme.find("(" + path + ")") for path, title, sections in expected]
+    if -1 in positions or positions != sorted(positions): print("README LINKS", positions)
+    if "(CONVENTIONS.md)" not in readme: print("README NO CONVENTIONS LINK")
 PY
-for t in 'fully typed' 'single-letter' 'English keywords' 'BCP 14' 'RFC 8174' '`isthmos`' 'illustrative' 'Status: Draft'; do grep -qF -- "$t" CONVENTIONS.md || echo "MISSING $t"; done   # AC-3: prints nothing
-# AC-4: verified by the person who reviews the pull request: English, BCP 14 key words in capitals, the rendered Markdown on GitHub and every link.""")
+python3 - <<'PY'   # AC-3: prints nothing
+import os
+if not os.path.exists("CONVENTIONS.md"):
+    print("MISSING CONVENTIONS.md")
+else:
+    text = open("CONVENTIONS.md").read(); flat = " ".join(text.split())
+    if not text.startswith("# Specification conventions\\n"): print("CONVENTIONS HEAD")
+    for t in ["fully typed", "single-letter", "English keywords", "BCP 14", "`isthmos`", "illustrative", "Status: Draft", "Status: Accepted", "The key words \\"MUST\\", \\"MUST NOT\\", \\"REQUIRED\\", \\"SHALL\\", \\"SHALL NOT\\", \\"SHOULD\\", \\"SHOULD NOT\\", \\"RECOMMENDED\\", \\"NOT RECOMMENDED\\", \\"MAY\\", and \\"OPTIONAL\\" in this document are to be interpreted as described in BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all capitals, as shown here."]:
+        if t not in flat: print("MISSING", t[:40])
+PY
+python3 - <<'PY'   # AC-6: prints config ok
+import json, os
+text = "\\n".join(l for l in open(".markdownlint-cli2.jsonc").read().splitlines() if not l.strip().startswith("//")) if os.path.exists(".markdownlint-cli2.jsonc") else "{}"
+print("config ok" if json.loads(text) == {"config": {"MD013": {"line_length": 100, "tables": False, "code_blocks": False}}} else "config differs")
+PY
+# AC-2, AC-4: verified by the person who reviews the pull request: the purpose paragraph of README.md, English, BCP 14 key words in capitals, the rendered Markdown on GitHub and every link.""")
 
 task("S-MVP", "spec", "Foundations", "E-SPECBASE",
      "Define the v0.1.0-alpha language subset", ["type:spec"],
@@ -865,26 +883,34 @@ task("R-PROCESS", "rfcs", "Foundations", "E-RFC",
      size="S", priority="High", blocked_by=["F-AGENTS", "A-COPY-RFCS"],
      context="RFCs record every design decision (AGENTS.md §1.4) and every new runtime dependency (§7.4). Agents may draft RFCs; only humans decide them. The RFC process cannot depend on an RFC, so its rules are the human decisions of 2026-12-16 recorded on this issue (https://github.com/isthmos/rfcs/issues/5#issuecomment-7783363497, https://github.com/isthmos/rfcs/issues/5#issuecomment-7783484594), taken after the Ready review (https://github.com/isthmos/rfcs/issues/5#issuecomment-7783163102). AGENTS.md and CLAUDE.md were copied to this repository by isthmos/rfcs#19.",
      fr=["FR-1: `text/0000-rfc-process.md` (RFC 0000) states when an RFC is required: every design decision (AGENTS.md §1.4) and every new runtime dependency (AGENTS.md §7.4), including at least syntax, semantics, standard namespaces, the security model, the runtime target, the compiler stage contracts, the compiler implementation language, the build artifacts and the supported FHIR versions. Anything else is handled with a normal issue.",
-         "FR-2: `template.md` has an H1 with the RFC number and title, the line `Status: Proposed` right after it as a paragraph of its own, then the H2 sections Summary, Motivation, Design, Examples, Alternatives, Unresolved questions and Decision, in that order. The Examples section asks for examples marked as illustrative and not normative until the syntax RFCs are accepted. The Decision section records who decided and when; for Rejected or Withdrawn it gives the reason in a few lines.",
-         "FR-3: RFC 0000 defines the states Proposed, Accepted, Rejected, Withdrawn and Superseded. The status is the line `Status: <state>` right after the H1, as a paragraph of its own. Every RFC that gets a number ends merged with its final status: merging records the decision, it does not accept the RFC. Accepted: merged with `Status: Accepted`; only Accepted RFCs are normative (AGENTS.md §1.1). Rejected or Withdrawn: merged with that status and the reason in the Decision section. Superseded: the pull request of the new RFC changes the `Status:` line of the old one.",
-         "FR-4: RFC 0000 states the numbering and the path: an RFC gets the next free number after 0009 when its pull request is opened, numbers are never reused, and the file is `text/NNNN-<slug>.md`.",
-         "FR-5: README.md has an index table with the columns `RFC | Title | Status`, one row per RFC ordered by number, the number written as a link like `[0000](text/0000-rfc-process.md)`, and the status copied from the `Status:` line of the RFC; Rejected, Withdrawn and Superseded RFCs stay in the index.",
-         "FR-6: RFC 0000 states how an RFC issue (opened with the RFC form of isthmos/.github, whose fields are not the template sections) relates to the RFC: the RFC file follows `template.md`, and its pull request links the issue."],
+         "FR-2: `template.md` has an H1 with the RFC number and title, the line `Status: Proposed` right after it as a paragraph of its own, then the H2 sections Summary, Motivation, Design, Examples, Alternatives, Unresolved questions and Decision, in that order. The Examples section asks for examples marked as \"illustrative\" and \"not normative\" until the syntax RFCs are accepted. The Decision section records who decided and when; for Rejected or Withdrawn it gives the reason in a few lines; for Superseded it names the successor RFC.",
+         "FR-3: RFC 0000 defines the states Proposed, Accepted, Rejected, Withdrawn and Superseded. The status is the line `Status: <state>` right after the H1, as a paragraph of its own. Every RFC that gets a number ends merged with its final status: merging \"records the decision\", it does not accept the RFC. Accepted: merged with `Status: Accepted`; \"only Accepted\" RFCs are normative (AGENTS.md §1.1). Rejected or Withdrawn: merged with that status and the reason in the Decision section. Superseded: the pull request of the new RFC changes the `Status:` line of the old one, and the old one names its \"successor\" in its Decision section. The flow of a pull request: the agent opens it with `Status: Proposed`; the person who reviews it records the decision as a comment on the pull request; the agent changes the `Status:` line and the row of the index; the person merges.",
+         "FR-4: RFC 0000 states the numbering and the path: an RFC gets the next free number after 0009 when its pull request is opened, numbers are \"never reused\", and the file is `text/NNNN-<slug>.md`.",
+         "FR-5: README.md has an index table with the columns `RFC | Title | Status`, one row per RFC ordered by number, the number written as a link like `[0000](text/0000-rfc-process.md)`, and the status copied from the `Status:` line of the RFC; Rejected, Withdrawn and Superseded RFCs stay in the index. The pull request that adds an RFC or changes its `Status:` line updates its row of the index.",
+         "FR-6: RFC 0000 states how an RFC issue (opened with the RFC form of isthmos/.github, whose fields are not the template sections) relates to the RFC: the RFC file follows `template.md`, and its pull request links the issue.",
+         "FR-7: `.markdownlint-cli2.jsonc` keeps its `ignores` and adds `\"config\": { \"MD013\": { \"line_length\": 100, \"tables\": false, \"code_blocks\": false } }` (markdownlint-cli2 reads rules only under `config`); no other rule changes (decision of 2026-12-16)."],
      nfr=["NFR-1: Written in English (AGENTS.md §6.5).",
-          "NFR-2: The files pass `markdownlint-cli2@0.24.2` with its default rules (this repository has no configuration), so lines are at most 80 characters (MD013)."],
-     ac=["AC-1: The person who reviews the pull request decides RFC 0000; the pull request is merged with its final `Status:` line in RFC 0000 and in the index (FR-3).",
+          "NFR-2: The files pass `markdownlint-cli2@0.24.2` with the repository configuration (its `ignores` and the MD013 rule of FR-7); the other default rules apply, MD041 among them."],
+     ac=["AC-1: The agent opens the pull request with `Status: Proposed`; the person who reviews the pull request records the decision on RFC 0000 as a comment on it; the agent changes the `Status:` line of RFC 0000 and its row of the index; the person merges (FR-3).",
          "AC-2: `text/0000-rfc-process.md`, `template.md` and `README.md` exist and pass markdownlint.",
-         "AC-3: `template.md` has an H1, `Status: Proposed` on its third line and the H2 sections of FR-2 in order.",
+         "AC-3: `template.md` has an H1, `Status: Proposed` on its third line, the H2 sections of FR-2 in order, and the guidance of FR-2 for Examples and Decision.",
          "AC-4: RFC 0000 has an H1, a `Status:` line on its third line, the H2 sections of the template, and the content of FR-1, FR-3, FR-4 and FR-6.",
-         "AC-5: README.md has the index of FR-5 with a row for RFC 0000 whose status matches the file."],
-     scope_out=["Other RFCs", "The changes these rules need in isthmos/rfcs#6 (RFC 0006 as a merged file with status Withdrawn and its reason), handled in that task", "A markdownlint configuration for this repository", "Changes to the RFC form of isthmos/.github"],
-     interfaces=["README.md", "template.md", "text/0000-rfc-process.md"],
+         "AC-5: README.md has the index of FR-5 with a row for RFC 0000 whose status matches the file.",
+         "AC-6: `.markdownlint-cli2.jsonc` has its previous `ignores` and the MD013 rule of FR-7, and nothing else."],
+     scope_out=["Other RFCs", "The changes these rules need in isthmos/rfcs#6 (RFC 0006 as a merged file with status Withdrawn and its reason), handled in that task", "Aligning isthmos/rfcs#7, #8, #9, #12 and #18 with these rules (pending, before they move to Ready)", "Changes to the RFC form of isthmos/.github"],
+     interfaces=["README.md", "template.md", "text/0000-rfc-process.md", ".markdownlint-cli2.jsonc (MD013 only)"],
      verify="""ls -d text/0000-rfc-process.md template.md README.md >/dev/null && npx markdownlint-cli2@0.24.2 text/0000-rfc-process.md template.md README.md; echo "exit=$?"   # AC-2: Linting: 3 files, Summary: 0 issues, exit=0
-diff <(grep -E '^(## |Status: )' template.md) <(printf '%s\\n' 'Status: Proposed' '## Summary' '## Motivation' '## Design' '## Examples' '## Alternatives' '## Unresolved questions' '## Decision') && head -1 template.md | grep -q '^# ' && [ "$(sed -n 3p template.md)" = 'Status: Proposed' ] && echo "template ok"   # AC-3: prints template ok
-head -1 text/0000-rfc-process.md | grep -q '^# ' && sed -n 3p text/0000-rfc-process.md | grep -qE '^Status: (Proposed|Accepted|Rejected|Withdrawn|Superseded)$' && diff <(grep -E '^## ' text/0000-rfc-process.md) <(grep -E '^## ' template.md) && echo "rfc 0000 ok"   # AC-4: prints rfc 0000 ok
-for t in '§1.4' '§7.4' 'Proposed' 'Accepted' 'Rejected' 'Withdrawn' 'Superseded' '0009' 'text/NNNN-' 'template.md'; do grep -qF -- "$t" text/0000-rfc-process.md || echo "MISSING $t"; done   # AC-4: prints nothing
+diff <(awk '/^```/{f=!f; next} !f && /^(## |Status: )/' template.md) <(printf '%s\\n' 'Status: Proposed' '## Summary' '## Motivation' '## Design' '## Examples' '## Alternatives' '## Unresolved questions' '## Decision') && head -1 template.md | grep -q '^# ' && [ "$(sed -n 3p template.md)" = 'Status: Proposed' ] && echo "template ok"   # AC-3: prints template ok
+head -1 text/0000-rfc-process.md | grep -q '^# ' && sed -n 3p text/0000-rfc-process.md | grep -qE '^Status: (Proposed|Accepted|Rejected|Withdrawn|Superseded)$' && diff <(awk '/^```/{f=!f; next} !f && /^## /' text/0000-rfc-process.md) <(awk '/^```/{f=!f; next} !f && /^## /' template.md) && echo "rfc 0000 ok"   # AC-4: prints rfc 0000 ok
+for t in '§1.4' '§7.4' 'Proposed' 'Accepted' 'Rejected' 'Withdrawn' 'Superseded' '0009' 'text/NNNN-' 'template.md' 'records the decision' 'only Accepted' 'never reused' 'successor'; do grep -qF -- "$t" text/0000-rfc-process.md || echo "MISSING $t"; done   # AC-4: prints nothing
+for t in 'illustrative' 'not normative' 'successor'; do grep -qF -- "$t" template.md || echo "MISSING $t in template.md"; done   # AC-3: prints nothing
 grep -E '^\\| *RFC *\\| *Title *\\| *Status *\\|' README.md && grep -E "^\\| *\\[0000\\]\\(text/0000-rfc-process\\.md\\) *\\|.*\\| *$(sed -n 3p text/0000-rfc-process.md | cut -d' ' -f2) *\\|" README.md   # AC-5: prints the header row and the RFC 0000 row
-# AC-1: verified by the person who reviews the pull request: decides RFC 0000, merges it with its final Status line (FR-3), and checks the rendered Markdown on GitHub and every link.""")
+python3 - <<'PY'   # AC-6: prints config ok
+import json
+text = "\\n".join(l for l in open(".markdownlint-cli2.jsonc").read().splitlines() if not l.strip().startswith("//"))
+print("config ok" if json.loads(text) == {"ignores": ["reference/**"], "config": {"MD013": {"line_length": 100, "tables": False, "code_blocks": False}}} else "config differs")
+PY
+# AC-1: verified by the person who reviews the pull request: records the decision as a comment on the pull request, checks that the agent then set the Status line and the index row (FR-3), checks the rendered Markdown on GitHub and every link, and merges.""")
 
 task("R-REFDOC", "rfcs", "Foundations", "E-RFC",
      "Add the original design document as a non-normative reference", ["type:docs", "area:governance"],
@@ -1136,10 +1162,10 @@ task("T-SYNTAX", "spec", "v0.1.0-alpha", "E-SPEC01",
      context="Decision of 2026-12-11: test the syntax with developers before the v0.1 grammar is frozen. Chapters 01 to 04 are merged as drafts; this task tests them, incorporates the findings and marks them accepted. The grammar tasks that implement those chapters are blocked by this task. It replaces the usability test of the original design document with a lighter one.",
      fr=["FR-1: 3 to 5 developers solve short tasks using the syntax of chapters 01 to 04.",
          "FR-2: Their errors and doubts are recorded as a comment on this issue, without personal data of the participants.",
-         "FR-3: Each finding is incorporated into the chapter it affects, or recorded as not applicable with the reason, in a pull request linked to this issue that also marks chapters 01 to 04 accepted."],
+         "FR-3: Each finding is incorporated into the chapter it affects, or recorded as not applicable with the reason, in a pull request linked to this issue that also changes the status line of chapters 01 to 04 to `Status: Accepted` (decision of 2026-12-16: chapters have the states Draft and Accepted, defined in CONVENTIONS.md)."],
      ac=["AC-1: Errors and doubts of every participant are recorded.",
          "AC-2: Every finding is linked to a chapter change or marked not applicable.",
-         "AC-3: Chapters 01 to 04 are marked accepted."],
+         "AC-3: Chapters 01 to 04 have the line `Status: Accepted` right after their H1."],
      interfaces=["chapters/01-lexical-structure.md", "chapters/02-types.md", "chapters/03-operators-and-control-flow.md", "chapters/04-functions.md", "Comments on this issue"],
      verify="Read the recorded findings and the linked pull request.")
 
