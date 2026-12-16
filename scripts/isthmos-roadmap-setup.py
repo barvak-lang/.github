@@ -288,6 +288,39 @@ task("A-ROLEFIELD", ".github", "Foundations", "E-AGENTSPEC",
      verify="""python3 -m unittest discover -s tests/setup-script -v   # AC-1: every test ok
 # AC-2: run by the person who reviews the pull request, after reading the change: python3 scripts/isthmos-roadmap-setup.py, then gh project field-list 1 --owner isthmos --format json --jq '.fields[] | select(.name=="Agent role") | .options[].name' prints exactly the roles of agents/roles/README.md that are not planned or excluded; a second run changes nothing; then the person groups the Agent queue view by Agent role (FR-4) and checks it on the board.""")
 
+task("A-ROLESYNC", ".github", "Foundations", "E-AGENTSPEC",
+     "Drift check: stop syncing agents/roles/README.md", ["type:chore", "area:ci"],
+     size="XS", priority="High",
+     context="Human decision of 2026-12-16 on the Ready review of isthmos/.github#22 (https://github.com/isthmos/.github/issues/22#issuecomment-7786919446, B1 option a): `agents/roles/README.md` is a coordination index kept only in isthmos/.github, not role instructions that agents load in every repository. The drift check syncs `agents/roles/*.md`, so once #22 adds the README every pull request of spec, rfcs and isthmos would fail (the review reproduced it with spec as the calling repository). This task excludes the README before #22 adds it. It is a correction, not a new process improvement (human decision of 2026-12-16). `drift_check.py` lives only in isthmos/.github and the other repositories call it at `@develop`, so no copy or sync task is needed.",
+     fr=["FR-1: In `tests/drift-check/drift_check.py`, `agents/roles/README.md` is excluded from the files that the pattern `agents/roles/*.md` of `SYNCED` matches; every other file under `agents/roles/` is still synced.",
+         "FR-2: New tests in `tests/drift-check/test_drift_check.py`, each named `test_roles_readme_...`: a README present in isthmos/.github and missing in the calling repository gives no difference; a README that differs between the two gives no difference; a role file missing in the calling repository still gives a difference."],
+     nfr=["NFR-1: Python standard library only; the existing tests keep passing."],
+     ac=["AC-1: `python3 -m unittest discover -s tests/drift-check` passes and runs the three tests of FR-2.",
+         "AC-2: The diff against `develop` touches only `tests/drift-check/drift_check.py` and `tests/drift-check/test_drift_check.py`.",
+         "AC-3: On this task's own pull request, `protocol / Protocol check` and `Protocol check tests` pass."],
+     scope_out=["Adding the README (isthmos/.github#22)", "Other changes to the synced files"],
+     interfaces=["tests/drift-check/drift_check.py (`SYNCED`)", "tests/drift-check/test_drift_check.py"],
+     verify="""python3 -m unittest discover -s tests/drift-check 2>&1 | grep -E '^(OK|FAILED)'   # AC-1: prints OK
+python3 -m unittest discover -s tests/drift-check -k '.test_roles_readme_' 2>&1 | grep -E '^Ran [0-9]+ tests?'   # AC-1: prints Ran 3 tests
+git fetch origin && git diff --name-only origin/develop...HEAD   # AC-2, after committing: prints the two files of Interfaces
+gh pr checks <pr> -R isthmos/.github   # AC-3: protocol / Protocol check and Protocol check tests pass""")
+
+task("A-ROLEPATHS", ".github", "v0.1.0-alpha", "E-AGENTSPEC",
+     "Complete the exact owned paths of the stage roles in agents/roles/README.md", ["type:docs", "area:governance"],
+     size="XS", priority="Medium", blocked_by=["C-SCAFFOLD", "X-SKELETON"],
+     context="Human decision of 2026-12-16 on the Ready review of isthmos/.github#22 (https://github.com/isthmos/.github/issues/22#issuecomment-7786919446, B5 option a): the stage roles own their stage in `agents/roles/README.md` (#22), and their exact paths are known only once the compiler packages exist. C-SCAFFOLD (isthmos/isthmos#28) creates the packages `language`, `cli`, `lsp` and `vscode-extension`; X-SKELETON creates the code generation package and the `isthmos-runtime` crate. This task writes those paths into the README.",
+     fr=["FR-1: In `agents/roles/README.md`, the `Owns:` line of grammar-parser, semantics-types and execution lists the exact paths in isthmos/isthmos that hold their stage, as they exist on isthmos/isthmos `develop`: grammar-parser the grammar, the AST and syntax errors; semantics-types scoping, the type system and validations; execution code generation to Rust, the runtime and the standard library. When one package holds more than one stage, the paths name its subfolders; if the split is not clear from the layout, apply the stop rule (AGENTS.md §5).",
+         "FR-2: Nothing else in the README changes."],
+     nfr=["NFR-1: Written in English (AGENTS.md §6.5)."],
+     ac=["AC-1: The `Owns:` lines of the three roles name paths that exist on isthmos/isthmos `develop` and match FR-1; checked by the person who reviews the pull request against the packages.",
+         "AC-2: The diff of the README against `develop` changes only those three lines, and markdownlint passes on the README."],
+     scope_out=["Other roles and other README content", "Changes in isthmos/isthmos"],
+     interfaces=["agents/roles/README.md (the `Owns:` lines of grammar-parser, semantics-types and execution)"],
+     verify="""ls -d agents/roles/README.md >/dev/null && npx markdownlint-cli2@0.24.2 agents/roles/README.md; echo "exit=$?"   # AC-2: "Linting: 1 file", "Summary: 0 issues", exit=0
+for r in grammar-parser semantics-types execution; do sed -n "/^## .*\\b$r\\b/,/^## /p" agents/roles/README.md | grep -E '^- Owns:'; done   # AC-1: three Owns lines with exact paths
+git fetch origin && git diff origin/develop -- agents/roles/README.md   # AC-2: only the three Owns lines
+# AC-1: reviewed by the person who reviews the pull request: each path exists on isthmos/isthmos develop and holds the stage of FR-1.""")
+
 task("A-PROTOCHECK", ".github", "Foundations", "E-AGENTSPEC",
      "Enforce protocol rules in CI with a reusable workflow", ["type:chore", "area:ci"],
      size="M", priority="High",
