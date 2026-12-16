@@ -746,6 +746,38 @@ git fetch origin && git diff origin/develop -- AGENTS.md   # AC-2: only the text
 git diff --name-only origin/develop...HEAD   # AC-3, after committing: prints AGENTS.md and scripts/isthmos-roadmap-setup.py
 gh api repos/isthmos/.github/issues/69/dependencies/blocking --jq '.[] | "\\(.repository_url | split("/") | last)#\\(.number) \\(.title)"'   # AC-4: prints the three sync tasks of spec, rfcs and isthmos""")
 
+task("F-DOCVERIFY", ".github", "Foundations", "E-FOUND",
+     "Setup script: a default Verification for documentation tasks that can pass", ["type:chore", "area:governance"],
+     size="XS", priority="High",
+     context="The Ready reviews of isthmos/rfcs#5 (https://github.com/isthmos/rfcs/issues/5#issuecomment-7783163102) and isthmos/spec#16 (https://github.com/isthmos/spec/issues/16#issuecomment-7783170723) found that the default Verification of documentation tasks cannot pass: `npx markdownlint-cli2 \"**/*.md\"` reports 67 errors on develop, all in synced files outside any task's Interfaces (AGENTS.md, CLAUDE.md, the pull request template), and \"Review the rendered Markdown on GitHub\" names no person (AGENTS.md §2). The same default is used by every documentation task of spec and rfcs. Decisions of 2026-12-16.",
+     fr=["FR-1: In `DOCS` of scripts/isthmos-roadmap-setup.py (the documentation profiles of .github, spec and rfcs), the default Verification lints only the Markdown files of the task: `npx markdownlint-cli2@0.24.2` followed by the Markdown paths of its Interfaces (the text of each entry before ` (`, kept when it ends in `.md`), then `; echo \"exit=$?\"`, with the comment `# lint: \"Linting:\" counts every file above, \"Summary: 0 issues\", exit=0`. A task with no Markdown path in its Interfaces gets no lint line. `\"**/*.md\"` no longer appears in any default.",
+         "FR-2: In the three profiles, the manual check is the line `# Reviewed by the person who reviews the pull request: the rendered Markdown on GitHub and every link.`",
+         "FR-3: Tasks that have their own Verification do not change.",
+         "FR-4: The open issues that use the default Verification are updated on GitHub with `--update`."],
+     ac=["AC-1: No Agent documentation task that uses the default Verification renders `**/*.md`, an unpinned `markdownlint-cli2`, or a Verification without the reviewer line of FR-2.",
+         "AC-2: The Verification of S-LEX (isthmos/spec, chapter 01) renders exactly the lint line of FR-1 for `chapters/01-lexical-structure.md README.md`, followed by the reviewer line.",
+         "AC-3: The body of every open issue that uses the default Verification is equal on GitHub to what the script renders."],
+     scope_out=["The Verification of tasks that have their own (for example isthmos/rfcs#5 and isthmos/spec#16, which get their own in this change of their records)", "A markdownlint configuration for spec and rfcs"],
+     interfaces=["scripts/isthmos-roadmap-setup.py (`DOCS`, `profile()`)"],
+     verify="""python3 - <<'PY'   # AC-1: prints []
+src = open("scripts/isthmos-roadmap-setup.py").read().replace('if __name__ == "__main__":', 'if False:'); g = {"__name__": "x"}; exec(src, g)
+docs = [i for i in g["ITEMS"] if i["kind"] == "task" and i["executor"] == "Agent" and not i["stack"] and not i["verify"]]
+print([i["key"] for i in docs if "**/*.md" in g["profile"](i)[2] or "markdownlint-cli2 " in g["profile"](i)[2] or "# Reviewed by the person who reviews the pull request: the rendered Markdown on GitHub and every link." not in g["profile"](i)[2]])
+PY
+python3 - <<'PY'   # AC-2: prints the lint line for chapters/01-lexical-structure.md README.md, then the reviewer line
+src = open("scripts/isthmos-roadmap-setup.py").read().replace('if __name__ == "__main__":', 'if False:'); g = {"__name__": "x"}; exec(src, g)
+print(g["profile"]([i for i in g["ITEMS"] if i["key"] == "S-LEX"][0])[2])
+PY
+python3 - <<'PY'   # AC-3: prints [] (needs gh; reads every repository)
+import json, subprocess
+src = open("scripts/isthmos-roadmap-setup.py").read().replace('if __name__ == "__main__":', 'if False:'); g = {"__name__": "x"}; exec(src, g)
+index = {i["key"]: i for i in g["ITEMS"]}
+for key, (repo, number) in g["existing_issues"]().items(): index[key]["number"] = number
+docs = [i for i in g["ITEMS"] if i["kind"] == "task" and i["executor"] == "Agent" and not i["stack"] and not i["verify"] and "number" in i]
+live = {i["key"]: json.loads(subprocess.run(["gh", "api", f"repos/isthmos/{i['repo']}/issues/{i['number']}"], capture_output=True, text=True).stdout) for i in docs}
+print([k for k, v in live.items() if v["state"] == "open" and v["body"].strip() != g["render"](index[k], index).strip()])
+PY""")
+
 _SYNC_CHECK = (
     "rm -rf ../isthmos-github-ref-{repo} && git clone --depth 1 --branch develop https://github.com/isthmos/.github.git ../isthmos-github-ref-{repo}\n"
     "sed -n '/^<!-- BEGIN isthmos contract: synced from isthmos\\/.github, do not edit -->$/,/^<!-- END isthmos contract -->$/p' AGENTS.md | sed '1d;$d' | cmp -s - ../isthmos-github-ref-{repo}/AGENTS.md || echo \"DIFF AGENTS.md common block\"   # AC-1: prints nothing\n"
