@@ -727,6 +727,25 @@ git fetch origin && git diff origin/develop -- AGENTS.md   # AC-3: only the five
 for t in '- Stop rule: on any ambiguity in a claimed task, comment the question on the issue, add `needs:human-decision`, set Status=Blocked and stop. Never guess. A task that does not meet the conditions to be picked is not claimed: the agent reports it to the person running the session.' '- Stop rule: on any ambiguity, comment'; do tr '\\n' ' ' < docs/CONTEXT.md | tr -s ' ' | grep -oF -- "$t" | wc -l; done   # AC-4: prints 1, then 0
 git diff origin/develop -- docs/CONTEXT.md   # AC-4: only the stop rule bullet""")
 
+task("F-REREVIEW", ".github", "Foundations", "E-FOUND",
+     "AGENTS.md: when an edit after the Ready review requires a new review", ["type:chore", "area:governance"],
+     size="XS", priority="Medium",
+     context="The agents of the sync tasks isthmos/rfcs#22, isthmos/spec#42 and isthmos/isthmos#96 found that their issue bodies had been edited after their Ready reviews, and AGENTS.md §2 does not say whether such an edit requires a new review. A human decided it for those three issues (https://github.com/isthmos/rfcs/issues/22#issuecomment-7781916165); this task writes the rule into §2. Decisions of 2026-12-16. This task changes the synced block of AGENTS.md, so it goes together with the next change to AGENTS.md, to avoid syncing spec, rfcs and isthmos again only for this; it stays in Backlog until then.",
+     fr=["FR-1: In AGENTS.md §2, after `The review is recorded as a comment on the issue.`, add: `An edit after the Ready review that changes the meaning of an FR, an AC, Interfaces or Dependencies requires a new review. An edit that only fixes wording, applies what the review asked for, or adjusts a Verification command without changing what it proves does not; note it on the issue.`",
+         "FR-2: The pull request also creates, with the setup script, the sync tasks for spec, rfcs and isthmos, blocked by this task, as the sync tasks of isthmos/.github#67 did (lesson learned #10).",
+         "FR-3: Nothing else in AGENTS.md changes."],
+     ac=["AC-1: §2 of AGENTS.md contains the text of FR-1 once.",
+         "AC-2: The diff of AGENTS.md against `develop` has only the text of FR-1, in §2; checked by reading the diff, and the pull request says so.",
+         "AC-3: The pull request changes only AGENTS.md and the setup script, which has the entries of the three sync tasks.",
+         "AC-4: This task blocks the sync tasks for spec, rfcs and isthmos (decision of 2026-12-16, lesson learned #10)."],
+     scope_out=["Implementing the sync tasks (each one is its own task in its repository)", "Other changes to AGENTS.md"],
+     interfaces=["AGENTS.md (§2)", "scripts/isthmos-roadmap-setup.py (only for the sync tasks of FR-2)"],
+     verify="""t='An edit after the Ready review that changes the meaning of an FR, an AC, Interfaces or Dependencies requires a new review. An edit that only fixes wording, applies what the review asked for, or adjusts a Verification command without changing what it proves does not; note it on the issue.'
+sed -n '/^## 2\\./,/^## 3\\./p' AGENTS.md | tr '\\n' ' ' | tr -s ' ' | grep -oF -- "$t" | wc -l   # AC-1: prints 1
+git fetch origin && git diff origin/develop -- AGENTS.md   # AC-2: only the text of FR-1, in §2
+git diff --name-only origin/develop...HEAD   # AC-3, after committing: prints AGENTS.md and scripts/isthmos-roadmap-setup.py
+gh api repos/isthmos/.github/issues/69/dependencies/blocking --jq '.[] | "\\(.repository_url | split("/") | last)#\\(.number) \\(.title)"'   # AC-4: prints the three sync tasks of spec, rfcs and isthmos""")
+
 _SYNC_CHECK = (
     "rm -rf ../isthmos-github-ref-{repo} && git clone --depth 1 --branch develop https://github.com/isthmos/.github.git ../isthmos-github-ref-{repo}\n"
     "sed -n '/^<!-- BEGIN isthmos contract: synced from isthmos\\/.github, do not edit -->$/,/^<!-- END isthmos contract -->$/p' AGENTS.md | sed '1d;$d' | cmp -s - ../isthmos-github-ref-{repo}/AGENTS.md || echo \"DIFF AGENTS.md common block\"   # AC-1: prints nothing\n"
