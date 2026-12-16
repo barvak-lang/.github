@@ -664,7 +664,7 @@ npx markdownlint-cli2@0.24.2 "**/*.md"; echo "exit=$?"   # AC-1: Summary: 0 issu
 mkdir -p reference && printf 'x\\n\\n\\n# bad\\n' > reference/x.md
 npx markdownlint-cli2@0.24.2 "**/*.md"; echo "exit=$?"   # AC-2: same file count, Summary: 0 issues in 0 files, exit=0
 rm -r reference
-cat .markdownlint-cli2.jsonc; grep -rl 'markdownlint-disable-file' --include='*.md' .; git diff --quiet origin/develop -- CLAUDE.md && echo "CLAUDE.md unchanged"   # AC-3: only .github/pull_request_template.md, and CLAUDE.md unchanged"
+cat .markdownlint-cli2.jsonc; grep -rl 'markdownlint-disable-file' --include='*.md' .; git diff --quiet origin/develop -- CLAUDE.md && echo "CLAUDE.md unchanged"   # AC-3: only .github/pull_request_template.md, and CLAUDE.md unchanged
 git fetch origin && git diff --name-only origin/develop...HEAD | grep -qx -e AGENTS.md -e .claude/hooks/block-protected-push.sh && gh api repos/isthmos/.github/issues/57/dependencies/blocking --jq '.[] | "\\(.repository_url | split("/") | last)#\\(.number) \\(.title)"'   # AC-4: if a synced file changed, prints the sync tasks of spec, rfcs and isthmos; otherwise nothing""")
 
 task("D-DISTSPLIT", ".github", "Foundations", "E-FOUND",
@@ -728,12 +728,12 @@ for t in '- Stop rule: on any ambiguity in a claimed task, comment the question 
 git diff origin/develop -- docs/CONTEXT.md   # AC-4: only the stop rule bullet""")
 
 _SYNC_CHECK = (
-    "rm -rf ../isthmos-github-ref && git clone --depth 1 --branch develop https://github.com/isthmos/.github.git ../isthmos-github-ref\n"
-    "sed -n '/^<!-- BEGIN isthmos contract: synced from isthmos\\/.github, do not edit -->$/,/^<!-- END isthmos contract -->$/p' AGENTS.md | sed '1d;$d' | cmp -s - ../isthmos-github-ref/AGENTS.md || echo \"DIFF AGENTS.md common block\"   # AC-1: prints nothing\n"
+    "rm -rf ../isthmos-github-ref-{repo} && git clone --depth 1 --branch develop https://github.com/isthmos/.github.git ../isthmos-github-ref-{repo}\n"
+    "sed -n '/^<!-- BEGIN isthmos contract: synced from isthmos\\/.github, do not edit -->$/,/^<!-- END isthmos contract -->$/p' AGENTS.md | sed '1d;$d' | cmp -s - ../isthmos-github-ref-{repo}/AGENTS.md || echo \"DIFF AGENTS.md common block\"   # AC-1: prints nothing\n"
     "[ \"$(head -1 AGENTS.md)\" = '<!-- BEGIN isthmos contract: synced from isthmos/.github, do not edit -->' ] || echo \"AGENTS.md DOES NOT START WITH THE BEGIN MARKER\"   # AC-1: prints nothing\n"
     "git fetch origin && diff <(sed -n '/^<!-- END isthmos contract -->$/,$p' AGENTS.md) <(git show origin/develop:AGENTS.md | sed -n '/^<!-- END isthmos contract -->$/,$p')   # AC-1: prints nothing\n"
-    "for f in " + " ".join(_COPY_FILES) + "; do cmp -s \"../isthmos-github-ref/$f\" \"$f\" || echo \"DIFF $f\"; done   # AC-2: prints nothing\n"
-    "cmp -s ../isthmos-github-ref/tests/drift-check/protocol-caller.yml .github/workflows/protocol.yml || echo \"DIFF .github/workflows/protocol.yml\"   # AC-2: prints nothing\n"
+    "for f in " + " ".join(_COPY_FILES) + "; do cmp -s \"../isthmos-github-ref-{repo}/$f\" \"$f\" || echo \"DIFF $f\"; done   # AC-2: prints nothing\n"
+    "cmp -s ../isthmos-github-ref-{repo}/tests/drift-check/protocol-caller.yml .github/workflows/protocol.yml || echo \"DIFF .github/workflows/protocol.yml\"   # AC-2: prints nothing\n"
     "git diff --name-only origin/develop...HEAD   # AC-2, after committing: prints only AGENTS.md\n"
     "gh pr checks <pr> -R isthmos/{repo}   # AC-3: protocol / Protocol check passes\n"
     "gh run view \"$(gh run list -R isthmos/{repo} --branch <branch> --workflow protocol.yml --limit 1 --json databaseId --jq '.[0].databaseId')\" -R isthmos/{repo} --json jobs --jq '.jobs[].steps[] | \"\\(.name) \\(.conclusion)\"'   # AC-3: the two drift steps show success")
