@@ -192,6 +192,16 @@ HUMAN_DOD = [
 ]
 
 
+# Per-task adjustments of the shared stack text (human decisions of 2026-12-17 on the Ready review of
+# isthmos/isthmos#29, M1 and B5): shared NFRs that do not apply are dropped, DoD items are reworded.
+PROFILE_OVERRIDES = {
+    "C-CI": dict(drop_nfr=[STACKS["ts"]["nfr"][1], STACKS["ts"]["nfr"][2]],
+                 dod={STACKS["rust"]["dod"][0]: "`cargo build --locked`, `cargo test --locked`, `cargo clippy --locked --all-targets -- -D warnings` and `cargo fmt --check` pass in the throwaway run of AC-3.",
+                      CODE_DOD[0]: "AC-1 and AC-3 are the tests of this task."}),
+}
+CHANGELOG_INTERFACE = "CHANGELOG.md (an entry under Unreleased)"
+
+
 def profile(item):
     """NFR, definition of done and verification for a task, from its kind."""
     if item["executor"] == "Human":
@@ -202,7 +212,10 @@ def profile(item):
             nfr += STACKS[name]["nfr"]; dod += STACKS[name]["dod"]
             if STACKS[name]["verify"] not in cmds:
                 cmds.append(STACKS[name]["verify"])
-        return nfr, COMMON_DOD + dod + CODE_DOD, item["verify"] or "\n".join(cmds)
+        o = PROFILE_OVERRIDES.get(item["key"], {})
+        nfr = [line for line in nfr if line not in o.get("drop_nfr", [])]
+        dod = [o.get("dod", {}).get(line, line) for line in COMMON_DOD + dod + CODE_DOD]
+        return nfr, dod, item["verify"] or "\n".join(cmds)
     docs = DOCS[".github" if item["key"] in NO_CODE_TASKS else item["repo"]]
     return docs["nfr"], COMMON_DOD + docs["dod"], item["verify"] or docs_lint(item) + docs["verify"]
 
@@ -1330,17 +1343,17 @@ PY
 python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
 # AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""".replace("KEYS", '["A-ROLE-ORCH", "A-ROLE-GRAMMAR", "A-ROLE-SEMANTICS", "A-ROLE-EXEC", "A-ROLE-QA", "A-ROLE-REVIEWER", "C-CI", "C-INDENT", "X-SKELETON", "F-REGISTRY1217B"]'))
 task("F-REGISTRY1217C", ".github", "Foundations", "E-FOUND",
-     "Record the roadmap registry changes of 2026-12-17: minor findings of the role batch reviews", ["type:chore", "area:governance"],
+     "Record the roadmap registry changes of 2026-12-17: minor findings of the role batch reviews and the decisions on isthmos/isthmos#29", ["type:chore", "area:governance"],
      size="XS", priority="High",
-     context="Every registry correction goes in a new branch with its own task (human decision of 2026-12-17). The Ready reviews of isthmos/.github#37 (https://github.com/isthmos/.github/issues/37#issuecomment-7812268044) and #38 (https://github.com/isthmos/.github/issues/38#issuecomment-7812266288) found the tasks Ready, with minor findings. Human decisions of 2026-12-17: the expected markdownlint output of the role tasks names `Linting: 1 file` (M1 of #37, M2 of #38), for #34 to #38; the content that comes later is named for the reviewer role (M1 of #38, option (a)) and for qa-conformance, whose Scope Out no longer points to A-ROLEPATHS (M3 of #37); the Context of #37 uses the README wording of the role (M2 of #37, option (a)). These only apply what the reviews asked for, or change Context or the expected output of a check, so no review is repeated (AGENTS.md §2).",
-     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: A-ROLE-GRAMMAR, A-ROLE-SEMANTICS, A-ROLE-EXEC, A-ROLE-QA and A-ROLE-REVIEWER (the decisions in Context), and the entry of this task.",
-         "FR-2: The pull request changes only the registry: no creation mode and no AGENTS.md; it implements none of the tasks it changes, and its title and body say so."],
+     context="Every registry correction goes in a new branch with its own task (human decision of 2026-12-17). The Ready reviews of isthmos/.github#37 (https://github.com/isthmos/.github/issues/37#issuecomment-7812268044) and #38 (https://github.com/isthmos/.github/issues/38#issuecomment-7812266288) found the tasks Ready, with minor findings. Human decisions of 2026-12-17: the expected markdownlint output of the role tasks names `Linting: 1 file` (M1 of #37, M2 of #38), for #34 to #38; the content that comes later is named for the reviewer role (M1 of #38, option (a)) and for qa-conformance, whose Scope Out no longer points to A-ROLEPATHS (M3 of #37); the Context of #37 uses the README wording of the role (M2 of #37, option (a)). These only apply what the reviews asked for, or change Context or the expected output of a check, so no review is repeated (AGENTS.md §2). Human decisions of the same day on the Ready review of C-CI (isthmos/isthmos#29, https://github.com/isthmos/isthmos/issues/29#issuecomment-7812471178), recorded in its Context and applied without a new review: B1 to B5 and M1 to M5; B5 makes the registry list `CHANGELOG.md` in Interfaces in every task whose Definition of done asks for a CHANGELOG entry; C-CI blocks X-SKELETON (isthmos/isthmos#64) and C-INDENT (isthmos/isthmos#30), and `ci.yml` enters the Interfaces of X-SKELETON.",
+     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: A-ROLE-GRAMMAR, A-ROLE-SEMANTICS, A-ROLE-EXEC, A-ROLE-QA and A-ROLE-REVIEWER (the decisions in Context); C-CI, C-INDENT and X-SKELETON (the decisions on isthmos/isthmos#29); `CHANGELOG.md` in the Interfaces of every task whose Definition of done asks for it, and the per-task adjustments of the shared stack text (`PROFILE_OVERRIDES`, used by C-CI); and the entry of this task.",
+         "FR-2: The pull request changes only the registry: the registry entries, `CHANGELOG.md` in Interfaces and `PROFILE_OVERRIDES` of FR-1, no creation mode and no AGENTS.md; it implements none of the tasks it changes, and its title and body say so."],
      ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
          "AC-2: The diff against `develop` touches only `scripts/isthmos-roadmap-setup.py`.",
          "AC-3: The title and body of the pull request say that it only records the registry and implements none of the tasks it changes.",
          "AC-4: No key of the registry appears twice."],
      scope_out=["Implementing any of the tasks of FR-1"],
-     interfaces=["scripts/isthmos-roadmap-setup.py (registry entries)"],
+     interfaces=["scripts/isthmos-roadmap-setup.py (registry entries, `CHANGELOG.md` in Interfaces in `render`, `PROFILE_OVERRIDES` in `profile`)"],
      verify="""git fetch origin && git diff --name-only origin/develop...HEAD   # AC-2: prints only scripts/isthmos-roadmap-setup.py
 python3 - <<'PY'   # AC-1: prints [] (needs gh)
 import subprocess
@@ -1353,7 +1366,7 @@ live = {k: subprocess.run(["gh", "api", f"repos/isthmos/{index[k]['repo']}/issue
 print([k for k in keys if k not in live or live[k].strip() != g["render"](index[k], index).strip()])
 PY
 python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
-# AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""".replace("KEYS", '["A-ROLE-GRAMMAR", "A-ROLE-SEMANTICS", "A-ROLE-EXEC", "A-ROLE-QA", "A-ROLE-REVIEWER", "F-REGISTRY1217C"]'))
+# AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""".replace("KEYS", '["A-ROLE-GRAMMAR", "A-ROLE-SEMANTICS", "A-ROLE-EXEC", "A-ROLE-QA", "A-ROLE-REVIEWER", "C-CI", "C-INDENT", "G-DECL", "G-FUNC", "G-OPS", "G-FLOW", "G-LOOPS", "G-COLL", "G-ERR", "G-MOD", "G-TEST", "V-TYPES", "V-RULES", "V-RAISES", "V-MATCH", "X-SKELETON", "X-CODEGEN", "X-STDLIB", "X-CLI", "X-EXAMPLES", "L-VSCODE", "I-CLASS", "I-ASYNC", "I-PARALLEL", "I-STDIO", "H-TYPES", "H-TYPESR4", "H-CLIENT", "H-VALUESET", "H-PROFIMPORT", "H-SERVICES", "H-E2E", "H-INTEROP", "P-PROFDECL", "P-CONTRACT", "P-VALID", "P-SERVER", "P-AUTH", "P-AUDIT", "P-CLIENT", "P-BUILD", "P-E2E", "U-UILIB", "U-CODEPICK", "U-SDC", "U-CODEGEN", "U-AUTH", "U-EXTERN", "U-PILOT", "F-REGISTRY1217C"]'))
 task("F-SETUPARGS", ".github", "Foundations", "E-FOUND",
      "Setup script: reject unknown options and require an explicit creation mode", ["type:chore", "area:governance"],
      size="XS", priority="High",
@@ -1789,19 +1802,27 @@ grep -nE 'packages/extension|npm run' .vscode/launch.json .vscode/tasks.json   #
 task("C-CI", "isthmos", "v0.1.0-alpha", "E-COMPILER",
      "CI: build, lint and test with GitHub Actions", ["type:chore", "area:ci", "good first issue"],
      size="S", priority="High", blocked_by=["C-SCAFFOLD", "R-RUSTV01"],
-     context="Agents rely on CI as the objective signal that a task is done. Isthmos transpiles to Rust, so CI needs the Rust toolchain pinned by RFC 0010 (Rust target for v0.1, isthmos/rfcs#9, accepted on 2026-12-16). Its FR-5 corrections were applied on 2026-12-17 by human decision.",
-     fr=["FR-1: Workflow runs on push and pull_request: pnpm install (frozen lockfile), build, lint, test.",
-         "FR-2: Caches the pnpm store; fails the PR on any step failure.",
-         "FR-3: Installs the Rust toolchain that `rust-toolchain.toml` names (1.100.1 with `clippy` and `rustfmt`, RFC 0010) and caches the cargo registry and target directory; once Rust code exists, runs `cargo build --locked`, `cargo test --locked` and the lint gate `cargo clippy --all-targets -- -D warnings`.",
+     context="Agents rely on CI as the objective signal that a task is done. Isthmos transpiles to Rust, so CI needs the Rust toolchain pinned by RFC 0010 (Rust target for v0.1, isthmos/rfcs#9, accepted on 2026-12-16). Its FR-5 corrections were applied on 2026-12-17 by human decision. Human decisions of 2026-12-17 on its Ready review (https://github.com/isthmos/isthmos/issues/29#issuecomment-7812471178): B1, the Verification lines of the review without actionlint (the workflow syntax is proven by the real run and by the person who reviews the pull request); B2 option (a), a throwaway pull request; B3, the workflow values of the review; B4 option (a), the Rust steps run only when a root `Cargo.toml` exists, and this task blocks X-SKELETON (isthmos/isthmos#64), which adds the generated-workspace job to `ci.yml`; B5, `CHANGELOG.md` in Interfaces; M1 to M5, with `--locked` and `cargo fmt --check` in M3; this task also blocks C-INDENT (isthmos/isthmos#30). These only apply what the review asked for, so the review is not repeated (AGENTS.md §2). The job name `ci` and `timeout-minutes: 10` are the orchestrator's choice for the values the review left open.",
+     fr=["FR-1: `.github/workflows/ci.yml` defines the workflow `CI` with one job `ci` on `ubuntu-latest` with `timeout-minutes: 10`, `permissions: contents: read`, and `concurrency` per ref with `cancel-in-progress: true`. Triggers: `push` on `develop` and `main`, and `pull_request` on every base branch with the default activity types (not `edited`). Steps, in order: `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1`; `pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1` without `version`, so it reads `packageManager`; `actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0` with `node-version-file: .node-version` and `cache: pnpm`; then the four steps `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm lint` and `pnpm test`, each as its own `run:` line.",
+         "FR-2: Every action is pinned by its full commit SHA with a version comment, as `protocol-check.yml` in isthmos/.github does. The `CI` job fails when any step fails.",
+         "FR-3: Rust steps, each with `if: hashFiles('Cargo.toml') != ''`, so they turn on when X-SKELETON adds the root `Cargo.toml`: `rustup toolchain install` with no arguments at the repository root, which reads `rust-toolchain.toml` (1.100.1 with `clippy` and `rustfmt`, RFC 0010); `Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3`; then `cargo build --locked`, `cargo test --locked`, the lint gate `cargo clippy --locked --all-targets -- -D warnings` and `cargo fmt --check`.",
          "FR-4: `@types/node` is pinned to exactly `26.6.12` in the root `package.json`, aligned with Node.js 26 (human decision of 2026-12-17; C-SCAFFOLD, isthmos/isthmos#28, delivered `~22.20.6` from the Langium generator), and `pnpm-lock.yaml` is updated with it."],
-     nfr=["NFR-1: Total run time under 5 minutes for the scaffold."],
-     ac=["AC-1: A PR with a failing test shows a red check; a clean PR shows green.",
-         "AC-2: The root `package.json` declares `\"@types/node\": \"26.6.12\"`, and `pnpm install --frozen-lockfile`, build, lint and test pass with it."],
-     interfaces=[".github/workflows/ci.yml", "package.json (the `@types/node` version, FR-4)", "pnpm-lock.yaml (FR-4)"])
+     nfr=["NFR-1: The wall-clock duration of the `ci` job on the task pull request, first run with a cold cache, as shown on the run page, is under 5 minutes; the run URL is recorded on this issue."],
+     ac=["AC-1: The `CI` workflow's job `ci` fails on a throwaway pull request whose base is the task branch, which adds one failing Vitest test under `packages/language/test/` and has no `Closes` line, and passes on the task pull request. The agent records the URL of the red run on this issue and closes the throwaway pull request without merging it.",
+         "AC-2: The root `package.json` declares `\"@types/node\": \"26.6.12\"`, and `pnpm install --frozen-lockfile`, build, lint and test pass with it.",
+         "AC-3: On the same throwaway pull request, a second commit removes the failing test and adds a minimal root `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml` (channel 1.100.1, components `clippy` and `rustfmt`, profile `minimal`) and one crate; the job passes and its Rust steps run; on the task pull request they are skipped. The run URL is recorded on this issue."],
+     scope_out=["Blocking merges on a red check: isthmos/isthmos has no rulesets on its plan, so merging only on green stays with the person who merges (AGENTS.md §3.9)",
+                "The generated-workspace job (X-SKELETON, isthmos/isthmos#64)"],
+     interfaces=[".github/workflows/ci.yml", "package.json (the `@types/node` version, FR-4)", "pnpm-lock.yaml (FR-4)"],
+     verify="""grep -c -E 'pnpm (install --frozen-lockfile|build|lint|test)$' .github/workflows/ci.yml   # FR-1: prints 4
+grep -n '"@types/node": "26.6.12"' package.json   # FR-4, AC-2: prints one line
+rm -rf node_modules packages/*/node_modules && pnpm install --frozen-lockfile && pnpm build && pnpm lint && pnpm test; echo "exit=$?"   # AC-2: exit=0
+pnpm ls @types/node --depth 0   # FR-4: @types/node@26.6.12
+# AC-1, AC-3, NFR-1: the run URLs are recorded on this issue; checked by the person who reviews the pull request, who also checks the workflow syntax and the values of FR-1 to FR-3 in `ci.yml`.""")
 
 task("C-INDENT", "isthmos", "v0.1.0-alpha", "E-COMPILER",
      "Indentation-sensitive lexer (INDENT / DEDENT tokens)", ["type:feature", "area:grammar"],
-     size="M", priority="High", blocked_by=["C-SCAFFOLD", "S-LEX", "A-ROLE-GRAMMAR"],
+     size="M", priority="High", blocked_by=["C-SCAFFOLD", "C-CI", "S-LEX", "A-ROLE-GRAMMAR"],
      context="Python-like blocks (RFC 0001). Langium needs a custom token builder to emit INDENT and DEDENT.",
      fr=["FR-1: Custom token builder emits INDENT / DEDENT according to chapter 01.",
          "FR-2: Tabs in indentation produce a diagnostic; inconsistent dedent produces a diagnostic.",
@@ -1891,7 +1912,7 @@ epic("E-EXEC", "isthmos", "v0.1.0-alpha",
 
 task("X-SKELETON", "isthmos", "v0.1.0-alpha", "E-EXEC",
      "Walking skeleton: from .isthmos to Rust and cargo run", ["type:feature", "area:runtime"],
-     size="S", priority="High", blocked_by=["D-TASKKINDS", "C-SCAFFOLD", "R-RUSTV01", "A-ROLE-EXEC"],
+     size="S", priority="High", blocked_by=["D-TASKKINDS", "C-SCAFFOLD", "C-CI", "R-RUSTV01", "A-ROLE-EXEC"],
      context="Decision of 2026-12-10: validate Langium, the Rust target and the cargo pipeline end to end early, while the specification can still change. The smallest program goes through every stage; X-CODEGEN builds on this skeleton instead of starting from scratch. It is the first Rust code and sets the conventions X-CODEGEN inherits, so it is done in the execution role. Mapping, runtime boundary, pipeline and package layout follow RFC 0010 (Rust target for v0.1, isthmos/rfcs#9, accepted on 2026-12-16). Its FR-5 corrections were applied on 2026-12-17 by human decision.",
      fr=["FR-1: A program with one function that returns an integer and prints it is parsed, translated to Rust and run with cargo through `isthmos run`.",
          "FR-2: It may use a provisional grammar fragment, marked as provisional in the grammar file; the grammar tasks replace it.",
@@ -1905,7 +1926,7 @@ task("X-SKELETON", "isthmos", "v0.1.0-alpha", "E-EXEC",
          "AC-4: The generated workspace builds with `cargo build` in a CI job without the Isthmos CLI installed, because the runtime is copied into it (adoption-risk mitigation, RFC 0010 FR-6).",
          "AC-5: `packages/cli/package.json` declares the binary `isthmos`, and `git grep -n isthmos-cli` prints nothing."],
      scope_out=["Any construct beyond FR-1", "Diagnostics (X-CODEGEN, after the diagnostics RFC)"],
-     interfaces=["provisional fragment in packages/language/src/isthmos.langium", "packages/codegen-rust/ (new)", "crates/isthmos-runtime/ (new)", "Cargo.toml, Cargo.lock and rust-toolchain.toml (new, repository root)", "examples/ (one example)", "packages/cli/ (the `run` command, the `bin` name and the usage line)", "README.md (the CLI row)"])
+     interfaces=["provisional fragment in packages/language/src/isthmos.langium", "packages/codegen-rust/ (new)", "crates/isthmos-runtime/ (new)", "Cargo.toml, Cargo.lock and rust-toolchain.toml (new, repository root)", "examples/ (one example)", "packages/cli/ (the `run` command, the `bin` name and the usage line)", "README.md (the CLI row)", ".github/workflows/ci.yml (the generated-workspace job of AC-3 and AC-4)"])
 
 task("X-CODEGEN", "isthmos", "v0.1.0-alpha", "E-EXEC",
      "Code generation to Rust", ["type:feature", "area:runtime"],
@@ -2553,7 +2574,7 @@ def render(item, index):
               "**In:** " + ("; ".join(item["scope_in"]) if item["scope_in"] else "Exactly the requirements above."),
               "",
               "**Out:** " + ("; ".join(item["scope_out"]) if item["scope_out"] else "Anything not listed above."),
-              "", "## Interfaces", bullets(item["interfaces"]),
+              "", "## Interfaces", bullets(item["interfaces"] + ([CHANGELOG_INTERFACE] if item["stack"] and item["executor"] != "Human" and not any(entry.startswith("CHANGELOG.md") for entry in item["interfaces"]) else [])),
               "", "## Dependencies", bullets([f"Blocked by {ref(b)} — {b['title']}" for b in blockers]),
               "", "## Verification", "```bash", verify, "```",
               "", "## Definition of done", "\n".join(f"- [ ] {d}" for d in dod),
