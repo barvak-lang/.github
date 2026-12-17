@@ -96,6 +96,7 @@ Fields: Status, Type (native issue type), Executor, Size, Priority, Start date, 
    - paste the verification output;
    - declare the model that did the work and the role it worked in, in the Agent section. Add no generic
      attribution lines, such as "Generated with …".
+     Known limit: the declared role is not verified. Every agent shares one GitHub account, so a wrong role is caught only in human review.
 7. **Hand over**:
    - set Status = `In review`;
    - add the label `needs:review` to the pull request and the issue;

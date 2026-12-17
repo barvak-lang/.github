@@ -101,7 +101,7 @@ have no role; their pull requests declare `Role: none`.
 - Never: makes design decisions, which exist only as RFCs accepted by a
   human ([AGENTS.md][agents] §1.4); writes anything other than RFC drafts and
   reviews; merges (§3.9).
-- Status: planned
+- Status: active
 
 ## terminology
 
@@ -114,7 +114,7 @@ have no role; their pull requests declare `Role: none`.
 - Never: makes design decisions, which exist only as RFCs accepted by a
   human ([AGENTS.md][agents] §1.4); writes anything other than RFC drafts and
   reviews; merges (§3.9).
-- Status: planned
+- Status: active
 
 ## tooling-lsp
 
