@@ -130,7 +130,7 @@ COMMON_DOD = [
 # and Rust lists both and gets both verifications.
 STACKS = {
     "ts": dict(  # compiler and LSP code (RFC 0009, isthmos/rfcs#7)
-        nfr=["TypeScript strict mode with pnpm on Node.js, at the exact versions the root `package.json` pins (C-SCAFFOLD, isthmos/isthmos#28; RFC 0009, isthmos/rfcs#7).",
+        nfr=["TypeScript strict mode with pnpm on Node.js, at the versions that `.node-version` and the root `package.json` pin (C-SCAFFOLD, isthmos/isthmos#28; RFC 0009, isthmos/rfcs#7).",
              "Diagnostics include file, line and column, and suggest a fix when one is known.",
              "Output is deterministic: the same input always produces the same output."],
         dod=["`pnpm build`, `pnpm lint` and `pnpm test` pass locally and in CI."],
@@ -1655,22 +1655,23 @@ epic("E-COMPILER", "isthmos", "v0.1.0-alpha",
 task("C-SCAFFOLD", "isthmos", "v0.1.0-alpha", "E-COMPILER",
      "Scaffold the monorepo with Langium and pnpm workspaces", ["type:chore", "area:grammar"],
      size="M", priority="High", blocked_by=["D-TASKKINDS", "F-AGENTS", "R-COMPLANG", "A-COPY-ISTHMOS", "A-PUSHGUARD", "A-QAGUARD", "A-SYNC2-ISTHMOS", "A-PROTPATHS"],
-     context="Base for every compiler task (RFC 0009, isthmos/rfcs#7: compiler and LSP implementation language). The package list follows RFC 0009. AGENTS.md, CLAUDE.md and hooks are copied to this repository by A-COPY-ISTHMOS; nested per-package AGENTS.md files are created by A-PKGAGENTS (isthmos/isthmos#103) once the packages exist. Human decisions of 2026-12-17: the npm scope `@isthmos` for the packages, also followed by the code generation package of X-SKELETON (RFC 0010 FR-4); exact versions of Node.js, pnpm, Langium and the Langium generator, checked against their official sources with link and date; complete Interfaces; a named test for AC-2.",
+     context="Base for every compiler task (RFC 0009, isthmos/rfcs#7: compiler and LSP implementation language). The package list follows RFC 0009. AGENTS.md, CLAUDE.md and hooks are copied to this repository by A-COPY-ISTHMOS; nested per-package AGENTS.md files are created by A-PKGAGENTS (isthmos/isthmos#103) once the packages exist. Human decisions of 2026-12-17: the npm scope `@isthmos` for the packages, also followed by the code generation package of X-SKELETON (RFC 0010 FR-4); exact versions of Node.js, pnpm, Langium and the Langium generator, checked against their official sources with link and date, with `engines.node` as `>=26.15.0 <27` and the exact Node.js version in `.node-version`; complete Interfaces; a named test for AC-2.",
      fr=["FR-1: pnpm workspace with packages: `language` (grammar, AST, validators), `cli`, `lsp` and `vscode-extension`. Their npm names are `@isthmos/language`, `@isthmos/cli` and `@isthmos/lsp`; `vscode-extension` uses its VS Code Marketplace identifier: `\"publisher\": \"isthmos\"` and `\"name\": \"isthmos\"` in its `package.json`, so the identifier is `isthmos.isthmos`. The code generation package (`packages/codegen-rust/`, npm name `@isthmos/codegen-rust`) and the `isthmos-runtime` crate are not created here: the walking skeleton (X-SKELETON) creates them (RFC 0010, isthmos/rfcs#9, FR-4).",
          "FR-2: Langium generated with `npx -p yo@8.1.0 -p generator-langium@4.5.0 yo langium`, reorganized into the packages above; grammar file `packages/language/src/isthmos.langium`.",
          "FR-3: Vitest configured in every package; ESLint and Prettier at the root.",
          "FR-4: README with build and test commands, and the setup step `git config core.hooksPath .githooks`.",
-         "FR-5: Exact versions (human decision of 2026-12-17), checked on 2026-12-17 against their official sources: Node.js 26.15.0, the newest LTS release (https://nodejs.org/dist/index.json); pnpm 12.29.0 (https://registry.npmjs.org/pnpm); `langium` 4.5.0 and `langium-cli` 4.5.0 (https://registry.npmjs.org/langium, https://registry.npmjs.org/langium-cli); `generator-langium` 4.5.0 run by `yo` 8.1.0 (https://registry.npmjs.org/generator-langium, https://registry.npmjs.org/yo). The root `package.json` has `\"packageManager\": \"pnpm@12.29.0\"` and `\"engines\": {\"node\": \"26.15.0\"}`; `packages/language/package.json` has `langium` 4.5.0 in `dependencies` and `langium-cli` 4.5.0 in `devDependencies`, both without a range.",
+         "FR-5: Exact versions (human decision of 2026-12-17), checked on 2026-12-17 against their official sources: Node.js 26.15.0, the newest LTS release (https://nodejs.org/dist/index.json); pnpm 12.29.0 (https://registry.npmjs.org/pnpm); `langium` 4.5.0 and `langium-cli` 4.5.0 (https://registry.npmjs.org/langium, https://registry.npmjs.org/langium-cli); `generator-langium` 4.5.0 run by `yo` 8.1.0 (https://registry.npmjs.org/generator-langium, https://registry.npmjs.org/yo). The root `package.json` has `\"packageManager\": \"pnpm@12.29.0\"` and `\"engines\": {\"node\": \">=26.15.0 <27\"}`; the file `.node-version` at the repository root holds `26.15.0`, the exact version for CI and development; `packages/language/package.json` has `langium` 4.5.0 in `dependencies` and `langium-cli` 4.5.0 in `devDependencies`, both without a range.",
          "FR-6: CHANGELOG.md is created with an Unreleased section that records the scaffold."],
      ac=["AC-1: `pnpm install && pnpm build && pnpm lint && pnpm test` succeeds on a clean clone.",
          "AC-2: The test `packages/language/test/parsing/empty-file.test.ts` parses an empty `.isthmos` file with the placeholder grammar and asserts that there are no lexer or parser errors.",
-         "AC-3: The package names of FR-1 and the versions of FR-5 are in the `package.json` files."],
-     interfaces=["package.json", "pnpm-workspace.yaml", "pnpm-lock.yaml", "eslint.config.js", ".prettierrc.json", "tsconfig.json", ".gitignore", "CHANGELOG.md (new)", "packages/*", "README.md"],
+         "AC-3: The package names of FR-1 and the versions of FR-5 are in the `package.json` files and in `.node-version`."],
+     interfaces=["package.json", "pnpm-workspace.yaml", "pnpm-lock.yaml", ".node-version (new)", "eslint.config.js", ".prettierrc.json", "tsconfig.json", ".gitignore", "CHANGELOG.md (new)", "packages/*", "README.md"],
      verify="""node --version   # FR-5: v26.15.0
 pnpm --version   # FR-5: 12.29.0
 pnpm install --frozen-lockfile && pnpm build && pnpm lint && pnpm test; echo "exit=$?"   # AC-1: exit=0
 pnpm --filter @isthmos/language exec vitest run test/parsing/empty-file.test.ts   # AC-2: "Test Files  1 passed (1)"
-node -p "const r = require('./package.json'), l = require('./packages/language/package.json'); [r.packageManager, r.engines.node, l.dependencies.langium, l.devDependencies['langium-cli']].join(' ')"   # AC-3: pnpm@12.29.0 26.15.0 4.5.0 4.5.0
+node -p "const r = require('./package.json'), l = require('./packages/language/package.json'); [r.packageManager, r.engines.node, l.dependencies.langium, l.devDependencies['langium-cli']].join(' ')"   # AC-3: pnpm@12.29.0 >=26.15.0 <27 4.5.0 4.5.0
+cat .node-version   # AC-3: 26.15.0
 for p in language cli lsp; do node -p "require('./packages/$p/package.json').name"; done   # AC-3: @isthmos/language, @isthmos/cli, @isthmos/lsp
 node -p "const e = require('./packages/vscode-extension/package.json'); e.publisher + '.' + e.name"   # AC-3: isthmos.isthmos""")
 
