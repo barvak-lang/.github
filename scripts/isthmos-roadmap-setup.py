@@ -181,7 +181,7 @@ def docs_lint(item):
 
 # Agent tasks that change no code and write no chapter or RFC: they use the .github documentation
 # profile (decision of 2026-12-12: the copies of the synced files).
-NO_CODE_TASKS = {"A-COPY-SPEC", "A-COPY-RFCS", "A-COPY-ISTHMOS", "A-SYNC-SPEC", "A-SYNC-RFCS", "A-SYNC-ISTHMOS", "A-SYNC2-SPEC", "A-SYNC2-RFCS", "A-SYNC2-ISTHMOS", "A-PROTPATHS"}
+NO_CODE_TASKS = {"A-COPY-SPEC", "A-COPY-RFCS", "A-COPY-ISTHMOS", "A-SYNC-SPEC", "A-SYNC-RFCS", "A-SYNC-ISTHMOS", "A-SYNC2-SPEC", "A-SYNC2-RFCS", "A-SYNC2-ISTHMOS", "A-PROTPATHS", "A-SYNCADV-SPEC", "A-SYNCADV-RFCS", "A-SYNCADV-ISTHMOS", "A-SYNC3-SPEC", "A-SYNC3-RFCS", "A-SYNC3-ISTHMOS"}
 
 # Human tasks: no build requirements, no CHANGELOG, no pull request.
 HUMAN_VERIFY = "Read the decision recorded on this issue."
@@ -527,43 +527,75 @@ gh api repos/isthmos/.github/issues/26/dependencies/blocking --jq '.[] | "\\(.re
 task("A-PROTPATHS", "isthmos", "Foundations", "E-AGENTSPEC",
      "Declare the protected test paths of isthmos and check the rule end to end", ["type:chore", "area:ci"],
      size="S", priority="High", blocked_by=["A-QAGUARD", "A-SYNC2-ISTHMOS"],
-     context="Human decisions of 2026-12-16 on the Ready review of isthmos/.github#26 (https://github.com/isthmos/.github/issues/26#issuecomment-7784700788, B3 and B4): this repository declares its protected test paths in its own task, and the end-to-end check of the rule runs here. The check reads the list from the base side of a pull request, so the list must be on `develop` before the first golden or conformance test arrives, and the end-to-end check uses throwaway pull requests whose base is this task's branch, where the list already exists. It waits for the sync of AGENTS.md (A-SYNC2-ISTHMOS) so the drift check passes, and C-SCAFFOLD (isthmos/isthmos#28) waits for it.",
-     fr=["FR-1: Add `.github/protected-paths.txt` with exactly two lines, `tests/conformance/**` and `tests/golden/**`, in the format of isthmos/.github#26 FR-1.",
+     context="Human decisions of 2026-12-16 on the Ready review of isthmos/.github#26 (https://github.com/isthmos/.github/issues/26#issuecomment-7784700788, B3 and B4): this repository declares its protected test paths in its own task, and the end-to-end check of the rule runs here. The check reads the list from the base side of a pull request, so the list must be on `develop` before the first golden or conformance test arrives, and the end-to-end check uses throwaway pull requests whose base is this task's branch, where the list already exists. It waits for the sync of AGENTS.md (A-SYNC2-ISTHMOS) so the drift check passes, and C-SCAFFOLD (isthmos/isthmos#28) waits for it. Human decisions of 2026-12-16 on the Ready review of this task (https://github.com/isthmos/isthmos/issues/99#issuecomment-7789575330): minors 1 to 4 and 6 applied, and minor 5 option (a): the throwaway pull requests have no `Closes` line, so their job fails at the step of AGENTS.md §3.6 and only the protected-paths step is read.",
+     fr=["FR-1: Add `.github/protected-paths.txt` with exactly two lines, in this order, `tests/conformance/**` then `tests/golden/**`, each ending with a newline, in the format of isthmos/.github#26 FR-1.",
          "FR-2: This task's pull request changes only `.github/protected-paths.txt`, as the rule requires for a change to the list.",
-         "FR-3: After pushing the branch of FR-1, open three throwaway draft pull requests whose base is that branch, from the branches `feature/issue-<number>-e2e-mixed` (adds `tests/golden/e2e-check.txt` and `packages/e2e-check.txt`), `feature/issue-<number>-e2e-tests` (adds only `tests/golden/e2e-check.txt`) and `feature/issue-<number>-e2e-packages` (adds only `packages/e2e-check.txt`), where `<number>` is this issue's number; each file holds the line `e2e check`. Record the conclusion of the step `Protected paths (AGENTS.md §5)` of each, then close the three pull requests and delete their branches."],
+         "FR-3: After pushing the branch of FR-1, open three throwaway draft pull requests whose base is that branch, from the branches `feature/issue-99-e2e-mixed` (adds `tests/golden/e2e-check.txt` and `packages/e2e-check.txt`), `feature/issue-99-e2e-tests` (adds only `tests/golden/e2e-check.txt`) and `feature/issue-99-e2e-packages` (adds only `packages/e2e-check.txt`), each created from the branch of FR-1; each file holds the line `e2e check`. Each is titled `e2e check (<mixed|tests|packages>), do not merge` and its body is `Throwaway end-to-end check for isthmos/isthmos#99 (FR-3). Never merged.`, with no `Closes` line, so its job fails at the step of AGENTS.md §3.6; only the step `Protected paths (AGENTS.md §5)` is read. Record the conclusion of that step for each in a comment on this issue and in the Verification of this task's pull request, then close the three pull requests and delete their branches."],
      nfr=["NFR-1: The throwaway files hold only the line `e2e check` and are never merged."],
      ac=["AC-1: `.github/protected-paths.txt` has exactly the two lines of FR-1.",
          "AC-2: The step `Protected paths (AGENTS.md §5)` fails on the mixed pull request and passes on the other two.",
          "AC-3: The three throwaway pull requests are closed and their branches deleted.",
          "AC-4: On this task's own pull request, the protocol check passes, the step `Protected paths (AGENTS.md §5)` included."],
      scope_out=["Writing golden or conformance tests", "Changes to the check itself (isthmos/.github#26)"],
-     interfaces=[".github/protected-paths.txt (new)", "three throwaway draft pull requests and their branches (FR-3; closed and deleted)"],
-     verify="""cat .github/protected-paths.txt   # AC-1: prints tests/conformance/** and tests/golden/**
-for b in e2e-mixed e2e-tests e2e-packages; do gh run view "$(gh run list -R isthmos/isthmos --branch "feature/issue-<number>-$b" --workflow protocol.yml --limit 1 --json databaseId --jq '.[0].databaseId')" -R isthmos/isthmos --json jobs --jq ".jobs[].steps[] | select(.name == \\"Protected paths (AGENTS.md §5)\\") | \\"$b \\(.conclusion)\\""; done   # AC-2: e2e-mixed failure, e2e-tests success, e2e-packages success
-git ls-remote --heads origin 'feature/issue-<number>-e2e-*' | wc -l   # AC-3: prints 0
+     interfaces=[".github/protected-paths.txt (new)", "three throwaway draft pull requests and their branches, which add `tests/golden/e2e-check.txt` and `packages/e2e-check.txt` (FR-3; never merged, closed and deleted)"],
+     verify="""printf 'tests/conformance/**\\ntests/golden/**\\n' | cmp - .github/protected-paths.txt && echo OK   # AC-1: prints OK
+for b in e2e-mixed e2e-tests e2e-packages; do gh run view "$(gh run list -R isthmos/isthmos --branch "feature/issue-99-$b" --workflow protocol.yml --limit 1 --json databaseId --jq '.[0].databaseId')" -R isthmos/isthmos --json jobs --jq ".jobs[].steps[] | select(.name == \\"Protected paths (AGENTS.md §5)\\") | \\"$b \\(.conclusion)\\""; done   # AC-2: e2e-mixed failure, e2e-tests success, e2e-packages success
+git ls-remote --heads origin 'feature/issue-99-e2e-*' | wc -l   # AC-3: prints 0
 gh pr list -R isthmos/isthmos --state open --json headRefName --jq '[.[] | select(.headRefName | contains("-e2e-"))] | length'   # AC-3: prints 0
-gh pr checks <pr> -R isthmos/isthmos   # AC-4: protocol / Protocol check passes""")
+gh pr list -R isthmos/isthmos --state merged --search 'head:feature/issue-99-e2e' --json number --jq length   # NFR-1: prints 0
+gh pr checks <pr> -R isthmos/isthmos   # AC-4: protocol / Protocol check passes
+gh run view "$(gh run list -R isthmos/isthmos --branch <branch> --workflow protocol.yml --limit 1 --json databaseId --jq '.[0].databaseId')" -R isthmos/isthmos --json jobs --jq '.jobs[].steps[] | select(.name == \"Protected paths (AGENTS.md §5)\") | .conclusion'   # AC-4: prints success""")
 
-ROLE_FORMAT = ("Sections: Purpose, Reference material (pinned versions), Owns (paths), Must pass (commands), "
-               "Never, Stop triggers. The Claude Code subagent `.claude/agents/<role>.md` has frontmatter "
-               "(`name`, `description`, `tools`) and a body that tells the agent to read `agents/roles/<role>.md`, "
-               "without duplicating it.")
+ROLE_FORMAT = ("Format fixed in the registry (human decisions of 2026-12-16 on the Ready review of isthmos/.github#27, "
+               "https://github.com/isthmos/.github/issues/27#issuecomment-7789553157): `agents/roles/<role>.md` has the H1 "
+               "`# <role>` and exactly these H2 sections, in this order and no others: `## Purpose`, `## Reference material`, "
+               "`## Owns`, `## Must pass`, `## Never`, `## Stop triggers`; a section with nothing to say holds only `None.`. "
+               "`agents/roles/README.md` is the source of Kind, Purpose, Owns, Never and Status: Purpose, Owns and Never each "
+               "start with the line `See [the role registry](README.md#<role>).`, followed only by role-specific detail found "
+               "in neither the README nor AGENTS.md. Reference material lists pinned versions and documents; Must pass lists "
+               "commands; Stop triggers lists role-specific triggers not in AGENTS.md §5. The Claude Code subagent "
+               "`.claude/agents/<role>.md` has frontmatter with exactly `name: <role>`, `description:` (the README Purpose in "
+               "one line) and `tools:` (a comma-separated list), and a body of one line: "
+               "`Read agents/roles/<role>.md and AGENTS.md and follow them.`")
+ROLE_LIMIT = ("Every `.md` file under `agents/roles/` except `README.md`, and every wrapper `.claude/agents/*.md`, has at most "
+              "80 lines (human decision of 2026-12-16 on the Ready review of isthmos/.github#27, M2).")
+
+
+def _role_check(role):
+    return r'''f=agents/roles/{role}.md; w=.claude/agents/{role}.md; ls "$f" "$w" >/dev/null || echo MISSING   # FR-1: prints nothing
+[ "$(sed -n 1p "$f")" = "# {role}" ] || echo "BAD H1 $f"   # FR-1: prints nothing
+diff <(grep '^## ' "$f") <(printf '## %s\n' Purpose 'Reference material' Owns 'Must pass' Never 'Stop triggers') >/dev/null || echo "BAD SECTIONS $f"   # FR-1: prints nothing
+for s in Purpose Owns Never; do sed -n "/^## $s\$/,/^## /p" "$f" | grep -qxF 'See [the role registry](README.md#{role}).' || echo "NO LINK $s $f"; done   # FR-1: prints nothing
+[ "$(sed -n 1p "$w")" = "---" ] && sed -n '2,/^---$/p' "$w" | grep -qx 'name: {role}' && [ "$(sed -n '2,/^---$/p' "$w" | grep -cE '^(name|description|tools):')" = 3 ] || echo "BAD FRONTMATTER $w"   # FR-1: prints nothing
+grep -qxF 'Read agents/roles/{role}.md and AGENTS.md and follow them.' "$w" || echo "BAD BODY $w"   # FR-1: prints nothing
+for x in "$f" "$w"; do n=$(wc -l < "$x"); [ "$n" -le 80 ] || echo "OVER $x $n"; done   # NFR-1: prints nothing'''.replace("{role}", role)
 
 task("A-ROLE-ORCH", ".github", "Foundations", "E-AGENTSPEC",
      "Role instructions: orchestrator (and the role file format)", ["type:docs", "area:governance"],
      size="S", priority="High", blocked_by=["A-ROLES", "A-DISTRIB", "A-COPY-SPEC", "A-COPY-RFCS", "A-COPY-ISTHMOS"],
-     context="A role exists only once it has instructions: reference material, conventions, owned files, tests it must pass and what it never does. Instructions are tool-neutral; the Claude Code subagent is a thin wrapper. This first role file also fixes the format every other role file follows. The orchestrator decomposes epics into Tasks (only in Backlog), orders dependencies and watches coherence.",
-     fr=["FR-1: `agents/roles/orchestrator.md` and `.claude/agents/orchestrator.md`. " + ROLE_FORMAT,
-         "FR-2: `agents/roles/FORMAT.md` describes the format, the line limits and how nested per-package AGENTS.md files (with a CLAUDE.md importing them) are used for packages owned by a single role; C-SCAFFOLD creates those once the packages exist.",
-         "FR-3: Copy `agents/roles/FORMAT.md`, `agents/roles/orchestrator.md` and `.claude/agents/orchestrator.md` to `spec`, `rfcs` and `isthmos` with the distribution mechanism of A-DISTRIB (one PR per repository), so the role is available in every repository where an agent works; the drift check covers the copies."],
-     nfr=["NFR-1: Each role file has at most 80 lines; the common AGENTS.md at most 200.",
+     context="A role exists only once it has instructions: reference material, owned files, tests it must pass and what it never does. Instructions are tool-neutral; the Claude Code subagent is a thin wrapper. This task also writes `agents/roles/FORMAT.md`, the reference for the role file format fixed in the registry. The orchestrator's purpose is the one in `agents/roles/README.md`: it creates Tasks only in Backlog, launches agents on Ready tasks, at most two at a time and never two in the same repository, cleans up after merges and records lessons learned. Human decisions of 2026-12-16 on the Ready review of this task (https://github.com/isthmos/.github/issues/27#issuecomment-7789553157): B1 option (a), no line limit for AGENTS.md in this task; B2, the reviewer's verification; B3, corrected the same day: no copy tasks per role task; this task and the role tasks isthmos/.github#34 to #38 form one batch, not blocked by each other, whose pull requests are reviewed as they arrive and merged together once the batch is complete, after which A-SYNC3-SPEC, A-SYNC3-RFCS and A-SYNC3-ISTHMOS copy the files to spec, rfcs and isthmos, launched together; B4 option (a), the README is the source of Purpose, Owns and Never and the role file links to its section; the format, the orchestrator's content and its tools are human decisions; the orchestrator owns the entries of the roadmap registry, since creating Tasks means editing it; M1 option (b), nested per-package AGENTS.md files are created with A-ROLEPATHS (isthmos/.github#81); M2 to M4 applied.",
+     fr=["FR-1: `agents/roles/orchestrator.md` and `.claude/agents/orchestrator.md`. " + ROLE_FORMAT + " Content of the orchestrator: Purpose, Owns and Never hold only the link line; Reference material and Must pass hold only `None.`; Stop triggers holds exactly three bullets: `An agent's log has no final result and its process is gone.`, `A launch would exceed two agents at a time or put two agents in the same repository.` and `The task to launch is not in Ready or has no Ready review comment.`. The wrapper's frontmatter has `tools: Bash, Read, Grep, Glob, Edit, Write`.",
+         "FR-2: `agents/roles/FORMAT.md` describes the format of FR-1, the line limit of NFR-1, and how nested per-package AGENTS.md files (with a CLAUDE.md importing them) are used for packages owned by a single role; it says that A-ROLEPATHS (isthmos/.github#81) creates them once the packages exist and fixes their line limit, if any.",
+         "FR-3: In `agents/roles/README.md`, the `Owns:` bullet of orchestrator says, instead of `none`, \"the entries of the roadmap registry in `scripts/isthmos-roadmap-setup.py`\", wrapped like the other bullets; nothing else in the README changes."],
+     nfr=["NFR-1: " + ROLE_LIMIT,
           "NFR-2: No rule appears in both the common contract and a role file."],
-     ac=["AC-1: The subagent appears in Claude Code `/agents`.",
-         "AC-2: Line limits are met (`wc -l`).",
-         "AC-3: Whether Codex has an equivalent of subagents is checked against current Codex documentation and recorded on this issue.",
-         "AC-4: The drift check passes in spec, rfcs and isthmos with the copies merged."],
-     interfaces=["agents/roles/FORMAT.md", "agents/roles/orchestrator.md", ".claude/agents/orchestrator.md", "the same paths in spec, rfcs and isthmos"],
-     verify="wc -l AGENTS.md agents/roles/*.md")
+     ac=["AC-1: The orchestrator subagent appears in Claude Code `/agents` in a checkout of the branch; checked by the person who reviews the pull request.",
+         "AC-2: `agents/roles/FORMAT.md`, `agents/roles/orchestrator.md` and `.claude/agents/orchestrator.md` exist, the two orchestrator files follow the format and the content of FR-1, and NFR-1 holds.",
+         "AC-3: Whether Codex has an equivalent of subagents is checked against current Codex documentation; a comment on this issue gives the link to the page consulted, the date it was read and the finding; checked by the person who reviews the pull request.",
+         "AC-4: The diff of `agents/roles/README.md` against `develop` changes only the `Owns:` bullet of orchestrator, including its continuation lines, and markdownlint passes on the changed Markdown files."],
+     scope_out=["Copying the files to spec, rfcs and isthmos (A-SYNC3-SPEC, A-SYNC3-RFCS and A-SYNC3-ISTHMOS, after the batch is merged)",
+                "A line limit for AGENTS.md (B1, human decision of 2026-12-16)",
+                "Creating nested per-package AGENTS.md files (A-ROLEPATHS, isthmos/.github#81)",
+                "The role files of the other roles (isthmos/.github#31, #34 to #38 and #40)"],
+     interfaces=["agents/roles/FORMAT.md (new)", "agents/roles/orchestrator.md (new)", ".claude/agents/orchestrator.md (new)", "agents/roles/README.md (the `Owns:` bullet of orchestrator)"],
+     verify="ls agents/roles/FORMAT.md >/dev/null || echo MISSING   # FR-2: prints nothing\n" + _role_check("orchestrator") + "\n" + r'''grep -qxF 'tools: Bash, Read, Grep, Glob, Edit, Write' .claude/agents/orchestrator.md || echo "BAD TOOLS"   # FR-1: prints nothing
+for s in 'Reference material' 'Must pass'; do [ "$(sed -n "/^## $s\$/,/^## /p" agents/roles/orchestrator.md | grep -vE '^(## |$)')" = "None." ] || echo "NOT NONE $s"; done   # FR-1: prints nothing
+sed -n '/^## Stop triggers$/,$p' agents/roles/orchestrator.md | grep -c '^- '   # FR-1: prints 3
+sed -n '/^## orchestrator$/,/^## /p' agents/roles/README.md | tr '\n' ' ' | tr -s ' ' | grep -qF 'Owns: the entries of the roadmap registry in `scripts/isthmos-roadmap-setup.py` - Never:' || echo "BAD OWNS"   # FR-3: prints nothing
+git fetch origin && git diff -U0 origin/develop...HEAD -- agents/roles/README.md | grep -E '^[-+]' | grep -vE '^(\+\+\+|---) '   # AC-4: prints only the old and new lines of the Owns bullet of orchestrator
+npx markdownlint-cli2@0.24.2 agents/roles/FORMAT.md agents/roles/orchestrator.md agents/roles/README.md; echo "exit=$?"   # AC-4: "Summary: 0 issues", exit=0
+# AC-1: the person who reviews the pull request opens /agents in Claude Code in a checkout of the branch and sees orchestrator.
+# AC-3: the person who reviews the pull request checks the comment on this issue: the link to the Codex page consulted, the date it was read and the finding.''')
 
 epic("E-FOUND", ".github", "Foundations",
      "Epic: Project foundations and agent protocol", ["area:governance"],
@@ -1099,6 +1131,57 @@ for _repo in ["spec", "rfcs", "isthmos"]:
          interfaces=["AGENTS.md"],
          verify=_SYNC_CHECK.replace("{repo}", _repo))
 
+_BATCH_ROLES = ["orchestrator", "grammar-parser", "semantics-types", "execution", "qa-conformance", "reviewer"]
+_BATCH_FILES = ["agents/roles/FORMAT.md"] + [p for _r in _BATCH_ROLES for p in (f"agents/roles/{_r}.md", f".claude/agents/{_r}.md")]
+_ADV_FILES = [p for _r in ["fhir", "terminology"] for p in (f"agents/roles/{_r}.md", f".claude/agents/{_r}.md")]
+_SC = _SYNC_CHECK.split("\n")
+
+
+def _files_cmp(files, ac):
+    return "for f in " + " ".join(files) + "; do cmp -s \"../isthmos-github-ref-{repo}/$f\" \"$f\" || echo \"DIFF $f\"; done   # " + ac + ": prints nothing"
+
+
+_ADVSYNC_CHECK = "\n".join([_SC[0], _SC[1], _SC[2], _SC[3], _files_cmp(_ADV_FILES, "AC-2"),
+                            _SC[4].replace("# AC-2:", "# AC-3:"), _SC[5].replace("# AC-2:", "# AC-3:"),
+                            "git diff --name-only origin/develop...HEAD   # AC-3, after committing: prints only AGENTS.md and the four files of FR-2",
+                            _SC[7].replace("# AC-3:", "# AC-4:"), _SC[8].replace("# AC-3:", "# AC-4:")])
+_ROLESYNC_CHECK = "\n".join([_SC[0], _files_cmp(_BATCH_FILES, "AC-1"), _SC[1].replace("# AC-1:", "# AC-2:"),
+                             _files_cmp(_COPY_FILES + _ADV_FILES, "AC-2"), _SC[5],
+                             "git fetch origin && git diff --name-only origin/develop...HEAD   # AC-2, after committing: prints only the 13 files of FR-1",
+                             _SC[7], _SC[8]])
+
+for _repo in ["spec", "rfcs", "isthmos"]:
+    task(f"A-SYNCADV-{_repo.upper()}", _repo, "v0.1.0-alpha", "E-AGENTSPEC",
+         f"Sync the advisory role files and AGENTS.md from isthmos/.github to {_repo} (after #31)", ["type:chore", "area:governance"],
+         size="XS", priority="High", blocked_by=["A-ADVISORS"] + (["A-SYNCADV-SPEC"] if _repo == "isthmos" else []),
+         context=f"Human decisions of 2026-12-16 on the Ready review of isthmos/.github#27 (B3, corrected the same day): A-ADVISORS (isthmos/.github#31) comes before the role batch and gets its own sync round, so isthmos/rfcs#8, #18 and #26 do not wait for the batch. It adds the role files of fhir and terminology and writes the known limit of its FR-7 into AGENTS.md, so once it is merged the drift check fails on every pull request of isthmos/{_repo} until this copy is merged. `agents/roles/README.md` is not synced (isthmos/.github#80).",
+         fr=["FR-1: The text between the lines `<!-- BEGIN isthmos contract: synced from isthmos/.github, do not edit -->` and `<!-- END isthmos contract -->` of AGENTS.md becomes the whole AGENTS.md of isthmos/.github@develop, unchanged; the markers and the text after the end marker do not change.",
+             "FR-2: Copy unchanged from isthmos/.github@develop: " + ", ".join(f"`{f}`" for f in _ADV_FILES) + ".",
+             "FR-3: No other file changes. These files and `.github/workflows/protocol.yml` already match isthmos/.github@develop: " + ", ".join(f"`{f}`" for f in _COPY_FILES) + "."],
+         ac=["AC-1: The text between the markers of AGENTS.md equals the AGENTS.md of isthmos/.github@develop; AGENTS.md starts with the begin marker, and the text from the end marker on is unchanged.",
+             "AC-2: The files of FR-2 equal those of isthmos/.github@develop.",
+             "AC-3: The files listed in FR-3 match isthmos/.github@develop, `.github/workflows/protocol.yml` matches `protocol-caller.yml`, and the pull request changes only AGENTS.md and the files of FR-2.",
+             "AC-4: On this task's own pull request, the protocol check of isthmos/.github runs and passes, drift steps included."],
+         nfr=["NFR-1: Copies only; nothing is edited by hand."],
+         scope_out=["Changing the copied files (they change in isthmos/.github)", "`agents/roles/README.md`, which is not synced (isthmos/.github#80)", "Rules specific to this repository", "The files listed in FR-3: if the verification shows that one differs, apply the stop rule"],
+         interfaces=["AGENTS.md"] + [f"{f} (new)" for f in _ADV_FILES],
+         verify=_ADVSYNC_CHECK.replace("{repo}", _repo))
+
+for _repo in ["spec", "rfcs", "isthmos"]:
+    task(f"A-SYNC3-{_repo.upper()}", _repo, "Foundations", "E-AGENTSPEC",
+         f"Sync role files from isthmos/.github to {_repo} (after the role batch)", ["type:chore", "area:governance"],
+         size="XS", priority="High", blocked_by=["A-ROLE-ORCH", "A-ROLE-GRAMMAR", "A-ROLE-SEMANTICS", "A-ROLE-EXEC", "A-ROLE-QA", "A-ROLE-REVIEWER"] + (["A-SYNC3-SPEC"] if _repo == "isthmos" else []),
+         context=f"Human decisions of 2026-12-16 on the Ready review of isthmos/.github#27 (B3, corrected the same day): the role tasks isthmos/.github#27 and #34 to #38 form one batch, merged together, and then one sync round copies their files to each repository, so the drift check fails on pull requests of isthmos/{_repo} only between that merge and this copy. The three sync tasks are launched together. A-SYNCADV-* (after isthmos/.github#31) come before this round. `agents/roles/README.md` is not synced (isthmos/.github#80).",
+         fr=["FR-1: Copy unchanged from isthmos/.github@develop: " + ", ".join(f"`{f}`" for f in _BATCH_FILES) + ".",
+             "FR-2: No other file changes. The common block of AGENTS.md, these files and `.github/workflows/protocol.yml` already match isthmos/.github@develop: " + ", ".join(f"`{f}`" for f in _COPY_FILES + _ADV_FILES) + "."],
+         ac=["AC-1: The files of FR-1 equal those of isthmos/.github@develop.",
+             "AC-2: The common block of AGENTS.md and the files listed in FR-2 match isthmos/.github@develop, `.github/workflows/protocol.yml` matches `protocol-caller.yml`, and the pull request changes only the files of FR-1.",
+             "AC-3: On this task's own pull request, the protocol check of isthmos/.github runs and passes, drift steps included."],
+         nfr=["NFR-1: Copies only; nothing is edited by hand."],
+         scope_out=["Changing the copied files (they change in isthmos/.github)", "`agents/roles/README.md`, which is not synced (isthmos/.github#80)", "Rules specific to this repository", "The files listed in FR-2: if the verification shows that one differs, apply the stop rule"],
+         interfaces=[f"{f} (new)" for f in _BATCH_FILES],
+         verify=_ROLESYNC_CHECK.replace("{repo}", _repo))
+
 epic("E-RFC", "rfcs", "Foundations",
      "Epic: RFC process and recorded decisions", ["type:rfc", "area:governance"],
      goal="Every design decision is written down with its reasoning so humans and agents can rely on it.",
@@ -1132,6 +1215,33 @@ PY
 python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
 # AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""")
 
+
+task("F-REGISTRY1216E", ".github", "Foundations", "E-FOUND",
+     "Record the roadmap registry changes of 2026-12-16, fifth round", ["type:chore", "area:governance"],
+     size="XS", priority="High",
+     context="The registry changes of 2026-12-16 up to the fourth round were merged with isthmos/.github#85 (isthmos/.github#84). The human decisions of 2026-12-16 on the Ready reviews of isthmos/isthmos#99 (https://github.com/isthmos/isthmos/issues/99#issuecomment-7789575330) and isthmos/.github#27 (https://github.com/isthmos/.github/issues/27#issuecomment-7789553157), including the corrected B3 (one batch of role tasks merged together and one sync round, with its own round for isthmos/.github#31), came after that merge, so they need a new branch and this task (lesson learned #11). They are applied on GitHub with `--update` from this task's branch; this task brings them to `develop`. It implements none of the tasks it changes.",
+     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: A-PROTPATHS (isthmos/isthmos#99, minors 1 to 4 and 6, and minor 5 option (a)); the role file format and its line limit in the registry; A-ROLE-ORCH (isthmos/.github#27, B1 to B4 with B3 as corrected, M1 to M4, the orchestrator content, tools and `Owns:`); A-ROLE-GRAMMAR, A-ROLE-SEMANTICS, A-ROLE-EXEC, A-ROLE-QA and A-ROLE-REVIEWER (isthmos/.github#34 to #38, in the batch, not blocked by #27, no copies); A-ADVISORS (isthmos/.github#31, not blocked by #27, its own sync round); A-ROLE-FRONTEND (isthmos/.github#40, no copies); the new sync tasks A-SYNCADV-SPEC, A-SYNCADV-RFCS, A-SYNCADV-ISTHMOS, A-SYNC3-SPEC, A-SYNC3-RFCS and A-SYNC3-ISTHMOS; and this task.",
+         "FR-2: The pull request changes only the registry: no profile logic, no creation mode and no AGENTS.md; it implements none of the tasks it changes, and its title and body say so."],
+     ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
+         "AC-2: The diff against `develop` touches only `scripts/isthmos-roadmap-setup.py`.",
+         "AC-3: The title and body of the pull request say that it only records the registry and implements none of the tasks it changes.",
+         "AC-4: No key of the registry appears twice."],
+     scope_out=["Implementing any of the tasks of FR-1"],
+     interfaces=["scripts/isthmos-roadmap-setup.py (registry entries only)"],
+     verify="""git fetch origin && git diff --name-only origin/develop...HEAD   # AC-2: prints only scripts/isthmos-roadmap-setup.py
+python3 - <<'PY'   # AC-1: prints [] (needs gh)
+import subprocess
+s = open("scripts/isthmos-roadmap-setup.py").read(); m = 'if __name__ == "__main__":'; i = s.rindex(m)
+g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g)
+index = {it["key"]: it for it in g["ITEMS"]}
+for key, (repo, number) in g["existing_issues"]().items():
+    if key in index: index[key]["number"] = number
+keys = ["A-PROTPATHS", "A-ROLE-ORCH", "A-ROLE-GRAMMAR", "A-ROLE-SEMANTICS", "A-ROLE-EXEC", "A-ROLE-QA", "A-ROLE-REVIEWER", "A-ADVISORS", "A-ROLE-FRONTEND", "A-SYNCADV-SPEC", "A-SYNCADV-RFCS", "A-SYNCADV-ISTHMOS", "A-SYNC3-SPEC", "A-SYNC3-RFCS", "A-SYNC3-ISTHMOS", "F-REGISTRY1216E"]
+live = {k: subprocess.run(["gh", "api", f"repos/isthmos/{index[k]['repo']}/issues/{index[k]['number']}", "--jq", ".body"], capture_output=True, text=True).stdout for k in keys if "number" in index.get(k, {})}
+print([k for k in keys if k not in live or live[k].strip() != g["render"](index[k], index).strip()])
+PY
+python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
+# AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""")
 task("R-PROCESS", "rfcs", "Foundations", "E-RFC",
      "Define RFC process and template (RFC 0000)", ["type:rfc", "area:governance"],
      size="S", priority="High", blocked_by=["F-AGENTS", "A-COPY-RFCS"],
@@ -1311,17 +1421,16 @@ for key, role, purpose, extra_blockers in [
 ]:
     task(key, ".github", "Foundations", "E-AGENTSPEC",
          f"Role instructions: {role}", ["type:docs", "area:governance"],
-         size="S", priority="High", blocked_by=["A-ROLE-ORCH", *extra_blockers],
-         context=f"Role {role}. {purpose} Follows the format fixed by the orchestrator role task.",
+         size="S", priority="High", blocked_by=list(extra_blockers),
+         context=f"Role {role}. {purpose} Human decisions of 2026-12-16 on the Ready review of isthmos/.github#27 (https://github.com/isthmos/.github/issues/27#issuecomment-7789553157, B3 corrected the same day, and B4): the role file format is fixed in the registry, so this task is not blocked by isthmos/.github#27; it belongs to the batch of #27 and #34 to #38, whose pull requests are reviewed as they arrive and merged together once the batch is complete; then A-SYNC3-SPEC, A-SYNC3-RFCS and A-SYNC3-ISTHMOS copy the files to spec, rfcs and isthmos. `agents/roles/README.md` is the source of Purpose, Owns and Never.",
          fr=[f"FR-1: `agents/roles/{role}.md` and `.claude/agents/{role}.md`. " + ROLE_FORMAT,
-             "FR-2: Owned paths are listed; the reviewer role lists none.",
-             f"FR-3: Copy `agents/roles/{role}.md` and `.claude/agents/{role}.md` to `spec`, `rfcs` and `isthmos` with the distribution mechanism of A-DISTRIB (one PR per repository), so the role is available in every repository where an agent works; the drift check covers the copies."],
-         nfr=["NFR-1: At most 80 lines; no rule duplicated from the common contract."],
-         ac=["AC-1: The subagent appears in Claude Code `/agents`.",
-             "AC-2: The line limit is met (`wc -l`).",
-             "AC-3: The drift check passes in spec, rfcs and isthmos with the copies merged."],
-         interfaces=[f"agents/roles/{role}.md", f".claude/agents/{role}.md", "the same paths in spec, rfcs and isthmos"],
-         verify=f"wc -l agents/roles/{role}.md")
+             "FR-2: Owned paths stay in `agents/roles/README.md`; the Owns section adds only role-specific detail, if any, and the reviewer role owns no paths."],
+         nfr=["NFR-1: " + ROLE_LIMIT, "NFR-2: No rule is duplicated from the common contract."],
+         ac=["AC-1: The subagent appears in Claude Code `/agents` in a checkout of the branch; checked by the person who reviews the pull request.",
+             "AC-2: Both files follow the format of FR-1, and NFR-1 holds."],
+         scope_out=["Copying the files to spec, rfcs and isthmos (A-SYNC3-SPEC, A-SYNC3-RFCS and A-SYNC3-ISTHMOS)", "Changes to `agents/roles/README.md` (the exact owned paths come with A-ROLEPATHS, isthmos/.github#81)"],
+         interfaces=[f"agents/roles/{role}.md (new)", f".claude/agents/{role}.md (new)"],
+         verify=_role_check(role) + f"\n# AC-1: the person who reviews the pull request opens /agents in Claude Code in a checkout of the branch and sees {role}.")
 
 task("A-RECAL", ".github", "Foundations", "E-FOUND",
      "Recalibrate the schedule with the measured review velocity", ["type:chore", "area:governance"],
@@ -1373,24 +1482,24 @@ SPEC_CHAPTERS = [
 ]
 task("A-ADVISORS", ".github", "v0.1.0-alpha", "E-AGENTSPEC",
      "Activate the advisory roles fhir and terminology", ["type:docs", "area:fhir", "area:terminology"],
-     size="M", priority="High", blocked_by=["A-ROLE-ORCH", "A-PROTOCHECK"],
-     context="Decision of 2026-12-09: two domain roles advise; they draft RFCs and review PRs and never implement. They are activated for the RFC 'Health primitives in the core type system' (R-HEALTHPRIM), in draft and review mode only. Their domain is where invented codes and wrong versions do the most damage (AGENTS.md §6.2).",
-     fr=["FR-1: `agents/roles/fhir.md` and `agents/roles/terminology.md` plus `.claude/agents/` wrappers, in the format of A-ROLE-ORCH.",
+     size="M", priority="High", blocked_by=["A-PROTOCHECK"],
+     context="Decision of 2026-12-09: two domain roles advise; they draft RFCs and review PRs and never implement. They are activated for the RFC 'Health primitives in the core type system' (R-HEALTHPRIM), in draft and review mode only. Their domain is where invented codes and wrong versions do the most damage (AGENTS.md §6.2). Human decisions of 2026-12-16 on the Ready review of isthmos/.github#27 (https://github.com/isthmos/.github/issues/27#issuecomment-7789553157, B3 corrected the same day, and B4): the role file format is fixed in the registry, so this task is not blocked by isthmos/.github#27 and comes before the role batch (#27 and #34 to #38), so isthmos/rfcs#8, #18 and #26 do not wait for it; its own sync round, A-SYNCADV-SPEC, A-SYNCADV-RFCS and A-SYNCADV-ISTHMOS, copies its files and AGENTS.md to spec, rfcs and isthmos after it is merged. `agents/roles/FORMAT.md` does not exist yet when this task runs.",
+     fr=["FR-1: `agents/roles/fhir.md` and `agents/roles/terminology.md` plus the wrappers `.claude/agents/fhir.md` and `.claude/agents/terminology.md`. " + ROLE_FORMAT,
          "FR-2: Both own only RFC drafts (`text/**` of isthmos/rfcs, status Proposed), the row of their own RFC in the index of `README.md` of isthmos/rfcs, and PR review comments (human decision of 2026-12-16 on the Ready review of isthmos/rfcs#8, https://github.com/isthmos/rfcs/issues/8#issuecomment-7787553291: RFC 0000 makes the index row part of every RFC pull request).",
          "FR-3: In `agents/roles/README.md`, the `Status:` of fhir and terminology changes from planned to active (the `Agent role` field follows the README through isthmos/.github#78; human decisions of 2026-12-16).",
          "FR-4: terminology validates every code against a terminology source and never asserts a code from memory. While the choice of sources and editions (SNOMED CT edition, ICD-10 WHO or a national modification, ICD-11, LOINC version) is open, it marks every code as unverified and records the question in the RFC's Unresolved questions.",
          "FR-5: fhir pins the FHIR version and packages it reviews against (R5 by default, R4 supported, R6 experimental; FHIR version support RFC).",
-         "FR-6: Copy the four files of FR-1 to `spec`, `rfcs` and `isthmos` with the distribution mechanism of A-DISTRIB (one PR per repository), so the role is available in every repository where an agent works; the drift check covers the copies.",
+         "FR-6: This pull request changes only isthmos/.github; A-SYNCADV-SPEC, A-SYNCADV-RFCS and A-SYNCADV-ISTHMOS copy the four files of FR-1 and AGENTS.md to spec, rfcs and isthmos after it is merged.",
          "FR-7: Known limit, written in both role files and in AGENTS.md: the protocol check validates an advisory role by what the PR declares in its Agents section. Every agent uses the same GitHub account, so CI cannot verify which role or model actually wrote the PR; the human reviewer checks it."],
-     nfr=["NFR-1: The role file line limits apply (A-ROLE-ORCH)."],
+     nfr=["NFR-1: " + ROLE_LIMIT],
      ac=["AC-1: In isthmos/rfcs, the protocol check fails a PR declaring an advisory role that touches anything outside `text/**` and `README.md`; the person who reviews the pull request checks that a README change is only the row of that RFC.",
          "AC-2: Both subagents appear in Claude Code `/agents`.",
-         "AC-3: The drift check passes in spec, rfcs and isthmos with the copies merged.",
+         "AC-3: The four files of FR-1 follow the format of FR-1, and NFR-1 holds.",
          "AC-4: The known limit of FR-7 is written in both role files and in AGENTS.md."],
-     scope_out=["openehr (a planned advisory role, isthmos/.github#22)", "Implementation roles for FHIR", "Choosing terminology sources and editions"],
-     interfaces=["agents/roles/fhir.md", "agents/roles/terminology.md", ".claude/agents/fhir.md", ".claude/agents/terminology.md", "the same paths in spec, rfcs and isthmos", "AGENTS.md (known limit)", "agents/roles/README.md (status of fhir and terminology)"],
+     scope_out=["openehr (a planned advisory role, isthmos/.github#22)", "Implementation roles for FHIR", "Choosing terminology sources and editions", "Copying the files to spec, rfcs and isthmos (A-SYNCADV-SPEC, A-SYNCADV-RFCS and A-SYNCADV-ISTHMOS)"],
+     interfaces=["agents/roles/fhir.md", "agents/roles/terminology.md", ".claude/agents/fhir.md", ".claude/agents/terminology.md", "AGENTS.md (known limit)", "agents/roles/README.md (status of fhir and terminology)"],
      verify="""for r in fhir terminology; do sed -n "/^## $r$/,/^## /p" agents/roles/README.md | grep -qx -- '- Status: active' || echo "NOT ACTIVE $r"; done   # FR-3: prints nothing
-wc -l agents/roles/fhir.md agents/roles/terminology.md   # NFR-1: within the line limit of A-ROLE-ORCH""")
+""" + _role_check("fhir") + "\n" + _role_check("terminology"))
 
 task("R-HEALTHPRIM", "rfcs", "v0.1.0-alpha", "E-SPEC01",
      "RFC: Health primitives in the core type system", ["type:rfc", "area:types", "area:fhir", "area:terminology"],
@@ -1975,12 +2084,12 @@ task("A-ROLE-FRONTEND", ".github", "v0.4.0-alpha", "E-AGENTSPEC",
      context="Role frontend-react (decision of 2026-12-11: active from v0.4.0-alpha, after the React and TypeScript target RFC and before the typed client). Owns the React and TypeScript code generation backend, the typed API client and the clinical component library in `packages/clinical-ui`, as defined by the accepted React and TypeScript target RFC. Follows the format fixed by the orchestrator role task.",
      fr=["FR-1: `agents/roles/frontend-react.md` and `.claude/agents/frontend-react.md`. " + ROLE_FORMAT,
          "FR-2: Owned paths are listed.",
-         "FR-3: Copy both files to `spec`, `rfcs` and `isthmos` with the distribution mechanism of A-DISTRIB (one PR per repository); the drift check covers the copies.",
+         "FR-3: This pull request changes only isthmos/.github; a sync round of v0.4.0-alpha, created later, copies both files to spec, rfcs and isthmos (human decision of 2026-12-16 on the Ready review of isthmos/.github#27, B3 corrected the same day).",
          "FR-4: In `agents/roles/README.md`, the `Status:` of frontend-react changes from planned to active, and its `Owns:` line is replaced with the paths of FR-2 (the `Agent role` field follows the README through isthmos/.github#78; human decisions of 2026-12-16, the second on the Ready review of isthmos/.github#22, https://github.com/isthmos/.github/issues/22#issuecomment-7787685620)."],
-     nfr=["NFR-1: At most 80 lines; no rule duplicated from the common contract."],
-     ac=["AC-1: The subagent appears in Claude Code `/agents`.", "AC-2: The drift check passes in spec, rfcs and isthmos with the copies merged."],
-     interfaces=["agents/roles/frontend-react.md", ".claude/agents/frontend-react.md", "the same paths in spec, rfcs and isthmos", "agents/roles/README.md (status and Owns of frontend-react)"],
-     verify="""wc -l agents/roles/frontend-react.md   # NFR-1: at most 80
+     nfr=["NFR-1: " + ROLE_LIMIT, "NFR-2: No rule is duplicated from the common contract."],
+     ac=["AC-1: The subagent appears in Claude Code `/agents`.", "AC-2: Both files follow the format of FR-1, and NFR-1 holds."],
+     interfaces=["agents/roles/frontend-react.md", ".claude/agents/frontend-react.md", "agents/roles/README.md (status and Owns of frontend-react)"],
+     verify=_role_check("frontend-react") + """
 for r in frontend-react; do sed -n "/^## $r$/,/^## /p" agents/roles/README.md | grep -qx -- '- Status: active' || echo "NOT ACTIVE $r"; done   # FR-4: prints nothing""")
 
 task("P-PROFDECL", "isthmos", "v0.4.0-alpha", "E-API",
