@@ -129,16 +129,16 @@ COMMON_DOD = [
 # Code tasks name their stacks with `stack=`; a task that touches both the compiler
 # and Rust lists both and gets both verifications.
 STACKS = {
-    "ts": dict(  # compiler and LSP code, until isthmos/rfcs#7 decides the implementation language
-        nfr=["TypeScript strict mode with pnpm on the current Node.js LTS, until isthmos/rfcs#7 decides the compiler and LSP implementation language.",
+    "ts": dict(  # compiler and LSP code (RFC 0009, isthmos/rfcs#7)
+        nfr=["TypeScript strict mode with pnpm on Node.js, at the exact versions the root `package.json` pins (C-SCAFFOLD, isthmos/isthmos#28; RFC 0009, isthmos/rfcs#7).",
              "Diagnostics include file, line and column, and suggest a fix when one is known.",
              "Output is deterministic: the same input always produces the same output."],
         dod=["`pnpm build`, `pnpm lint` and `pnpm test` pass locally and in CI."],
         verify="pnpm install && pnpm build && pnpm lint && pnpm test"),
     "rust": dict(  # generated Rust and the isthmos-runtime crate
-        nfr=["Rust on the stable toolchain pinned by isthmos/rfcs#9; no warnings under `cargo clippy -- -D warnings`."],
-        dod=["`cargo build`, `cargo test` and `cargo clippy -- -D warnings` pass locally and in CI."],
-        verify="# from the root of the Rust workspace defined by isthmos/rfcs#9\ncargo build && cargo test && cargo clippy -- -D warnings"),
+        nfr=["Rust 1.100.1, the stable toolchain that `rust-toolchain.toml` pins, and edition 2024 (RFC 0010, isthmos/rfcs#9); no warnings under `cargo clippy --all-targets -- -D warnings`."],
+        dod=["`cargo build`, `cargo test` and `cargo clippy --all-targets -- -D warnings` pass locally and in CI."],
+        verify="# at the repository root for the isthmos-runtime crate, and at the root of the generated workspace for generated code (RFC 0010)\ncargo build && cargo test && cargo clippy --all-targets -- -D warnings"),
     "react": dict(  # React frontend code
         nfr=["TypeScript strict mode with pnpm."],
         dod=["`pnpm build`, `pnpm lint` and `pnpm test` pass for the frontend code locally and in CI."],
@@ -1256,7 +1256,7 @@ task("F-REGISTRY1216E", ".github", "Foundations", "E-FOUND",
      "Record the roadmap registry changes of 2026-12-16, fifth round", ["type:chore", "area:governance"],
      size="XS", priority="High",
      context="The registry changes of 2026-12-16 up to the fourth round were merged with isthmos/.github#85 (isthmos/.github#84). The human decisions of 2026-12-16 on the Ready reviews of isthmos/isthmos#99 (https://github.com/isthmos/isthmos/issues/99#issuecomment-7789575330) and isthmos/.github#27 (https://github.com/isthmos/.github/issues/27#issuecomment-7789553157), including the corrected B3 (one batch of role tasks merged together and one sync round, with its own round for isthmos/.github#31), came after that merge, so they need a new branch and this task (lesson learned #11). The human decisions of 2026-12-17 on the second Ready review of isthmos/.github#31 and the changes RFC 0010 (isthmos/rfcs#9, accepted on 2026-12-16) asks for in its FR-5 were added to this branch before its pull request was merged (human decision of 2026-12-17). They are applied on GitHub with `--update` from this task's branch; this task brings them to `develop`. It implements none of the tasks it changes.",
-     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: A-PROTPATHS (isthmos/isthmos#99, minors 1 to 4 and 6, and minor 5 option (a)); the role file format, its line limit and the `tools:` list of each Kind of role in the registry; A-ROLE-ORCH (isthmos/.github#27, B1 to B4 with B3 as corrected, M1 to M4, the orchestrator content, tools and `Owns:`, and B1, M1 to M4 and the merge order of its second Ready review); the frontmatter, body and description checks in every role check; A-ADVISORS (isthmos/.github#31: B1 option (b), B2, B3 option (a), B4, M2 and M3 of its Ready review); A-SYNCADV-* also blocked by the A-SYNC2 task of their repository; the new task A-PKGAGENTS (isthmos/isthmos#103); the new task A-ADVPATHS (isthmos/.github#91, advisory-role paths in the protocol check); the `description:` rule (README Purpose without link references or the activation clause, capital first letter) and its check; the known limit of A-ADVISORS FR-7 that holds before and after A-ADVPATHS; A-ROLE-ORCH names A-PKGAGENTS for nested AGENTS.md files; A-ROLE-GRAMMAR, A-ROLE-SEMANTICS, A-ROLE-EXEC, A-ROLE-QA and A-ROLE-REVIEWER (isthmos/.github#34 to #38, in the batch, not blocked by #27, no copies); A-ADVISORS (isthmos/.github#31, not blocked by #27, its own sync round); A-ROLE-FRONTEND (isthmos/.github#40, no copies); the new sync tasks A-SYNCADV-SPEC, A-SYNCADV-RFCS, A-SYNCADV-ISTHMOS, A-SYNC3-SPEC, A-SYNC3-RFCS and A-SYNC3-ISTHMOS, each A-SYNC3 task blocked by the A-SYNCADV task of its repository; the new task F-SETUPARGS (unknown options of the setup script, an exception to the freeze); B1 option (a) and M1 to M4 of the second Ready review of isthmos/.github#31 (the absolute link to the role registry in the role file format and every role check, the decision record by absolute URL, the place of the known limit, the fhir Reference material check, the terminology Never bullet, markdownlint); the FR-5 changes of RFC 0010 in C-CI (isthmos/isthmos#29), X-SKELETON (isthmos/isthmos#64), X-CODEGEN (isthmos/isthmos#47) and X-STDLIB (isthmos/isthmos#48, with the decision on local time needed before Ready), and its notes for R-VIEWAPI (isthmos/rfcs#12, `dist/backend` is a cargo workspace) and R-HEALTHPRIM (isthmos/rfcs#8, the Rust types of `T?`, `list[T]` and `nonempty[T]`); and this task.",
+     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: A-PROTPATHS (isthmos/isthmos#99, minors 1 to 4 and 6, and minor 5 option (a)); the role file format, its line limit and the `tools:` list of each Kind of role in the registry; A-ROLE-ORCH (isthmos/.github#27, B1 to B4 with B3 as corrected, M1 to M4, the orchestrator content, tools and `Owns:`, and B1, M1 to M4 and the merge order of its second Ready review); the frontmatter, body and description checks in every role check; A-ADVISORS (isthmos/.github#31: B1 option (b), B2, B3 option (a), B4, M2 and M3 of its Ready review); A-SYNCADV-* also blocked by the A-SYNC2 task of their repository; the new task A-PKGAGENTS (isthmos/isthmos#103); the new task A-ADVPATHS (isthmos/.github#91, advisory-role paths in the protocol check); the `description:` rule (README Purpose without link references or the activation clause, capital first letter) and its check; the known limit of A-ADVISORS FR-7 that holds before and after A-ADVPATHS; A-ROLE-ORCH names A-PKGAGENTS for nested AGENTS.md files; A-ROLE-GRAMMAR, A-ROLE-SEMANTICS, A-ROLE-EXEC, A-ROLE-QA and A-ROLE-REVIEWER (isthmos/.github#34 to #38, in the batch, not blocked by #27, no copies); A-ADVISORS (isthmos/.github#31, not blocked by #27, its own sync round); A-ROLE-FRONTEND (isthmos/.github#40, no copies); the new sync tasks A-SYNCADV-SPEC, A-SYNCADV-RFCS, A-SYNCADV-ISTHMOS, A-SYNC3-SPEC, A-SYNC3-RFCS and A-SYNC3-ISTHMOS, each A-SYNC3 task blocked by the A-SYNCADV task of its repository; the new task F-SETUPARGS (unknown options of the setup script, an exception to the freeze); B1 option (a) and M1 to M4 of the second Ready review of isthmos/.github#31 (the absolute link to the role registry in the role file format and every role check, the decision record by absolute URL, the place of the known limit, the fhir Reference material check, the terminology Never bullet, markdownlint); the FR-5 changes of RFC 0010 in C-CI (isthmos/isthmos#29), X-SKELETON (isthmos/isthmos#64), X-CODEGEN (isthmos/isthmos#47) and X-STDLIB (isthmos/isthmos#48, with the decision on local time needed before Ready), and its notes for R-VIEWAPI (isthmos/rfcs#12, `dist/backend` is a cargo workspace) and R-HEALTHPRIM (isthmos/rfcs#8, the Rust types of `T?`, `list[T]` and `nonempty[T]`); the shared requirements of the `ts` and `rust` task kinds without \"until isthmos/rfcs#7 decides\" and with the toolchain, edition and lint gate of RFC 0010, in every task of those kinds; the FR-5 notes of RFC 0010 for R-DIAG (isthmos/rfcs#11), S-TYPES (isthmos/spec#20) and A-ROLE-EXEC (isthmos/.github#36); C-SCAFFOLD (isthmos/isthmos#28: npm names, exact versions, complete Interfaces, a named test for AC-2, and its Context); and this task.",
          "FR-2: The pull request changes only the registry: no profile logic, no creation mode and no AGENTS.md; it implements none of the tasks it changes, and its title and body say so."],
      ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
          "AC-2: The diff against `develop` touches only `scripts/isthmos-roadmap-setup.py`.",
@@ -1272,7 +1272,7 @@ g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g)
 index = {it["key"]: it for it in g["ITEMS"]}
 for key, (repo, number) in g["existing_issues"]().items():
     if key in index: index[key]["number"] = number
-keys = ["A-PROTPATHS", "A-ROLE-ORCH", "A-ROLE-GRAMMAR", "A-ROLE-SEMANTICS", "A-ROLE-EXEC", "A-ROLE-QA", "A-ROLE-REVIEWER", "A-ADVISORS", "A-ROLE-FRONTEND", "A-SYNCADV-SPEC", "A-SYNCADV-RFCS", "A-SYNCADV-ISTHMOS", "A-SYNC3-SPEC", "A-SYNC3-RFCS", "A-SYNC3-ISTHMOS", "F-SETUPARGS", "A-PKGAGENTS", "A-ADVPATHS", "C-CI", "X-SKELETON", "X-CODEGEN", "X-STDLIB", "R-VIEWAPI", "R-HEALTHPRIM", "F-REGISTRY1216E"]
+keys = ["A-PROTPATHS", "A-ROLE-ORCH", "A-ROLE-GRAMMAR", "A-ROLE-SEMANTICS", "A-ROLE-EXEC", "A-ROLE-QA", "A-ROLE-REVIEWER", "A-ADVISORS", "A-ROLE-FRONTEND", "A-SYNCADV-SPEC", "A-SYNCADV-RFCS", "A-SYNCADV-ISTHMOS", "A-SYNC3-SPEC", "A-SYNC3-RFCS", "A-SYNC3-ISTHMOS", "F-SETUPARGS", "A-PKGAGENTS", "A-ADVPATHS", "C-CI", "X-SKELETON", "X-CODEGEN", "X-STDLIB", "R-VIEWAPI", "R-HEALTHPRIM", "C-SCAFFOLD", "C-INDENT", "G-DECL", "G-FUNC", "G-OPS", "G-FLOW", "G-LOOPS", "G-COLL", "G-ERR", "G-MOD", "G-TEST", "V-TYPES", "V-RULES", "V-RAISES", "V-MATCH", "X-CLI", "X-EXAMPLES", "L-VSCODE", "I-CLASS", "I-ASYNC", "I-PARALLEL", "I-STDIO", "H-TYPES", "H-TYPESR4", "H-CLIENT", "H-VALUESET", "H-PROFIMPORT", "H-SERVICES", "H-E2E", "H-INTEROP", "P-PROFDECL", "P-CONTRACT", "P-VALID", "P-SERVER", "P-AUTH", "P-AUDIT", "P-CLIENT", "P-BUILD", "P-E2E", "U-UILIB", "U-CODEPICK", "U-SDC", "U-CODEGEN", "U-AUTH", "U-EXTERN", "U-PILOT", "R-DIAG", "S-TYPES", "F-REGISTRY1216E"]
 live = {k: subprocess.run(["gh", "api", f"repos/isthmos/{index[k]['repo']}/issues/{index[k]['number']}", "--jq", ".body"], capture_output=True, text=True).stdout for k in keys if "number" in index.get(k, {})}
 print([k for k in keys if k not in live or live[k].strip() != g["render"](index[k], index).strip()])
 PY
@@ -1393,7 +1393,7 @@ f=$(ls text/[0-9][0-9][0-9][0-9]-rust-target-v0-1.md) && sed -n 1p "$f" | grep -
 task("R-DIAG", "rfcs", "v0.1.0-alpha", "E-RFC",
      "RFC: Diagnostics for generated Rust", ["type:rfc", "area:runtime"],
      size="S", priority="High", blocked_by=["R-RUSTV01"],
-     context="Split from the Rust target RFC for v0.1 (isthmos/rfcs#9) by decision of 2026-12-10. Users must never have to read generated Rust to understand an error. Rust has no `#line` directive, so mapping compiler and runtime errors back to `.isthmos` sources needs its own design. Blocks X-CODEGEN.",
+     context="Split from the Rust target RFC for v0.1 (isthmos/rfcs#9) by decision of 2026-12-10. Users must never have to read generated Rust to understand an error. Rust has no `#line` directive, so mapping compiler and runtime errors back to `.isthmos` sources needs its own design. Blocks X-CODEGEN. RFC 0010 (isthmos/rfcs#9), accepted on 2026-12-16, defines what this RFC can build on (its FR-5, applied on 2026-12-17 by human decision): the comment `// isthmos: <path>:<line>` before every generated item, statement and branch, and the messages of `isthmos_runtime::contract` (`contract violated: require <condition> at <location>`) and `isthmos_runtime::testing` (`fail(message, location)`).",
      fr=["FR-1: Compile time: errors and warnings raised by rustc or the lint gate on generated code are reported against the `.isthmos` file, line and column. Compare at least two approaches (for example a span table emitted next to the generated code, or post-processing of rustc JSON output).",
          "FR-2: Run time: panics and errors raised by generated code and by `isthmos-runtime` point to the `.isthmos` file and line.",
          "FR-3: A diagnostic with no `.isthmos` origin (a defect of the code generator) is reported as such, never as the user's error."],
@@ -1468,10 +1468,18 @@ task("A-CONTRACT", ".github", "Foundations", "E-AGENTSPEC",
      interfaces=["AGENTS.md §7", "labels in isthmos and rfcs"],
      verify="gh label list -R isthmos/isthmos | grep contract-change")
 
+_EXEC_FR = ("FR-3: The conventions of the runtime crate from RFC 0010 (isthmos/rfcs#9, accepted on 2026-12-16; its FR-5, applied on 2026-12-17 by human decision): "
+            "Reference material lists RFC 0010 by its absolute URL `https://github.com/isthmos/rfcs/blob/develop/text/0010-rust-target-v0-1.md`, Rust 1.100.1 and edition 2024; "
+            "Must pass holds one bullet, `` `cargo clippy --all-targets -- -D warnings` ``; Never adds, after the link line and a blank line, the bullet "
+            "`- Adds to the isthmos-runtime crate a dependency outside the Rust standard library, or an allow attribute.`.")
+_EXEC_CHECK = r'''v=$(sed -n '/^## Reference material$/,/^## /p' agents/roles/execution.md | tr '\n' ' ' | tr -s ' '); for x in https://github.com/isthmos/rfcs/blob/develop/text/0010-rust-target-v0-1.md 1.100.1 2024; do printf '%s' "$v" | grep -qF -- "$x" || echo "NO $x execution"; done   # FR-3: prints nothing
+[ "$(sed -n '/^## Must pass$/,/^## /p' agents/roles/execution.md | grep -vE '^(## |$)')" = '- `cargo clippy --all-targets -- -D warnings`' ] || echo "BAD MUST PASS execution"   # FR-3: prints nothing
+sed -n '/^## Never$/,/^## /p' agents/roles/execution.md | tr '\n' ' ' | tr -s ' ' | grep -qF -- '- Adds to the isthmos-runtime crate a dependency outside the Rust standard library, or an allow attribute.' || echo "NO NEVER DETAIL execution"   # FR-3: prints nothing'''
+
 for key, role, purpose, extra_blockers in [
     ("A-ROLE-GRAMMAR", "grammar-parser", "Owns the Langium grammar, the AST and syntax errors.", []),
     ("A-ROLE-SEMANTICS", "semantics-types", "Owns scoping, the type system and validations.", []),
-    ("A-ROLE-EXEC", "execution", "Owns code generation to Rust, the runtime and the standard library, as defined by the accepted Rust target RFC for v0.1.", ["R-RUSTV01"]),
+    ("A-ROLE-EXEC", "execution", "Owns code generation to Rust, the runtime and the standard library, as defined by RFC 0010 (Rust target for v0.1, isthmos/rfcs#9, accepted on 2026-12-16).", ["R-RUSTV01"]),
     ("A-ROLE-QA", "qa-conformance", "Writes golden and conformance tests from the specification and the RFCs, and owns `tests/golden/**` and `tests/conformance/**` in isthmos/isthmos, the protected paths of isthmos/.github#26; never writes implementation.", []),
     ("A-ROLE-REVIEWER", "reviewer", "Does the Ready review of issues and reviews pull requests against the issue, the RFCs and the stage contracts, always in a session that never worked on that task (AGENTS.md §2); owns no paths and only comments (human decision of 2026-12-16, isthmos/.github#22).", []),
 ]:
@@ -1480,13 +1488,13 @@ for key, role, purpose, extra_blockers in [
          size="S", priority="High", blocked_by=list(extra_blockers),
          context=f"Role {role}. {purpose} Human decisions of 2026-12-16 on the Ready review of isthmos/.github#27 (https://github.com/isthmos/.github/issues/27#issuecomment-7789553157, B3 corrected the same day, and B4): the role file format is fixed in the registry, so this task is not blocked by isthmos/.github#27; it belongs to the batch of #27 and #34 to #38, whose pull requests are reviewed as they arrive and merged together once the batch is complete; then A-SYNC3-SPEC, A-SYNC3-RFCS and A-SYNC3-ISTHMOS copy the files to spec, rfcs and isthmos. `agents/roles/README.md` is the source of Purpose, Owns and Never. " + _BATCH_ORDER,
          fr=[f"FR-1: `agents/roles/{role}.md` and `.claude/agents/{role}.md`. " + ROLE_FORMAT,
-             "FR-2: Owned paths stay in `agents/roles/README.md`; the Owns section adds only role-specific detail, if any, and the reviewer role owns no paths."],
+             "FR-2: Owned paths stay in `agents/roles/README.md`; the Owns section adds only role-specific detail, if any, and the reviewer role owns no paths."] + ([_EXEC_FR] if key == "A-ROLE-EXEC" else []),
          nfr=["NFR-1: " + ROLE_LIMIT, "NFR-2: No rule is duplicated from the common contract."],
          ac=["AC-1: The subagent appears in Claude Code `/agents` in a checkout of the branch; checked by the person who reviews the pull request.",
              "AC-2: Both files follow the format of FR-1, and NFR-1 holds."],
          scope_out=["Copying the files to spec, rfcs and isthmos (A-SYNC3-SPEC, A-SYNC3-RFCS and A-SYNC3-ISTHMOS)", "Changes to `agents/roles/README.md` (the exact owned paths come with A-ROLEPATHS, isthmos/.github#81)"],
          interfaces=[f"agents/roles/{role}.md (new)", f".claude/agents/{role}.md (new)"],
-         verify=_role_check(role) + f"\n# AC-1: the person who reviews the pull request opens /agents in Claude Code in a checkout of the branch and sees {role}.")
+         verify=_role_check(role) + ("\n" + _EXEC_CHECK if key == "A-ROLE-EXEC" else "") + f"\n# AC-1: the person who reviews the pull request opens /agents in Claude Code in a checkout of the branch and sees {role}.")
 
 task("A-RECAL", ".github", "Foundations", "E-FOUND",
      "Recalibrate the schedule with the measured review velocity", ["type:chore", "area:governance"],
@@ -1521,7 +1529,8 @@ SPEC_CHAPTERS = [
     ("S-TYPES", "Chapter 02: type system (v0.1 subset)", "area:types",
      ["FR-1: Mandatory type annotations on every declaration, parameter and return type; no implicit any.",
       "FR-2: Basic types and the compact notation T?, list[T], nonempty[T], map[K, V], set[T]; assignability and none-safety rules.",
-      "FR-3: Typed anonymous functions `function(name: T) -> R: …`."]),
+      "FR-3: Typed anonymous functions `function(name: T) -> R: …`.",
+      "FR-4: The chapter confirms or changes the semantics that RFC 0010 (isthmos/rfcs#9, accepted on 2026-12-16) assumes for it: value semantics (assigning or passing a value gives the receiver its own value); `int` is a signed 64-bit integer and an overflow is a programming error; `float`, if the chapter has it, is an IEEE 754 binary64 number; `str` is UTF-8 text; `map[K, V]` and `set[T]` iterate in ascending order of their keys or items, whose types have a total order. A change is raised as `needs:human-decision`, because it requires an amendment of RFC 0010 (its FR-5, applied on 2026-12-17 by human decision)."]),
     ("S-FLOW", "Chapter 03: operators and control flow", "area:grammar",
      ["FR-1: Precedence and associativity table for arithmetic, comparison, logical (and / or / not), membership (in) and text operators.",
       "FR-2: if / elif / else, match with typed bindings and exhaustiveness, for … in, while, break, continue, return."]),
@@ -1646,14 +1655,24 @@ epic("E-COMPILER", "isthmos", "v0.1.0-alpha",
 task("C-SCAFFOLD", "isthmos", "v0.1.0-alpha", "E-COMPILER",
      "Scaffold the monorepo with Langium and pnpm workspaces", ["type:chore", "area:grammar"],
      size="M", priority="High", blocked_by=["D-TASKKINDS", "F-AGENTS", "R-COMPLANG", "A-COPY-ISTHMOS", "A-PUSHGUARD", "A-QAGUARD", "A-SYNC2-ISTHMOS", "A-PROTPATHS"],
-     context="Base for every compiler task (RFC 0009, isthmos/rfcs#7: compiler and LSP implementation language). The package list follows RFC 0009. AGENTS.md, CLAUDE.md and hooks are copied to this repository by A-COPY-ISTHMOS; nested per-package AGENTS.md content comes from the role tasks (format in A-ROLE-ORCH).",
-     fr=["FR-1: pnpm workspace with packages: `language` (grammar, AST, validators), `cli`, `lsp` and `vscode-extension`. The code generation package and the `isthmos-runtime` crate are not created here: the walking skeleton (X-SKELETON) creates them after the Rust target RFC for v0.1 (isthmos/rfcs#9) is accepted.",
-         "FR-2: Langium generated from `yo langium`, reorganized into the packages above; grammar file `packages/language/src/isthmos.langium`.",
+     context="Base for every compiler task (RFC 0009, isthmos/rfcs#7: compiler and LSP implementation language). The package list follows RFC 0009. AGENTS.md, CLAUDE.md and hooks are copied to this repository by A-COPY-ISTHMOS; nested per-package AGENTS.md files are created by A-PKGAGENTS (isthmos/isthmos#103) once the packages exist. Human decisions of 2026-12-17: the npm scope `@isthmos` for the packages, also followed by the code generation package of X-SKELETON (RFC 0010 FR-4); exact versions of Node.js, pnpm, Langium and the Langium generator, checked against their official sources with link and date; complete Interfaces; a named test for AC-2.",
+     fr=["FR-1: pnpm workspace with packages: `language` (grammar, AST, validators), `cli`, `lsp` and `vscode-extension`. Their npm names are `@isthmos/language`, `@isthmos/cli` and `@isthmos/lsp`; `vscode-extension` uses its VS Code Marketplace identifier: `\"publisher\": \"isthmos\"` and `\"name\": \"isthmos\"` in its `package.json`, so the identifier is `isthmos.isthmos`. The code generation package (`packages/codegen-rust/`, npm name `@isthmos/codegen-rust`) and the `isthmos-runtime` crate are not created here: the walking skeleton (X-SKELETON) creates them (RFC 0010, isthmos/rfcs#9, FR-4).",
+         "FR-2: Langium generated with `npx -p yo@8.1.0 -p generator-langium@4.5.0 yo langium`, reorganized into the packages above; grammar file `packages/language/src/isthmos.langium`.",
          "FR-3: Vitest configured in every package; ESLint and Prettier at the root.",
-         "FR-4: README with build and test commands, and the setup step `git config core.hooksPath .githooks`."],
-     ac=["AC-1: `pnpm install && pnpm build && pnpm test` succeeds on a clean clone.",
-         "AC-2: A placeholder grammar parses an empty `.isthmos` file without errors."],
-     interfaces=["package.json", "pnpm-workspace.yaml", "packages/*", "README.md"])
+         "FR-4: README with build and test commands, and the setup step `git config core.hooksPath .githooks`.",
+         "FR-5: Exact versions (human decision of 2026-12-17), checked on 2026-12-17 against their official sources: Node.js 26.15.0, the newest LTS release (https://nodejs.org/dist/index.json); pnpm 12.29.0 (https://registry.npmjs.org/pnpm); `langium` 4.5.0 and `langium-cli` 4.5.0 (https://registry.npmjs.org/langium, https://registry.npmjs.org/langium-cli); `generator-langium` 4.5.0 run by `yo` 8.1.0 (https://registry.npmjs.org/generator-langium, https://registry.npmjs.org/yo). The root `package.json` has `\"packageManager\": \"pnpm@12.29.0\"` and `\"engines\": {\"node\": \"26.15.0\"}`; `packages/language/package.json` has `langium` 4.5.0 in `dependencies` and `langium-cli` 4.5.0 in `devDependencies`, both without a range.",
+         "FR-6: CHANGELOG.md is created with an Unreleased section that records the scaffold."],
+     ac=["AC-1: `pnpm install && pnpm build && pnpm lint && pnpm test` succeeds on a clean clone.",
+         "AC-2: The test `packages/language/test/parsing/empty-file.test.ts` parses an empty `.isthmos` file with the placeholder grammar and asserts that there are no lexer or parser errors.",
+         "AC-3: The package names of FR-1 and the versions of FR-5 are in the `package.json` files."],
+     interfaces=["package.json", "pnpm-workspace.yaml", "pnpm-lock.yaml", "eslint.config.js", ".prettierrc.json", "tsconfig.json", ".gitignore", "CHANGELOG.md (new)", "packages/*", "README.md"],
+     verify="""node --version   # FR-5: v26.15.0
+pnpm --version   # FR-5: 12.29.0
+pnpm install --frozen-lockfile && pnpm build && pnpm lint && pnpm test; echo "exit=$?"   # AC-1: exit=0
+pnpm --filter @isthmos/language exec vitest run test/parsing/empty-file.test.ts   # AC-2: "Test Files  1 passed (1)"
+node -p "const r = require('./package.json'), l = require('./packages/language/package.json'); [r.packageManager, r.engines.node, l.dependencies.langium, l.devDependencies['langium-cli']].join(' ')"   # AC-3: pnpm@12.29.0 26.15.0 4.5.0 4.5.0
+for p in language cli lsp; do node -p "require('./packages/$p/package.json').name"; done   # AC-3: @isthmos/language, @isthmos/cli, @isthmos/lsp
+node -p "const e = require('./packages/vscode-extension/package.json'); e.publisher + '.' + e.name"   # AC-3: isthmos.isthmos""")
 
 task("C-CI", "isthmos", "v0.1.0-alpha", "E-COMPILER",
      "CI: build, lint and test with GitHub Actions", ["type:chore", "area:ci", "good first issue"],
@@ -1760,7 +1779,7 @@ task("X-SKELETON", "isthmos", "v0.1.0-alpha", "E-EXEC",
      context="Decision of 2026-12-10: validate Langium, the Rust target and the cargo pipeline end to end early, while the specification can still change. The smallest program goes through every stage; X-CODEGEN builds on this skeleton instead of starting from scratch. It is the first Rust code and sets the conventions X-CODEGEN inherits, so it is done in the execution role. Mapping, runtime boundary, pipeline and package layout follow RFC 0010 (Rust target for v0.1, isthmos/rfcs#9, accepted on 2026-12-16). Its FR-5 corrections were applied on 2026-12-17 by human decision.",
      fr=["FR-1: A program with one function that returns an integer and prints it is parsed, translated to Rust and run with cargo through `isthmos run`.",
          "FR-2: It may use a provisional grammar fragment, marked as provisional in the grammar file; the grammar tasks replace it.",
-         "FR-3: Create, in the layout of RFC 0010 FR-4 and with only what FR-1 needs: the code generation package `packages/codegen-rust/`, the `isthmos-runtime` crate `crates/isthmos-runtime/`, and at the repository root the Rust workspace `Cargo.toml` (`members = [\"crates/*\"]`, `resolver = \"3\"`), its versioned `Cargo.lock` and `rust-toolchain.toml`."],
+         "FR-3: Create, in the layout of RFC 0010 FR-4 and with only what FR-1 needs: the code generation package `packages/codegen-rust/` (npm name `@isthmos/codegen-rust`, C-SCAFFOLD), the `isthmos-runtime` crate `crates/isthmos-runtime/`, and at the repository root the Rust workspace `Cargo.toml` (`members = [\"crates/*\"]`, `resolver = \"3\"`), its versioned `Cargo.lock` and `rust-toolchain.toml`."],
      nfr=["NFR-1: Rust code passes the lint gate of RFC 0010, `cargo clippy --all-targets -- -D warnings`, run at the repository root for the runtime and at the root of the generated workspace for generated code.",
           "NFR-2: Code generation is deterministic."],
      ac=["AC-1: `isthmos run` on the example prints the integer.",
