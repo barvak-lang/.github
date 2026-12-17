@@ -1367,6 +1367,31 @@ print([k for k in keys if k not in live or live[k].strip() != g["render"](index[
 PY
 python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
 # AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""".replace("KEYS", '["A-ROLE-GRAMMAR", "A-ROLE-SEMANTICS", "A-ROLE-EXEC", "A-ROLE-QA", "A-ROLE-REVIEWER", "C-CI", "C-INDENT", "G-DECL", "G-FUNC", "G-OPS", "G-FLOW", "G-LOOPS", "G-COLL", "G-ERR", "G-MOD", "G-TEST", "V-TYPES", "V-RULES", "V-RAISES", "V-MATCH", "X-SKELETON", "X-CODEGEN", "X-STDLIB", "X-CLI", "X-EXAMPLES", "L-VSCODE", "I-CLASS", "I-ASYNC", "I-PARALLEL", "I-STDIO", "H-TYPES", "H-TYPESR4", "H-CLIENT", "H-VALUESET", "H-PROFIMPORT", "H-SERVICES", "H-E2E", "H-INTEROP", "P-PROFDECL", "P-CONTRACT", "P-VALID", "P-SERVER", "P-AUTH", "P-AUDIT", "P-CLIENT", "P-BUILD", "P-E2E", "U-UILIB", "U-CODEPICK", "U-SDC", "U-CODEGEN", "U-AUTH", "U-EXTERN", "U-PILOT", "A-SYNCADV-SPEC", "A-SYNCADV-RFCS", "A-SYNCADV-ISTHMOS", "F-REGISTRY1217C"]'))
+task("F-REGISTRY1217D", ".github", "Foundations", "E-FOUND",
+     "Record the roadmap registry changes of 2026-12-17: the decisions on isthmos/rfcs#26 and isthmos/rfcs#18", ["type:chore", "area:governance"],
+     size="XS", priority="High",
+     context="Every registry correction goes in a new branch with its own task (human decision of 2026-12-17). Human decisions of 2026-12-17 on the Ready review of isthmos/rfcs#26 (https://github.com/isthmos/rfcs/issues/26#issuecomment-7814458860): B1 option (a), recorded in the Context of isthmos/rfcs#26 and also of isthmos/rfcs#18, because both roles are limited to the health primitives RFC; M1, M2, M4 and M6 as proposed; M3 option (a); M5 option (a), isthmos/spec#30 blocked by isthmos/rfcs#26. These only apply what the review asked for, or change Context, so no review is repeated (AGENTS.md §2).",
+     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: R-TERMSRC and R-FHIRVER (the decisions in Context), S-NS (blocked by R-TERMSRC), and the entry of this task.",
+         "FR-2: The pull request changes only the registry: no creation mode and no AGENTS.md; it implements none of the tasks it changes, and its title and body say so."],
+     ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
+         "AC-2: The diff against `develop` touches only `scripts/isthmos-roadmap-setup.py`.",
+         "AC-3: The title and body of the pull request say that it only records the registry and implements none of the tasks it changes.",
+         "AC-4: No key of the registry appears twice."],
+     scope_out=["Implementing any of the tasks of FR-1"],
+     interfaces=["scripts/isthmos-roadmap-setup.py (registry entries)"],
+     verify="""git fetch origin && git diff --name-only origin/develop...HEAD   # AC-2: prints only scripts/isthmos-roadmap-setup.py
+python3 - <<'PY'   # AC-1: prints [] (needs gh)
+import subprocess
+s = open("scripts/isthmos-roadmap-setup.py").read(); m = 'if __name__ == "__main__":'; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g)
+index = {it["key"]: it for it in g["ITEMS"]}
+for k, (repo, number) in g["existing_issues"]().items():
+    if k in index: index[k]["number"] = number
+keys = KEYS
+live = {k: subprocess.run(["gh", "api", f"repos/isthmos/{index[k]['repo']}/issues/{index[k]['number']}", "--jq", ".body"], capture_output=True, text=True).stdout for k in keys if "number" in index.get(k, {})}
+print([k for k in keys if k not in live or live[k].strip() != g["render"](index[k], index).strip()])
+PY
+python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
+# AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""".replace("KEYS", '["R-TERMSRC", "R-FHIRVER", "S-NS", "F-REGISTRY1217D"]'))
 task("F-SETUPARGS", ".github", "Foundations", "E-FOUND",
      "Setup script: reject unknown options and require an explicit creation mode", ["type:chore", "area:governance"],
      size="XS", priority="High",
