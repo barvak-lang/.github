@@ -1329,6 +1329,31 @@ print([k for k in keys if k not in live or live[k].strip() != g["render"](index[
 PY
 python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
 # AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""".replace("KEYS", '["A-ROLE-ORCH", "A-ROLE-GRAMMAR", "A-ROLE-SEMANTICS", "A-ROLE-EXEC", "A-ROLE-QA", "A-ROLE-REVIEWER", "C-CI", "C-INDENT", "X-SKELETON", "F-REGISTRY1217B"]'))
+task("F-REGISTRY1217C", ".github", "Foundations", "E-FOUND",
+     "Record the roadmap registry changes of 2026-12-17: minor findings of the role batch reviews", ["type:chore", "area:governance"],
+     size="XS", priority="High",
+     context="Every registry correction goes in a new branch with its own task (human decision of 2026-12-17). The Ready reviews of isthmos/.github#37 (https://github.com/isthmos/.github/issues/37#issuecomment-7812268044) and #38 (https://github.com/isthmos/.github/issues/38#issuecomment-7812266288) found the tasks Ready, with minor findings. Human decisions of 2026-12-17: the expected markdownlint output of the role tasks names `Linting: 1 file` (M1 of #37, M2 of #38), for #34 to #38; the content that comes later is named for the reviewer role (M1 of #38, option (a)) and for qa-conformance, whose Scope Out no longer points to A-ROLEPATHS (M3 of #37); the Context of #37 uses the README wording of the role (M2 of #37, option (a)). These only apply what the reviews asked for, or change Context or the expected output of a check, so no review is repeated (AGENTS.md §2).",
+     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: A-ROLE-GRAMMAR, A-ROLE-SEMANTICS, A-ROLE-EXEC, A-ROLE-QA and A-ROLE-REVIEWER (the decisions in Context), and the entry of this task.",
+         "FR-2: The pull request changes only the registry: no creation mode and no AGENTS.md; it implements none of the tasks it changes, and its title and body say so."],
+     ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
+         "AC-2: The diff against `develop` touches only `scripts/isthmos-roadmap-setup.py`.",
+         "AC-3: The title and body of the pull request say that it only records the registry and implements none of the tasks it changes.",
+         "AC-4: No key of the registry appears twice."],
+     scope_out=["Implementing any of the tasks of FR-1"],
+     interfaces=["scripts/isthmos-roadmap-setup.py (registry entries)"],
+     verify="""git fetch origin && git diff --name-only origin/develop...HEAD   # AC-2: prints only scripts/isthmos-roadmap-setup.py
+python3 - <<'PY'   # AC-1: prints [] (needs gh)
+import subprocess
+s = open("scripts/isthmos-roadmap-setup.py").read(); m = 'if __name__ == "__main__":'; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g)
+index = {it["key"]: it for it in g["ITEMS"]}
+for k, (repo, number) in g["existing_issues"]().items():
+    if k in index: index[k]["number"] = number
+keys = KEYS
+live = {k: subprocess.run(["gh", "api", f"repos/isthmos/{index[k]['repo']}/issues/{index[k]['number']}", "--jq", ".body"], capture_output=True, text=True).stdout for k in keys if "number" in index.get(k, {})}
+print([k for k in keys if k not in live or live[k].strip() != g["render"](index[k], index).strip()])
+PY
+python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
+# AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""".replace("KEYS", '["A-ROLE-GRAMMAR", "A-ROLE-SEMANTICS", "A-ROLE-EXEC", "A-ROLE-QA", "A-ROLE-REVIEWER", "F-REGISTRY1217C"]'))
 task("F-SETUPARGS", ".github", "Foundations", "E-FOUND",
      "Setup script: reject unknown options and require an explicit creation mode", ["type:chore", "area:governance"],
      size="XS", priority="High",
@@ -1521,7 +1546,13 @@ task("A-CONTRACT", ".github", "Foundations", "E-AGENTSPEC",
 
 _LINK_ONLY_FR = ("FR-3: Content (human decision of 2026-12-17, B1 option (a) of the Ready reviews of isthmos/.github#34 and #35): "
                  "Purpose, Owns and Never hold only the link line; Reference material, Must pass and Stop triggers hold only `None.`. "
-                 "The content specific to the stage is added by the first task of that stage.")
+                 "{later}")
+_LATER = {"A-ROLE-REVIEWER": ("The reviewer role belongs to no stage; role-specific content, if any, is added by a later task.",
+                              "Role-specific content (a later task, FR-3)"),
+          "A-ROLE-QA": ("The content specific to qa-conformance is added by the first task that writes golden or conformance tests in isthmos/isthmos (none in the registry yet).",
+                        "The content specific to qa-conformance (the first task that writes golden or conformance tests in isthmos/isthmos, FR-3)")}
+_LATER_DEFAULT = ("The content specific to the stage is added by the first task of that stage.",
+                  "The content specific to the stage (the first task of that stage, FR-3)")
 
 
 def _link_only_check(role):
@@ -1547,7 +1578,7 @@ for key, role, purpose, extra_blockers in [
     ("A-ROLE-GRAMMAR", "grammar-parser", "Owns the Langium grammar, the AST and syntax errors.", []),
     ("A-ROLE-SEMANTICS", "semantics-types", "Owns scoping, the type system and validations.", []),
     ("A-ROLE-EXEC", "execution", "Owns code generation to Rust, the runtime and the standard library, as defined by RFC 0010 (Rust target for v0.1, isthmos/rfcs#9, accepted on 2026-12-16).", ["R-RUSTV01"]),
-    ("A-ROLE-QA", "qa-conformance", "Writes golden and conformance tests from the specification and the RFCs, and owns `tests/golden/**` and `tests/conformance/**` in isthmos/isthmos, the protected paths of isthmos/.github#26; never writes implementation.", []),
+    ("A-ROLE-QA", "qa-conformance", "Maintains the golden and conformance tests of the compiler, and owns `tests/golden/**` and `tests/conformance/**` in isthmos/isthmos, the protected paths of isthmos/.github#26.", []),
     ("A-ROLE-REVIEWER", "reviewer", "Does the Ready review of issues and reviews pull requests against the issue, the RFCs and the stage contracts, always in a session that never worked on that task (AGENTS.md §2); owns no paths and only comments (human decision of 2026-12-16, isthmos/.github#22).", []),
 ]:
     task(key, ".github", "Foundations", "E-AGENTSPEC",
@@ -1555,14 +1586,14 @@ for key, role, purpose, extra_blockers in [
          size="S", priority="High", blocked_by=list(extra_blockers),
          context=f"Role {role}. {purpose} Human decisions of 2026-12-16 on the Ready review of isthmos/.github#27 (https://github.com/isthmos/.github/issues/27#issuecomment-7789553157, B3 corrected the same day, and B4): the role file format is fixed in the registry, so this task is not blocked by isthmos/.github#27; it belongs to the batch of #27 and #34 to #38, whose pull requests are reviewed as they arrive and merged together once the batch is complete; then A-SYNC3-SPEC, A-SYNC3-RFCS and A-SYNC3-ISTHMOS copy the files to spec, rfcs and isthmos. `agents/roles/README.md` is the source of Purpose, Owns and Never. " + _BATCH_ORDER,
          fr=[f"FR-1: `agents/roles/{role}.md` and `.claude/agents/{role}.md`. " + ROLE_FORMAT,
-             "FR-2: Owned paths stay in `agents/roles/README.md`; the Owns section adds only role-specific detail, if any" + (", and the reviewer role owns no paths." if key == "A-ROLE-REVIEWER" else ".")] + ([_EXEC_FR] if key == "A-ROLE-EXEC" else [_LINK_ONLY_FR]),
+             "FR-2: Owned paths stay in `agents/roles/README.md`; the Owns section adds only role-specific detail, if any" + (", and the reviewer role owns no paths." if key == "A-ROLE-REVIEWER" else ".")] + ([_EXEC_FR] if key == "A-ROLE-EXEC" else [_LINK_ONLY_FR.replace("{later}", _LATER.get(key, _LATER_DEFAULT)[0])]),
          nfr=["NFR-1: " + ROLE_LIMIT, "NFR-2: No rule is duplicated from the common contract."],
          ac=["AC-1: The subagent appears in Claude Code `/agents` in a checkout of the branch; checked by the person who reviews the pull request.",
              ("AC-2: Both files follow FR-1 and FR-3, NFR-1 and NFR-2 hold, and markdownlint passes on the role file." if key == "A-ROLE-EXEC" else
               "AC-2: Both files follow the format of FR-1 and the content of FR-3, NFR-1 and NFR-2 hold, and markdownlint passes on the role file.")],
-         scope_out=["Copying the files to spec, rfcs and isthmos (A-SYNC3-SPEC, A-SYNC3-RFCS and A-SYNC3-ISTHMOS)", "Changes to `agents/roles/README.md` (the exact owned paths come with A-ROLEPATHS, isthmos/.github#81)"] + ([] if key == "A-ROLE-EXEC" else ["The content specific to the stage (the first task of that stage, FR-3)"]),
+         scope_out=["Copying the files to spec, rfcs and isthmos (A-SYNC3-SPEC, A-SYNC3-RFCS and A-SYNC3-ISTHMOS)", "Changes to `agents/roles/README.md`" + ("" if key == "A-ROLE-QA" else " (the exact owned paths come with A-ROLEPATHS, isthmos/.github#81)")] + ([] if key == "A-ROLE-EXEC" else [_LATER.get(key, _LATER_DEFAULT)[1]]),
          interfaces=[f"agents/roles/{role}.md (new)", f".claude/agents/{role}.md (new)"],
-         verify=_role_check(role) + "\n" + (_EXEC_CHECK if key == "A-ROLE-EXEC" else _link_only_check(role)) + f"\nnpx markdownlint-cli2@0.24.2 agents/roles/{role}.md; echo \"exit=$?\"   # AC-2: \"Summary: 0 issues\", exit=0 (the wrapper is left out: its one-line body fails MD041)" + f"\n# AC-1: the person who reviews the pull request opens /agents in Claude Code in a checkout of the branch and sees {role}.")
+         verify=_role_check(role) + "\n" + (_EXEC_CHECK if key == "A-ROLE-EXEC" else _link_only_check(role)) + f"\nnpx markdownlint-cli2@0.24.2 agents/roles/{role}.md; echo \"exit=$?\"   # AC-2: \"Linting: 1 file\", \"Summary: 0 issues in 0 files\", exit=0 (the wrapper is left out: its one-line body fails MD041)" + f"\n# AC-1: the person who reviews the pull request opens /agents in Claude Code in a checkout of the branch and sees {role}.")
 
 task("A-RECAL", ".github", "Foundations", "E-FOUND",
      "Recalibrate the schedule with the measured review velocity", ["type:chore", "area:governance"],
