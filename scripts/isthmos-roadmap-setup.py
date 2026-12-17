@@ -1696,7 +1696,7 @@ task("C-SCAFFOLD", "isthmos", "v0.1.0-alpha", "E-COMPILER",
      interfaces=["package.json", "pnpm-workspace.yaml", "pnpm-lock.yaml", ".node-version (new)", "eslint.config.js", ".prettierrc.json", "tsconfig.json", "tsconfig.build.json", ".vscode/extensions.json", ".vscode/launch.json", ".vscode/tasks.json", ".gitignore", "CHANGELOG.md (new)", "packages/*", "README.md"],
      verify="""node --version   # FR-5: v26.15.0
 pnpm --version   # FR-5: 12.29.0
-(d=$(mktemp -d) && git clone -q . "$d" && cd "$d" && pnpm install --frozen-lockfile && pnpm build && pnpm lint && pnpm test); echo "exit=$?"   # AC-1, on a fresh clone of the committed tree: exit=0
+d=$(mktemp -d) && (git clone -q . "$d" && cd "$d" && pnpm install --frozen-lockfile && pnpm build && pnpm lint && pnpm test); echo "exit=$?"; rm -rf "$d"   # AC-1, on a fresh clone of the committed tree, removed afterwards: exit=0
 pnpm --filter @isthmos/language exec vitest run test/parsing/empty-file.test.ts   # AC-2: "Test Files  1 passed (1)"
 node -p "const r = require('./package.json'), l = require('./packages/language/package.json'); [r.packageManager, r.engines.node, l.dependencies.langium, l.devDependencies['langium-cli']].join(' ')"   # AC-3: pnpm@12.29.0 >=26.15.0 <27 4.5.0 4.5.0
 cat .node-version   # AC-3: 26.15.0
