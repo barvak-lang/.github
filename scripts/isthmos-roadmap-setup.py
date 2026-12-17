@@ -1152,7 +1152,7 @@ _ROLESYNC_CHECK = "\n".join([_SC[0], _files_cmp(_BATCH_FILES, "AC-1"), _SC[1].re
 
 for _repo in ["spec", "rfcs", "isthmos"]:
     task(f"A-SYNCADV-{_repo.upper()}", _repo, "v0.1.0-alpha", "E-AGENTSPEC",
-         f"Sync the advisory role files and AGENTS.md from isthmos/.github to {_repo} (after #31)", ["type:chore", "area:governance"],
+         f"Sync the advisory role files and AGENTS.md from isthmos/.github to {_repo} (after isthmos/.github#31)", ["type:chore", "area:governance"],
          size="XS", priority="High", blocked_by=["A-ADVISORS"] + (["A-SYNCADV-SPEC"] if _repo == "isthmos" else []),
          context=f"Human decisions of 2026-12-16 on the Ready review of isthmos/.github#27 (B3, corrected the same day): A-ADVISORS (isthmos/.github#31) comes before the role batch and gets its own sync round, so isthmos/rfcs#8, #18 and #26 do not wait for the batch. It adds the role files of fhir and terminology and writes the known limit of its FR-7 into AGENTS.md, so once it is merged the drift check fails on every pull request of isthmos/{_repo} until this copy is merged. `agents/roles/README.md` is not synced (isthmos/.github#80).",
          fr=["FR-1: The text between the lines `<!-- BEGIN isthmos contract: synced from isthmos/.github, do not edit -->` and `<!-- END isthmos contract -->` of AGENTS.md becomes the whole AGENTS.md of isthmos/.github@develop, unchanged; the markers and the text after the end marker do not change.",
