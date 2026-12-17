@@ -46,7 +46,7 @@ frontmatter has exactly these keys:
 - `tools:` a comma-separated list fixed by the Kind of the role.
 
 | Kind | `tools:` |
-|---|---|
+| --- | --- |
 | coordinator | `Bash, Read, Grep, Glob, Edit, Write` |
 | implementer | `Bash, Read, Grep, Glob, Edit, Write` |
 | reviewer | `Bash, Read, Grep, Glob` |
