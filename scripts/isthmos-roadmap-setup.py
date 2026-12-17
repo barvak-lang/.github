@@ -555,8 +555,16 @@ ROLE_FORMAT = ("Format fixed in the registry (human decisions of 2026-12-16 on t
                "in neither the README nor AGENTS.md. Reference material lists pinned versions and documents; Must pass lists "
                "commands; Stop triggers lists role-specific triggers not in AGENTS.md §5. The Claude Code subagent "
                "`.claude/agents/<role>.md` has frontmatter with exactly `name: <role>`, `description:` (the README Purpose in "
-               "one line) and `tools:` (a comma-separated list), and a body of one line: "
+               "one line) and `tools:`, a comma-separated list fixed by the role's Kind in the README (human decisions of 2026-12-16): "
+               "coordinator and implementer `Bash, Read, Grep, Glob, Edit, Write`; reviewer `Bash, Read, Grep, Glob`; advisory "
+               "`Bash, Read, Grep, Glob, Edit, Write, WebFetch`. The body is one line: "
                "`Read agents/roles/<role>.md and AGENTS.md and follow them.`")
+KIND_TOOLS = {"coordinator": "Bash, Read, Grep, Glob, Edit, Write", "implementer": "Bash, Read, Grep, Glob, Edit, Write",
+              "reviewer": "Bash, Read, Grep, Glob", "advisory": "Bash, Read, Grep, Glob, Edit, Write, WebFetch"}
+ROLE_KIND = {"orchestrator": "coordinator", "grammar-parser": "implementer", "semantics-types": "implementer",
+             "execution": "implementer", "qa-conformance": "implementer", "tooling-lsp": "implementer",
+             "package-manager": "implementer", "frontend-react": "implementer", "reviewer": "reviewer",
+             "fhir": "advisory", "terminology": "advisory", "openehr": "advisory"}
 ROLE_LIMIT = ("Every `.md` file under `agents/roles/` except `README.md`, and every wrapper `.claude/agents/*.md`, has at most "
               "80 lines (human decision of 2026-12-16 on the Ready review of isthmos/.github#27, M2).")
 
@@ -568,7 +576,8 @@ diff <(grep '^## ' "$f") <(printf '## %s\n' Purpose 'Reference material' Owns 'M
 for s in Purpose Owns Never; do sed -n "/^## $s\$/,/^## /p" "$f" | grep -qxF 'See [the role registry](README.md#{role}).' || echo "NO LINK $s $f"; done   # FR-1: prints nothing
 [ "$(sed -n 1p "$w")" = "---" ] && sed -n '2,/^---$/p' "$w" | grep -qx 'name: {role}' && [ "$(sed -n '2,/^---$/p' "$w" | grep -cE '^(name|description|tools):')" = 3 ] || echo "BAD FRONTMATTER $w"   # FR-1: prints nothing
 grep -qxF 'Read agents/roles/{role}.md and AGENTS.md and follow them.' "$w" || echo "BAD BODY $w"   # FR-1: prints nothing
-for x in "$f" "$w"; do n=$(wc -l < "$x"); [ "$n" -le 80 ] || echo "OVER $x $n"; done   # NFR-1: prints nothing'''.replace("{role}", role)
+grep -qxF 'tools: {tools}' "$w" || echo "BAD TOOLS $w"   # FR-1: prints nothing
+for x in "$f" "$w"; do n=$(wc -l < "$x"); [ "$n" -le 80 ] || echo "OVER $x $n"; done   # NFR-1: prints nothing'''.replace("{role}", role).replace("{tools}", KIND_TOOLS[ROLE_KIND[role]])
 
 task("A-ROLE-ORCH", ".github", "Foundations", "E-AGENTSPEC",
      "Role instructions: orchestrator (and the role file format)", ["type:docs", "area:governance"],
@@ -588,8 +597,7 @@ task("A-ROLE-ORCH", ".github", "Foundations", "E-AGENTSPEC",
                 "Creating nested per-package AGENTS.md files (A-ROLEPATHS, isthmos/.github#81)",
                 "The role files of the other roles (isthmos/.github#31, #34 to #38 and #40)"],
      interfaces=["agents/roles/FORMAT.md (new)", "agents/roles/orchestrator.md (new)", ".claude/agents/orchestrator.md (new)", "agents/roles/README.md (the `Owns:` bullet of orchestrator)"],
-     verify="ls agents/roles/FORMAT.md >/dev/null || echo MISSING   # FR-2: prints nothing\n" + _role_check("orchestrator") + "\n" + r'''grep -qxF 'tools: Bash, Read, Grep, Glob, Edit, Write' .claude/agents/orchestrator.md || echo "BAD TOOLS"   # FR-1: prints nothing
-for s in 'Reference material' 'Must pass'; do [ "$(sed -n "/^## $s\$/,/^## /p" agents/roles/orchestrator.md | grep -vE '^(## |$)')" = "None." ] || echo "NOT NONE $s"; done   # FR-1: prints nothing
+     verify="ls agents/roles/FORMAT.md >/dev/null || echo MISSING   # FR-2: prints nothing\n" + _role_check("orchestrator") + "\n" + r'''for s in 'Reference material' 'Must pass'; do [ "$(sed -n "/^## $s\$/,/^## /p" agents/roles/orchestrator.md | grep -vE '^(## |$)')" = "None." ] || echo "NOT NONE $s"; done   # FR-1: prints nothing
 sed -n '/^## Stop triggers$/,$p' agents/roles/orchestrator.md | grep -c '^- '   # FR-1: prints 3
 sed -n '/^## orchestrator$/,/^## /p' agents/roles/README.md | tr '\n' ' ' | tr -s ' ' | grep -qF 'Owns: the entries of the roadmap registry in `scripts/isthmos-roadmap-setup.py` - Never:' || echo "BAD OWNS"   # FR-3: prints nothing
 git fetch origin && git diff -U0 origin/develop...HEAD -- agents/roles/README.md | grep -E '^[-+]' | grep -vE '^(\+\+\+|---) '   # AC-4: prints only the old and new lines of the Owns bullet of orchestrator
@@ -1170,8 +1178,8 @@ for _repo in ["spec", "rfcs", "isthmos"]:
 for _repo in ["spec", "rfcs", "isthmos"]:
     task(f"A-SYNC3-{_repo.upper()}", _repo, "Foundations", "E-AGENTSPEC",
          f"Sync role files from isthmos/.github to {_repo} (after the role batch)", ["type:chore", "area:governance"],
-         size="XS", priority="High", blocked_by=["A-ROLE-ORCH", "A-ROLE-GRAMMAR", "A-ROLE-SEMANTICS", "A-ROLE-EXEC", "A-ROLE-QA", "A-ROLE-REVIEWER"] + (["A-SYNC3-SPEC"] if _repo == "isthmos" else []),
-         context=f"Human decisions of 2026-12-16 on the Ready review of isthmos/.github#27 (B3, corrected the same day): the role tasks isthmos/.github#27 and #34 to #38 form one batch, merged together, and then one sync round copies their files to each repository, so the drift check fails on pull requests of isthmos/{_repo} only between that merge and this copy. The three sync tasks are launched together. A-SYNCADV-* (after isthmos/.github#31) come before this round. `agents/roles/README.md` is not synced (isthmos/.github#80).",
+         size="XS", priority="High", blocked_by=["A-ROLE-ORCH", "A-ROLE-GRAMMAR", "A-ROLE-SEMANTICS", "A-ROLE-EXEC", "A-ROLE-QA", "A-ROLE-REVIEWER", f"A-SYNCADV-{_repo.upper()}"] + (["A-SYNC3-SPEC"] if _repo == "isthmos" else []),
+         context=f"Human decisions of 2026-12-16 on the Ready review of isthmos/.github#27 (B3, corrected the same day): the role tasks isthmos/.github#27 and #34 to #38 form one batch, merged together, and then one sync round copies their files to each repository, so the drift check fails on pull requests of isthmos/{_repo} only between that merge and this copy. The three sync tasks are launched together. A-SYNCADV-* (after isthmos/.github#31) come before this round, and each A-SYNC3 task is blocked by the A-SYNCADV task of its repository (human decision of 2026-12-16). `agents/roles/README.md` is not synced (isthmos/.github#80).",
          fr=["FR-1: Copy unchanged from isthmos/.github@develop: " + ", ".join(f"`{f}`" for f in _BATCH_FILES) + ".",
              "FR-2: No other file changes. The common block of AGENTS.md, these files and `.github/workflows/protocol.yml` already match isthmos/.github@develop: " + ", ".join(f"`{f}`" for f in _COPY_FILES + _ADV_FILES) + "."],
          ac=["AC-1: The files of FR-1 equal those of isthmos/.github@develop.",
@@ -1220,7 +1228,7 @@ task("F-REGISTRY1216E", ".github", "Foundations", "E-FOUND",
      "Record the roadmap registry changes of 2026-12-16, fifth round", ["type:chore", "area:governance"],
      size="XS", priority="High",
      context="The registry changes of 2026-12-16 up to the fourth round were merged with isthmos/.github#85 (isthmos/.github#84). The human decisions of 2026-12-16 on the Ready reviews of isthmos/isthmos#99 (https://github.com/isthmos/isthmos/issues/99#issuecomment-7789575330) and isthmos/.github#27 (https://github.com/isthmos/.github/issues/27#issuecomment-7789553157), including the corrected B3 (one batch of role tasks merged together and one sync round, with its own round for isthmos/.github#31), came after that merge, so they need a new branch and this task (lesson learned #11). They are applied on GitHub with `--update` from this task's branch; this task brings them to `develop`. It implements none of the tasks it changes.",
-     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: A-PROTPATHS (isthmos/isthmos#99, minors 1 to 4 and 6, and minor 5 option (a)); the role file format and its line limit in the registry; A-ROLE-ORCH (isthmos/.github#27, B1 to B4 with B3 as corrected, M1 to M4, the orchestrator content, tools and `Owns:`); A-ROLE-GRAMMAR, A-ROLE-SEMANTICS, A-ROLE-EXEC, A-ROLE-QA and A-ROLE-REVIEWER (isthmos/.github#34 to #38, in the batch, not blocked by #27, no copies); A-ADVISORS (isthmos/.github#31, not blocked by #27, its own sync round); A-ROLE-FRONTEND (isthmos/.github#40, no copies); the new sync tasks A-SYNCADV-SPEC, A-SYNCADV-RFCS, A-SYNCADV-ISTHMOS, A-SYNC3-SPEC, A-SYNC3-RFCS and A-SYNC3-ISTHMOS; and this task.",
+     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: A-PROTPATHS (isthmos/isthmos#99, minors 1 to 4 and 6, and minor 5 option (a)); the role file format, its line limit and the `tools:` list of each Kind of role in the registry; A-ROLE-ORCH (isthmos/.github#27, B1 to B4 with B3 as corrected, M1 to M4, the orchestrator content, tools and `Owns:`); A-ROLE-GRAMMAR, A-ROLE-SEMANTICS, A-ROLE-EXEC, A-ROLE-QA and A-ROLE-REVIEWER (isthmos/.github#34 to #38, in the batch, not blocked by #27, no copies); A-ADVISORS (isthmos/.github#31, not blocked by #27, its own sync round); A-ROLE-FRONTEND (isthmos/.github#40, no copies); the new sync tasks A-SYNCADV-SPEC, A-SYNCADV-RFCS, A-SYNCADV-ISTHMOS, A-SYNC3-SPEC, A-SYNC3-RFCS and A-SYNC3-ISTHMOS, each A-SYNC3 task blocked by the A-SYNCADV task of its repository; the new task F-SETUPARGS (unknown options of the setup script, an exception to the freeze); and this task.",
          "FR-2: The pull request changes only the registry: no profile logic, no creation mode and no AGENTS.md; it implements none of the tasks it changes, and its title and body say so."],
      ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
          "AC-2: The diff against `develop` touches only `scripts/isthmos-roadmap-setup.py`.",
@@ -1236,12 +1244,32 @@ g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g)
 index = {it["key"]: it for it in g["ITEMS"]}
 for key, (repo, number) in g["existing_issues"]().items():
     if key in index: index[key]["number"] = number
-keys = ["A-PROTPATHS", "A-ROLE-ORCH", "A-ROLE-GRAMMAR", "A-ROLE-SEMANTICS", "A-ROLE-EXEC", "A-ROLE-QA", "A-ROLE-REVIEWER", "A-ADVISORS", "A-ROLE-FRONTEND", "A-SYNCADV-SPEC", "A-SYNCADV-RFCS", "A-SYNCADV-ISTHMOS", "A-SYNC3-SPEC", "A-SYNC3-RFCS", "A-SYNC3-ISTHMOS", "F-REGISTRY1216E"]
+keys = ["A-PROTPATHS", "A-ROLE-ORCH", "A-ROLE-GRAMMAR", "A-ROLE-SEMANTICS", "A-ROLE-EXEC", "A-ROLE-QA", "A-ROLE-REVIEWER", "A-ADVISORS", "A-ROLE-FRONTEND", "A-SYNCADV-SPEC", "A-SYNCADV-RFCS", "A-SYNCADV-ISTHMOS", "A-SYNC3-SPEC", "A-SYNC3-RFCS", "A-SYNC3-ISTHMOS", "F-SETUPARGS", "F-REGISTRY1216E"]
 live = {k: subprocess.run(["gh", "api", f"repos/isthmos/{index[k]['repo']}/issues/{index[k]['number']}", "--jq", ".body"], capture_output=True, text=True).stdout for k in keys if "number" in index.get(k, {})}
 print([k for k in keys if k not in live or live[k].strip() != g["render"](index[k], index).strip()])
 PY
 python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
 # AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""")
+task("F-SETUPARGS", ".github", "Foundations", "E-FOUND",
+     "Setup script: reject unknown options and require an explicit creation mode", ["type:chore", "area:governance"],
+     size="XS", priority="High",
+     context="On 2026-12-16 the orchestrator ran `python3 scripts/isthmos-roadmap-setup.py --help`. The script ignores arguments it does not know, so it started creation mode and recreated the labels of isthmos/.github, spec and rfcs with `--force` before it stopped on a closed pipe. The labels already matched the script, so nothing visible changed, but creation mode is not supposed to run: new issues are created by hand and then `--update` (isthmos/.github#71). Human decision of 2026-12-16: this task is an exception to the freeze on process changes, because an agent failed for this reason; until it is merged, the script is run only with an explicit mode. isthmos/.github#71, frozen, still says \"creation mode (without `--update`)\"; its wording follows this task when it is unfrozen.",
+     fr=["FR-1: The script accepts exactly two forms: `--update KEY[,KEY…]` and `--create`. Any other argument list, including no arguments, `--help` and an unknown option, prints the usage to stderr and exits with code 2 before any call to `gh`.",
+         "FR-2: Creation mode (labels, milestones, issue types, project, issues and links) runs only with `--create`; `--update` does not change.",
+         "FR-3: The Usage section of the module docstring lists the two forms and says that any other argument list exits with code 2."],
+     nfr=["NFR-1: Checked with a fake `gh` on `PATH` that records every call; no check calls GitHub."],
+     ac=["AC-1: With no arguments, with `--help`, with `--bogus` and with `--create --bogus`, the script exits with code 2, prints the usage to stderr, and the fake `gh` records no call.",
+         "AC-2: With `--create`, the first call the fake `gh` records is a `label create`, so creation mode starts.",
+         "AC-3: With `--update` and no keys, the script still exits with its existing message and code 1, and the fake `gh` records no call.",
+         "AC-4: The Usage section of the docstring matches FR-3."],
+     scope_out=["What creation mode does once it runs (isthmos/.github#71)", "Changing `--update`", "Running the script against GitHub as part of this task"],
+     interfaces=["scripts/isthmos-roadmap-setup.py (`main` and the Usage section of the module docstring)"],
+     verify=r'''d=$(mktemp -d) && printf '#!/bin/sh\necho "$*" >> "%s/calls"\nexit 1\n' "$d" > "$d/gh" && chmod +x "$d/gh"
+for a in "" --help --bogus "--create --bogus"; do rm -f "$d/calls"; PATH="$d:$PATH" timeout 30 python3 scripts/isthmos-roadmap-setup.py $a >/dev/null 2>"$d/err"; echo "[$a] exit=$? calls=$(cat "$d/calls" 2>/dev/null | wc -l) usage=$(grep -ci usage "$d/err")"; done   # AC-1: every line shows exit=2 calls=0 and usage of 1 or more
+rm -f "$d/calls"; PATH="$d:$PATH" timeout 30 python3 scripts/isthmos-roadmap-setup.py --create >/dev/null 2>&1; head -1 "$d/calls" | cut -d' ' -f1,2   # AC-2: prints label create
+rm -f "$d/calls"; PATH="$d:$PATH" timeout 30 python3 scripts/isthmos-roadmap-setup.py --update >/dev/null 2>"$d/err"; echo "exit=$? calls=$(cat "$d/calls" 2>/dev/null | wc -l)"; cat "$d/err"   # AC-3: exit=1 calls=0, then "--update needs a comma-separated list of keys"
+sed -n '/^Usage/,/^$/p' scripts/isthmos-roadmap-setup.py   # AC-4: the two forms and exit code 2''')
+
 task("R-PROCESS", "rfcs", "Foundations", "E-RFC",
      "Define RFC process and template (RFC 0000)", ["type:rfc", "area:governance"],
      size="S", priority="High", blocked_by=["F-AGENTS", "A-COPY-RFCS"],
