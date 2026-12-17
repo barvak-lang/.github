@@ -1394,6 +1394,31 @@ print([k for k in keys if k not in live or live[k].strip() != g["render"](index[
 PY
 python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
 # AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""".replace("KEYS", '["R-TERMSRC", "R-FHIRVER", "S-NS", "F-PRCHANGES", "A-ROLEPURPOSE", "A-SYNC3-SPEC", "A-SYNC3-RFCS", "A-SYNC3-ISTHMOS", "F-REGISTRY1217D"]'))
+task("F-REGISTRY1217E", ".github", "Foundations", "E-FOUND",
+     "Record the roadmap registry changes of 2026-12-17: the Ready review minors of isthmos/.github#107", ["type:chore", "area:governance"],
+     size="XS", priority="High",
+     context="Every registry correction goes in a new branch with its own task (human decision of 2026-12-17). Human decisions of 2026-12-17 on the Ready review of isthmos/.github#107 (https://github.com/isthmos/.github/issues/107#issuecomment-7815097296): M1 option (a), a Verification line that prints any line over 80 characters in the fhir and terminology sections of the README; M2, NFR-1 with the role file line limit. These only apply what the review asked for, so it is not repeated (AGENTS.md §2).",
+     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: A-ROLEPURPOSE (M1 option (a) and M2 of its Ready review) and the entry of this task.",
+         "FR-2: The pull request changes only the registry: no creation mode and no AGENTS.md; it implements none of the tasks it changes, and its title and body say so."],
+     ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
+         "AC-2: The diff against `develop` touches only `scripts/isthmos-roadmap-setup.py`.",
+         "AC-3: The title and body of the pull request say that it only records the registry and implements none of the tasks it changes.",
+         "AC-4: No key of the registry appears twice."],
+     scope_out=["Implementing any of the tasks of FR-1"],
+     interfaces=["scripts/isthmos-roadmap-setup.py (registry entries)"],
+     verify="""git fetch origin && git diff --name-only origin/develop...HEAD   # AC-2: prints only scripts/isthmos-roadmap-setup.py
+python3 - <<'PY'   # AC-1: prints [] (needs gh)
+import subprocess
+s = open("scripts/isthmos-roadmap-setup.py").read(); m = 'if __name__ == "__main__":'; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g)
+index = {it["key"]: it for it in g["ITEMS"]}
+for k, (repo, number) in g["existing_issues"]().items():
+    if k in index: index[k]["number"] = number
+keys = KEYS
+live = {k: subprocess.run(["gh", "api", f"repos/isthmos/{index[k]['repo']}/issues/{index[k]['number']}", "--jq", ".body"], capture_output=True, text=True).stdout for k in keys if "number" in index.get(k, {})}
+print([k for k in keys if k not in live or live[k].strip() != g["render"](index[k], index).strip()])
+PY
+python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
+# AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""".replace("KEYS", '["A-ROLEPURPOSE", "F-REGISTRY1217E"]'))
 task("F-PRCHANGES", ".github", "Foundations", "E-FOUND",
      "AGENTS.md: how an agent addresses changes requested on its pull request, and a launcher mode for it", ["type:chore", "area:governance"],
      size="S", priority="Medium",
@@ -1414,15 +1439,17 @@ git diff --name-only origin/develop...HEAD   # AC-3, after committing: prints on
 task("A-ROLEPURPOSE", ".github", "Foundations", "E-AGENTSPEC",
      "Widen the Purpose of the advisory roles fhir and terminology", ["type:docs", "area:fhir", "area:terminology"],
      size="XS", priority="High",
-     context="Human decision of 2026-12-17 on B1 of the Ready review of isthmos/rfcs#26 (https://github.com/isthmos/rfcs/issues/26#issuecomment-7814458860): the Purpose of fhir and terminology limits both roles to the health primitives RFC, so they could not draft isthmos/rfcs#18 or isthmos/rfcs#26 without a note in their Context. This task removes that limit. It joins the role batch: its pull request is merged together with those of isthmos/.github#27 and #34 to #38, and A-SYNC3-SPEC, A-SYNC3-RFCS and A-SYNC3-ISTHMOS, which it blocks, copy the two updated wrappers. " + _BATCH_ORDER,
+     context="Human decision of 2026-12-17 on B1 of the Ready review of isthmos/rfcs#26 (https://github.com/isthmos/rfcs/issues/26#issuecomment-7814458860): the Purpose of fhir and terminology limits both roles to the health primitives RFC, so they could not draft isthmos/rfcs#18 or isthmos/rfcs#26 without a note in their Context. This task removes that limit. It joins the role batch: its pull request is merged together with those of isthmos/.github#27 and #34 to #38, and A-SYNC3-SPEC, A-SYNC3-RFCS and A-SYNC3-ISTHMOS, which it blocks, copy the two updated wrappers. Human decisions of 2026-12-17 on its Ready review (https://github.com/isthmos/.github/issues/107#issuecomment-7815097296), applied without a new review: M1 option (a), a Verification line for the wrapping of FR-1; M2, NFR-1. " + _BATCH_ORDER,
      fr=["FR-1: In `agents/roles/README.md`, the `Purpose:` bullet of fhir says `writes RFC drafts and reviews on FHIR; made active by [isthmos/.github#31][g31].` and that of terminology says `writes RFC drafts and reviews on terminology; made active by [isthmos/.github#31][g31].`, wrapped like the other bullets; nothing else in the README changes.",
          "FR-2: The `description:` line of `.claude/agents/fhir.md` is `description: Writes RFC drafts and reviews on FHIR.` and that of `.claude/agents/terminology.md` is `description: Writes RFC drafts and reviews on terminology.`; nothing else in the wrappers changes."],
+     nfr=["NFR-1: " + ROLE_LIMIT],
      ac=["AC-1: Both role checks pass (BAD DESCRIPTION included) and the Purpose bullets of FR-1 read as written.",
          "AC-2: The diff of `agents/roles/README.md` against `develop` changes only the two Purpose bullets, including their continuation lines, and markdownlint passes on it.",
          "AC-3: The pull request changes only the three files of Interfaces."],
      scope_out=["The role files `agents/roles/fhir.md` and `agents/roles/terminology.md` (they only link to the registry)", "Copying the wrappers to spec, rfcs and isthmos (A-SYNC3-*)", "The Owns and Never of the two roles"],
      interfaces=["agents/roles/README.md (the Purpose bullets of fhir and terminology)", ".claude/agents/fhir.md (the `description:` line)", ".claude/agents/terminology.md (the `description:` line)"],
      verify=_role_check("fhir") + "\n" + _role_check("terminology") + "\n" + r"""for r in fhir:FHIR terminology:terminology; do sed -n "/^## ${r%%:*}\$/,/^## /p" agents/roles/README.md | tr '\n' ' ' | tr -s ' ' | grep -qF -- "- Purpose: writes RFC drafts and reviews on ${r#*:}; made active by [isthmos/.github#31][g31]. - Owns:" || echo "BAD PURPOSE ${r%%:*}"; done   # FR-1: prints nothing
+sed -n '/^## fhir$/,/^## tooling-lsp$/p' agents/roles/README.md | awk 'length > 80 {print "LONG: " $0}'   # FR-1 (wrapped like the other bullets): prints nothing
 grep -x 'description: .*' .claude/agents/fhir.md .claude/agents/terminology.md   # FR-2: prints the two lines of FR-2
 git fetch origin && git diff -U0 origin/develop...HEAD -- agents/roles/README.md | grep -E '^[-+]' | grep -vE '^(\+\+\+|---) '   # AC-2, after committing: prints only the old and new lines of the two Purpose bullets
 npx markdownlint-cli2@0.24.2 agents/roles/README.md; echo "exit=$?"   # AC-2: "Linting: 1 file", "Summary: 0 issues in 0 files", exit=0
