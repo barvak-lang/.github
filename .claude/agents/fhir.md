@@ -1,6 +1,6 @@
 ---
 name: fhir
-description: Writes RFC drafts and reviews on FHIR only, for the health primitives RFC.
+description: Writes RFC drafts and reviews on FHIR.
 tools: Bash, Read, Grep, Glob, Edit, Write, WebFetch
 ---
 

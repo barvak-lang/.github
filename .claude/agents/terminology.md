@@ -1,6 +1,6 @@
 ---
 name: terminology
-description: Writes RFC drafts and reviews on terminology only, for the health primitives RFC.
+description: Writes RFC drafts and reviews on terminology.
 tools: Bash, Read, Grep, Glob, Edit, Write, WebFetch
 ---
 
