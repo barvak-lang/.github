@@ -1182,6 +1182,8 @@ for _repo in ["spec", "rfcs", "isthmos"]:
 _BATCH_ROLES = ["orchestrator", "grammar-parser", "semantics-types", "execution", "qa-conformance", "reviewer"]
 _BATCH_FILES = ["agents/roles/FORMAT.md"] + [p for _r in _BATCH_ROLES for p in (f"agents/roles/{_r}.md", f".claude/agents/{_r}.md")]
 _ADV_FILES = [p for _r in ["fhir", "terminology"] for p in (f"agents/roles/{_r}.md", f".claude/agents/{_r}.md")]
+_ADV_WRAPPERS = [".claude/agents/fhir.md", ".claude/agents/terminology.md"]
+_ADV_ROLEFILES = [f for f in _ADV_FILES if f not in _ADV_WRAPPERS]
 _SC = _SYNC_CHECK.split("\n")
 
 
@@ -1193,9 +1195,9 @@ _ADVSYNC_CHECK = "\n".join([_SC[0], _SC[1], _SC[2], _SC[3], _files_cmp(_ADV_FILE
                             _SC[4].replace("# AC-2:", "# AC-3:"), _SC[5].replace("# AC-2:", "# AC-3:"),
                             "git diff --name-only origin/develop...HEAD   # AC-3, after committing: prints only AGENTS.md and the four files of FR-2",
                             _SC[7].replace("# AC-3:", "# AC-4:"), _SC[8].replace("# AC-3:", "# AC-4:")])
-_ROLESYNC_CHECK = "\n".join([_SC[0], _files_cmp(_BATCH_FILES, "AC-1"), _SC[1].replace("# AC-1:", "# AC-2:"),
-                             _files_cmp(_COPY_FILES + _ADV_FILES, "AC-2"), _SC[5],
-                             "git fetch origin && git diff --name-only origin/develop...HEAD   # AC-2, after committing: prints only the 13 files of FR-1",
+_ROLESYNC_CHECK = "\n".join([_SC[0], _files_cmp(_BATCH_FILES + _ADV_WRAPPERS, "AC-1"), _SC[1].replace("# AC-1:", "# AC-2:"),
+                             _files_cmp(_COPY_FILES + _ADV_ROLEFILES, "AC-2"), _SC[5],
+                             "git fetch origin && git diff --name-only origin/develop...HEAD   # AC-2, after committing: prints only the 15 files of FR-1",
                              _SC[7], _SC[8]])
 
 for _repo in ["spec", "rfcs", "isthmos"]:
@@ -1218,16 +1220,16 @@ for _repo in ["spec", "rfcs", "isthmos"]:
 for _repo in ["spec", "rfcs", "isthmos"]:
     task(f"A-SYNC3-{_repo.upper()}", _repo, "Foundations", "E-AGENTSPEC",
          f"Sync role files from isthmos/.github to {_repo} (after the role batch)", ["type:chore", "area:governance"],
-         size="XS", priority="High", blocked_by=["A-ROLE-ORCH", "A-ROLE-GRAMMAR", "A-ROLE-SEMANTICS", "A-ROLE-EXEC", "A-ROLE-QA", "A-ROLE-REVIEWER", f"A-SYNCADV-{_repo.upper()}"] + (["A-SYNC3-SPEC"] if _repo == "isthmos" else []),
+         size="XS", priority="High", blocked_by=["A-ROLE-ORCH", "A-ROLE-GRAMMAR", "A-ROLE-SEMANTICS", "A-ROLE-EXEC", "A-ROLE-QA", "A-ROLE-REVIEWER", f"A-SYNCADV-{_repo.upper()}", "A-ROLEPURPOSE"] + (["A-SYNC3-SPEC"] if _repo == "isthmos" else []),
          context=f"Human decisions of 2026-12-16 on the Ready review of isthmos/.github#27 (B3, corrected the same day): the role tasks isthmos/.github#27 and #34 to #38 form one batch, merged together, and then one sync round copies their files to each repository, so the drift check fails on pull requests of isthmos/{_repo} only between that merge and this copy. The three sync tasks are launched together. A-SYNCADV-* (after isthmos/.github#31) come before this round, and each A-SYNC3 task is blocked by the A-SYNCADV task of its repository (human decision of 2026-12-16). `agents/roles/README.md` is not synced (isthmos/.github#80).",
-         fr=["FR-1: Copy unchanged from isthmos/.github@develop: " + ", ".join(f"`{f}`" for f in _BATCH_FILES) + ".",
-             "FR-2: No other file changes. The common block of AGENTS.md, these files and `.github/workflows/protocol.yml` already match isthmos/.github@develop: " + ", ".join(f"`{f}`" for f in _COPY_FILES + _ADV_FILES) + "."],
+         fr=["FR-1: Copy unchanged from isthmos/.github@develop: " + ", ".join(f"`{f}`" for f in _BATCH_FILES + _ADV_WRAPPERS) + ". The two advisory wrappers already exist here and get the `description:` line of A-ROLEPURPOSE (human decision of 2026-12-17).",
+             "FR-2: No other file changes. The common block of AGENTS.md, these files and `.github/workflows/protocol.yml` already match isthmos/.github@develop: " + ", ".join(f"`{f}`" for f in _COPY_FILES + _ADV_ROLEFILES) + "."],
          ac=["AC-1: The files of FR-1 equal those of isthmos/.github@develop.",
              "AC-2: The common block of AGENTS.md and the files listed in FR-2 match isthmos/.github@develop, `.github/workflows/protocol.yml` matches `protocol-caller.yml`, and the pull request changes only the files of FR-1.",
              "AC-3: On this task's own pull request, the protocol check of isthmos/.github runs and passes, drift steps included."],
          nfr=["NFR-1: Copies only; nothing is edited by hand."],
          scope_out=["Changing the copied files (they change in isthmos/.github)", "`agents/roles/README.md`, which is not synced (isthmos/.github#80)", "Rules specific to this repository", "The files listed in FR-2: if the verification shows that one differs, apply the stop rule"],
-         interfaces=[f"{f} (new)" for f in _BATCH_FILES],
+         interfaces=[f"{f} (new)" for f in _BATCH_FILES] + [f"{f} (the `description:` line)" for f in _ADV_WRAPPERS],
          verify=_ROLESYNC_CHECK.replace("{repo}", _repo))
 
 epic("E-RFC", "rfcs", "Foundations",
@@ -1370,8 +1372,8 @@ python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-s
 task("F-REGISTRY1217D", ".github", "Foundations", "E-FOUND",
      "Record the roadmap registry changes of 2026-12-17: the decisions on isthmos/rfcs#26 and isthmos/rfcs#18", ["type:chore", "area:governance"],
      size="XS", priority="High",
-     context="Every registry correction goes in a new branch with its own task (human decision of 2026-12-17). Human decisions of 2026-12-17 on the Ready review of isthmos/rfcs#26 (https://github.com/isthmos/rfcs/issues/26#issuecomment-7814458860): B1 option (a), recorded in the Context of isthmos/rfcs#26 and also of isthmos/rfcs#18, because both roles are limited to the health primitives RFC; M1, M2, M4 and M6 as proposed; M3 option (a); M5 option (a), isthmos/spec#30 blocked by isthmos/rfcs#26. These only apply what the review asked for, or change Context, so no review is repeated (AGENTS.md §2).",
-     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: R-TERMSRC and R-FHIRVER (the decisions in Context), S-NS (blocked by R-TERMSRC), and the entry of this task.",
+     context="Every registry correction goes in a new branch with its own task (human decision of 2026-12-17). Human decisions of 2026-12-17 on the Ready review of isthmos/rfcs#26 (https://github.com/isthmos/rfcs/issues/26#issuecomment-7814458860): B1 option (a), recorded in the Context of isthmos/rfcs#26 and also of isthmos/rfcs#18, because both roles are limited to the health primitives RFC; M1, M2, M4 and M6 as proposed; M3 option (a); M5 option (a), isthmos/spec#30 blocked by isthmos/rfcs#26. Also human decisions of 2026-12-17: the new tasks F-PRCHANGES (how an agent addresses changes requested on its pull request) and A-ROLEPURPOSE (the Purpose of fhir and terminology, in the role batch, blocking the A-SYNC3 tasks, which also copy the two updated wrappers). The edits to existing tasks only apply what the review asked for, or change Context, so no review is repeated (AGENTS.md §2).",
+     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: R-TERMSRC and R-FHIRVER (the decisions in Context), S-NS (blocked by R-TERMSRC), the new tasks F-PRCHANGES and A-ROLEPURPOSE, A-SYNC3-SPEC, A-SYNC3-RFCS and A-SYNC3-ISTHMOS (blocked by A-ROLEPURPOSE, also copying the two advisory wrappers), and the entry of this task.",
          "FR-2: The pull request changes only the registry: no creation mode and no AGENTS.md; it implements none of the tasks it changes, and its title and body say so."],
      ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
          "AC-2: The diff against `develop` touches only `scripts/isthmos-roadmap-setup.py`.",
@@ -1391,7 +1393,41 @@ live = {k: subprocess.run(["gh", "api", f"repos/isthmos/{index[k]['repo']}/issue
 print([k for k in keys if k not in live or live[k].strip() != g["render"](index[k], index).strip()])
 PY
 python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
-# AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""".replace("KEYS", '["R-TERMSRC", "R-FHIRVER", "S-NS", "F-REGISTRY1217D"]'))
+# AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""".replace("KEYS", '["R-TERMSRC", "R-FHIRVER", "S-NS", "F-PRCHANGES", "A-ROLEPURPOSE", "A-SYNC3-SPEC", "A-SYNC3-RFCS", "A-SYNC3-ISTHMOS", "F-REGISTRY1217D"]'))
+task("F-PRCHANGES", ".github", "Foundations", "E-FOUND",
+     "AGENTS.md: how an agent addresses changes requested on its pull request, and a launcher mode for it", ["type:chore", "area:governance"],
+     size="S", priority="Medium",
+     context="On 2026-12-17 the person who reviewed the pull request of isthmos/.github#27 (https://github.com/isthmos/.github/pull/99) asked for a change. AGENTS.md only covers an agent taking a Task in `Ready` (§3.1), so no agent could address it, and a person made the change. Human decisions of 2026-12-17: this task writes the rule; the request comes from a person; the agent does not set `agent:working`, because Status does not change; the launcher mode is not part of this task (FR-3 option (a)), since `tools/isthmos-agent.sh` is a local file outside the repositories. This task changes the synced block of AGENTS.md, so it goes together with the next change to AGENTS.md, to avoid syncing spec, rfcs and isthmos again only for this.",
+     fr=["FR-1: In AGENTS.md §3, after step 9, add this paragraph, wrapped at 100 columns like the rest of the file: `Changes requested in review. When the person who reviews asks for changes on the pull request of a Task in `In review`, an agent may be launched for that Task to address them. It works in the existing task branch, in its own worktree, adds commits without rewriting history, changes only what the request asks for and only within Interfaces, runs the Verification again, updates the pull request (acceptance criteria and verification output) and answers the request with a comment on the pull request. Status stays `In review` and the agent does not set `agent:working`. A request that is ambiguous or outside the issue scope follows the stop rule (section 5). Rule 7.5 does not apply to this Task's branch.`",
+         "FR-2: This task creates no tasks: the sync tasks for spec, rfcs and isthmos are created in the registry with the next change to AGENTS.md, blocked by this task.",
+         "FR-3: Nothing else in AGENTS.md changes."],
+     ac=["AC-1: §3 of AGENTS.md contains the text of FR-1 once.",
+         "AC-2: The diff of AGENTS.md against `develop` has only the text of FR-1, in §3; checked by reading the diff, and the pull request says so.",
+         "AC-3: The pull request changes only AGENTS.md."],
+     scope_out=["The launcher mode of `tools/isthmos-agent.sh` (a local file, changed by a person; FR-3 option (a), human decision of 2026-12-17)", "Creating or implementing the sync tasks", "Other changes to AGENTS.md"],
+     interfaces=["AGENTS.md (§3)"],
+     verify="""t='Changes requested in review. When the person who reviews asks for changes on the pull request of a Task in `In review`, an agent may be launched for that Task to address them. It works in the existing task branch, in its own worktree, adds commits without rewriting history, changes only what the request asks for and only within Interfaces, runs the Verification again, updates the pull request (acceptance criteria and verification output) and answers the request with a comment on the pull request. Status stays `In review` and the agent does not set `agent:working`. A request that is ambiguous or outside the issue scope follows the stop rule (section 5). Rule 7.5 does not apply to this Task'"'"'s branch.'
+sed -n '/^## 3\\./,/^## 4\\./p' AGENTS.md | tr '\\n' ' ' | tr -s ' ' | grep -oF -- "$t" | wc -l   # AC-1: prints 1
+git fetch origin && git diff origin/develop...HEAD -- AGENTS.md   # AC-2, after committing: only the text of FR-1, in §3
+git diff --name-only origin/develop...HEAD   # AC-3, after committing: prints only AGENTS.md""")
+
+task("A-ROLEPURPOSE", ".github", "Foundations", "E-AGENTSPEC",
+     "Widen the Purpose of the advisory roles fhir and terminology", ["type:docs", "area:fhir", "area:terminology"],
+     size="XS", priority="High",
+     context="Human decision of 2026-12-17 on B1 of the Ready review of isthmos/rfcs#26 (https://github.com/isthmos/rfcs/issues/26#issuecomment-7814458860): the Purpose of fhir and terminology limits both roles to the health primitives RFC, so they could not draft isthmos/rfcs#18 or isthmos/rfcs#26 without a note in their Context. This task removes that limit. It joins the role batch: its pull request is merged together with those of isthmos/.github#27 and #34 to #38, and A-SYNC3-SPEC, A-SYNC3-RFCS and A-SYNC3-ISTHMOS, which it blocks, copy the two updated wrappers. " + _BATCH_ORDER,
+     fr=["FR-1: In `agents/roles/README.md`, the `Purpose:` bullet of fhir says `writes RFC drafts and reviews on FHIR; made active by [isthmos/.github#31][g31].` and that of terminology says `writes RFC drafts and reviews on terminology; made active by [isthmos/.github#31][g31].`, wrapped like the other bullets; nothing else in the README changes.",
+         "FR-2: The `description:` line of `.claude/agents/fhir.md` is `description: Writes RFC drafts and reviews on FHIR.` and that of `.claude/agents/terminology.md` is `description: Writes RFC drafts and reviews on terminology.`; nothing else in the wrappers changes."],
+     ac=["AC-1: Both role checks pass (BAD DESCRIPTION included) and the Purpose bullets of FR-1 read as written.",
+         "AC-2: The diff of `agents/roles/README.md` against `develop` changes only the two Purpose bullets, including their continuation lines, and markdownlint passes on it.",
+         "AC-3: The pull request changes only the three files of Interfaces."],
+     scope_out=["The role files `agents/roles/fhir.md` and `agents/roles/terminology.md` (they only link to the registry)", "Copying the wrappers to spec, rfcs and isthmos (A-SYNC3-*)", "The Owns and Never of the two roles"],
+     interfaces=["agents/roles/README.md (the Purpose bullets of fhir and terminology)", ".claude/agents/fhir.md (the `description:` line)", ".claude/agents/terminology.md (the `description:` line)"],
+     verify=_role_check("fhir") + "\n" + _role_check("terminology") + "\n" + r"""for r in fhir:FHIR terminology:terminology; do sed -n "/^## ${r%%:*}\$/,/^## /p" agents/roles/README.md | tr '\n' ' ' | tr -s ' ' | grep -qF -- "- Purpose: writes RFC drafts and reviews on ${r#*:}; made active by [isthmos/.github#31][g31]. - Owns:" || echo "BAD PURPOSE ${r%%:*}"; done   # FR-1: prints nothing
+grep -x 'description: .*' .claude/agents/fhir.md .claude/agents/terminology.md   # FR-2: prints the two lines of FR-2
+git fetch origin && git diff -U0 origin/develop...HEAD -- agents/roles/README.md | grep -E '^[-+]' | grep -vE '^(\+\+\+|---) '   # AC-2, after committing: prints only the old and new lines of the two Purpose bullets
+npx markdownlint-cli2@0.24.2 agents/roles/README.md; echo "exit=$?"   # AC-2: "Linting: 1 file", "Summary: 0 issues in 0 files", exit=0
+git diff --name-only origin/develop...HEAD   # AC-3, after committing: prints only the three files of Interfaces""")
+
 task("F-SETUPARGS", ".github", "Foundations", "E-FOUND",
      "Setup script: reject unknown options and require an explicit creation mode", ["type:chore", "area:governance"],
      size="XS", priority="High",
