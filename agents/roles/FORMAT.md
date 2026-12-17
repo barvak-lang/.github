@@ -1,7 +1,7 @@
 # Role file format
 
 This file describes the instruction files of an agent role. The roles, their
-Kind and their Status are listed in the [role registry](README.md).
+Kind and their Status are listed in the [role registry][registry].
 
 ## Role file
 
@@ -70,3 +70,5 @@ with the instructions specific to that package for that role, and a
 `<package>/CLAUDE.md` that imports it with the line `@AGENTS.md`. A-PKGAGENTS
 ([isthmos/isthmos#103](https://github.com/isthmos/isthmos/issues/103))
 creates them once the packages exist, with at most 80 lines each.
+
+[registry]: https://github.com/isthmos/.github/blob/develop/agents/roles/README.md
