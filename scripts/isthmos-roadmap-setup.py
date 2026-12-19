@@ -1419,6 +1419,32 @@ print([k for k in keys if k not in live or live[k].strip() != g["render"](index[
 PY
 python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
 # AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""".replace("KEYS", '["A-ROLEPURPOSE", "F-REGISTRY1217E"]'))
+task("F-REGISTRY1219", ".github", "Foundations", "E-FOUND",
+     "Record the roadmap registry changes of 2026-12-19: chapter 10 after RFC 0013", ["type:chore", "area:governance"],
+     size="XS", priority="High",
+     context="Every registry correction goes in a new branch with its own task (human decision of 2026-12-17). RFC 0013 (terminology sources and editions) was accepted on 2026-12-19 (https://github.com/isthmos/rfcs/pull/36#issuecomment-7873330083); its section \"Consequences for chapter 10 (isthmos/spec#30)\" leaves applying them to that issue for a person. Human decisions of 2026-12-19: atc, whodrug and meddra leave v0.3.0-alpha and are reserved as predeclared names without content, whose use is a compile error that says they are not supported in v0.3.0-alpha; icd is split into icd10 and icd11; the positions on UCUM recorded with the decision go in FR-2 of S-NS; every code in the examples of the chapter stays unverified unless the chapter names its source (NFR-2 of S-NS).",
+     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: S-NS (FR-1, FR-2, the new FR-4, NFR-2 and Context, after RFC 0013) and the entry of this task.",
+         "FR-2: The pull request changes only the registry: no creation mode and no AGENTS.md; it implements none of the tasks it changes, and its title and body say so."],
+     ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
+         "AC-2: The diff against `develop` touches only `scripts/isthmos-roadmap-setup.py`.",
+         "AC-3: The title and body of the pull request say that it only records the registry and implements none of the tasks it changes.",
+         "AC-4: No key of the registry appears twice."],
+     scope_out=["Implementing any of the tasks of FR-1"],
+     interfaces=["scripts/isthmos-roadmap-setup.py (registry entries)"],
+     verify="""git fetch origin && git diff --name-only origin/develop...HEAD   # AC-2: prints only scripts/isthmos-roadmap-setup.py
+python3 - <<'PY'   # AC-1: prints [] (needs gh)
+import subprocess
+s = open("scripts/isthmos-roadmap-setup.py").read(); m = 'if __name__ == "__main__":'; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g)
+index = {it["key"]: it for it in g["ITEMS"]}
+for k, (repo, number) in g["existing_issues"]().items():
+    if k in index: index[k]["number"] = number
+keys = KEYS
+live = {k: subprocess.run(["gh", "api", f"repos/isthmos/{index[k]['repo']}/issues/{index[k]['number']}", "--jq", ".body"], capture_output=True, text=True).stdout for k in keys if "number" in index.get(k, {})}
+print([k for k in keys if k not in live or live[k].strip() != g["render"](index[k], index).strip()])
+PY
+python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
+# AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""".replace("KEYS", '["S-NS", "F-REGISTRY1219"]'))
+
 task("F-PRCHANGES", ".github", "Foundations", "E-FOUND",
      "AGENTS.md: how an agent addresses changes requested on its pull request, and a launcher mode for it", ["type:chore", "area:governance"],
      size="S", priority="Medium",
@@ -2177,9 +2203,10 @@ epic("E-SPEC03", "spec", "v0.3.0-alpha",
 
 SPEC03 = [
     ("S-NS", "Chapter 10: built-in standard namespaces", ["area:fhir", "area:terminology"],
-     ["FR-1: fhir (R5 by default, R4 supported, R6 experimental; versions as the FHIR version support RFC defines), snomed, loinc, icd, ucum, atc, whodrug, meddra, openehr, openhie, ihe, smart, db: what each provides and how its server is configured.",
-      "FR-2: Code[ValueSet] semantics, Quantity[dimension] with UCUM, Id[T] / Ref[T], PHI[T].",
-      "FR-3: Namespaces are predeclared names that cannot be redefined, not keywords (chapter 01, decision of 2026-12-11)."]),
+     ["FR-1: fhir (R5 by default, R4 supported, R6 experimental; versions as the FHIR version support RFC defines), snomed, loinc, icd10, icd11, ucum, openehr, openhie, ihe, smart, db: what each provides and how its server is configured. snomed, loinc, icd10, icd11 and ucum follow the declaration and service rules of RFC 0013 (terminology sources and editions); ICD-10 and ICD-11 MMS are declared separately.",
+      "FR-2: Code[ValueSet] semantics, Quantity[dimension] with UCUM, Id[T] / Ref[T], PHI[T]. The compiler bundles no UCUM tables in v0.3.0-alpha: UCUM units are validated through the declared service like any other source (RFC 0013), and the dimension that is part of a type is checked only against the dimensions the type declares (decision on RFC 0013, 2026-12-19).",
+      "FR-3: Namespaces are predeclared names that cannot be redefined, not keywords (chapter 01, decision of 2026-12-11).",
+      "FR-4: atc, whodrug and meddra are predeclared names without content in v0.3.0-alpha: they cannot be redefined, they have no declaration and no validation, and using one is a compile error that says it is not supported in v0.3.0-alpha (RFC 0013; human decision of 2026-12-19)."]),
     ("S-AUDIT", "Chapter 11: audit, provenance and consent", ["area:security"],
      ["FR-1: AuditEvent (IHE BALP) and Provenance generated by default in development and production, adjusted by installed IG profiles.",
       "FR-2: Consent enforced only in production, only for patient data, requires a Consent profile; error ConsentDenied."]),
@@ -2241,8 +2268,9 @@ f=$(ls text/[0-9][0-9][0-9][0-9]-terminology-sources-and-editions.md) && sed -n 
 for key, title, areas, fr in SPEC03:
     task(key, "spec", "v0.3.0-alpha", "E-SPEC03", title, ["type:spec", *areas],
          size="M", priority="Medium", blocked_by=["S-TYPES"] + (["R-FHIRVER"] if key in ("S-NS", "S-PROFILE") else []) + (["R-TERMSRC"] if key == "S-NS" else []),
-         context="Health-specific chapter. Design decisions not yet covered by an accepted RFC must be drafted as RFCs within this task.",
+         context="Health-specific chapter. Design decisions not yet covered by an accepted RFC must be drafted as RFCs within this task." + (" RFC 0013 (terminology sources and editions) was accepted on 2026-12-19 (https://github.com/isthmos/rfcs/pull/36#issuecomment-7873330083). Human decisions of 2026-12-19 apply its consequences for this chapter: icd is split into icd10 and icd11; atc, whodrug and meddra leave v0.3.0-alpha and are reserved as predeclared names without content (FR-4); the positions recorded with the decision on UCUM go in FR-2; every code in the examples stays unverified unless the chapter names its source (NFR-2)." if key == "S-NS" else ""),
          fr=fr,
+         nfr=["NFR-2: Every code in the chapter's examples is marked unverified unless the chapter names the source, edition and version it was checked against (RFC 0013)."] if key == "S-NS" else [],
          ac=["AC-1: Every rule has a fully typed example.",
              "AC-2: New design decisions are filed as RFCs and linked."])
 
