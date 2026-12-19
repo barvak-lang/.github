@@ -1220,7 +1220,7 @@ for _repo in ["spec", "rfcs", "isthmos"]:
 for _repo in ["spec", "rfcs", "isthmos"]:
     task(f"A-SYNC3-{_repo.upper()}", _repo, "Foundations", "E-AGENTSPEC",
          f"Sync role files from isthmos/.github to {_repo} (after the role batch)", ["type:chore", "area:governance"],
-         size="XS", priority="High", blocked_by=["A-ROLE-ORCH", "A-ROLE-GRAMMAR", "A-ROLE-SEMANTICS", "A-ROLE-EXEC", "A-ROLE-QA", "A-ROLE-REVIEWER", f"A-SYNCADV-{_repo.upper()}", "A-ROLEPURPOSE"] + (["A-SYNC3-SPEC"] if _repo == "isthmos" else []),
+         size="XS", priority="High", blocked_by=["A-ROLE-ORCH", "A-ROLE-GRAMMAR", "A-ROLE-SEMANTICS", "A-ROLE-EXEC", "A-ROLE-QA", "A-ROLE-REVIEWER", f"A-SYNCADV-{_repo.upper()}", "A-ROLEPURPOSE"],
          context=f"Human decisions of 2026-12-16 on the Ready review of isthmos/.github#27 (B3, corrected the same day): the role tasks isthmos/.github#27 and #34 to #38 form one batch, merged together, and then one sync round copies their files to each repository, so the drift check fails on pull requests of isthmos/{_repo} only between that merge and this copy. The three sync tasks are launched together. A-SYNCADV-* (after isthmos/.github#31) come before this round, and each A-SYNC3 task is blocked by the A-SYNCADV task of its repository (human decision of 2026-12-16). `agents/roles/README.md` is not synced (isthmos/.github#80).",
          fr=["FR-1: Copy unchanged from isthmos/.github@develop: " + ", ".join(f"`{f}`" for f in _BATCH_FILES + _ADV_WRAPPERS) + ". The two advisory wrappers already exist here and get the `description:` line of A-ROLEPURPOSE (human decision of 2026-12-17).",
              "FR-2: No other file changes. The common block of AGENTS.md, these files and `.github/workflows/protocol.yml` already match isthmos/.github@develop: " + ", ".join(f"`{f}`" for f in _COPY_FILES + _ADV_ROLEFILES) + "."],
@@ -1228,9 +1228,9 @@ for _repo in ["spec", "rfcs", "isthmos"]:
              "AC-2: The common block of AGENTS.md and the files listed in FR-2 match isthmos/.github@develop, `.github/workflows/protocol.yml` matches `protocol-caller.yml`, and the pull request changes only the files of FR-1.",
              "AC-3: On this task's own pull request, the protocol check of isthmos/.github runs and passes, drift steps included."],
          nfr=["NFR-1: Copies only; nothing is edited by hand."],
-         scope_out=["Changing the copied files (they change in isthmos/.github)", "`agents/roles/README.md`, which is not synced (isthmos/.github#80)", "Rules specific to this repository", "The files listed in FR-2: if the verification shows that one differs, apply the stop rule"],
+         scope_out=["Changing the copied files (they change in isthmos/.github)", "`agents/roles/README.md`, which is not synced (isthmos/.github#80)", "Rules specific to this repository", "The files listed in FR-2: if the verification shows that one differs, apply the stop rule", "Any other synced file of isthmos/.github@develop (for example a file of isthmos/.github#40, merged before this task's pull request): if the drift check reports one, apply the stop rule; do not copy it (human decision of 2026-12-19, from the Ready reviews of isthmos/rfcs#32 and isthmos/isthmos#102)"],
          interfaces=[f"{f} (new)" for f in _BATCH_FILES] + [f"{f} (the `description:` line)" for f in _ADV_WRAPPERS],
-         verify=_ROLESYNC_CHECK.replace("{repo}", _repo))
+         verify=_ROLESYNC_CHECK.replace("{repo}", _repo).replace("# AC-3: the two drift steps show success", '# AC-3: "Check out the calling repository for the drift check success" and "Drift check success"'))
 
 epic("E-RFC", "rfcs", "Foundations",
      "Epic: RFC process and recorded decisions", ["type:rfc", "area:governance"],
@@ -1444,6 +1444,31 @@ print([k for k in keys if k not in live or live[k].strip() != g["render"](index[
 PY
 python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
 # AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""".replace("KEYS", '["S-NS", "F-REGISTRY1219"]'))
+task("F-REGISTRY1219B", ".github", "Foundations", "E-FOUND",
+     "Record the roadmap registry changes of 2026-12-19: Ready reviews of the A-SYNC3 tasks", ["type:chore", "area:governance"],
+     size="XS", priority="High",
+     context="Every registry correction goes in a new branch with its own task (human decision of 2026-12-17). The Ready reviews of 2026-12-19 of isthmos/spec#48 (https://github.com/isthmos/spec/issues/48#issuecomment-7873915023), isthmos/rfcs#32 (https://github.com/isthmos/rfcs/issues/32#issuecomment-7873928547) and isthmos/isthmos#102 (https://github.com/isthmos/isthmos/issues/102#issuecomment-7873968590) found them Ready, with minor findings in the shared A-SYNC3 loop. Human decisions of 2026-12-19: Scope Out gets the rule for any other synced file that the drift check reports (stop rule, do not copy it), as in the A-SYNCADV tasks; the AC-3 line of the Verification names the two drift steps; option (a) of M1 of isthmos/isthmos#102: A-SYNC3-ISTHMOS is no longer blocked by A-SYNC3-SPEC, which had no recorded reason, and the Context stays as it is. These only apply what the reviews asked for, so they are not repeated (AGENTS.md §2).",
+     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: A-SYNC3-SPEC, A-SYNC3-RFCS and A-SYNC3-ISTHMOS (the Scope Out rule for another synced file, the AC-3 line naming the two drift steps, and A-SYNC3-ISTHMOS no longer blocked by A-SYNC3-SPEC, also removed on GitHub) and the entry of this task.",
+         "FR-2: The pull request changes only the registry: no creation mode and no AGENTS.md; it implements none of the tasks it changes, and its title and body say so."],
+     ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
+         "AC-2: The diff against `develop` touches only `scripts/isthmos-roadmap-setup.py`.",
+         "AC-3: The title and body of the pull request say that it only records the registry and implements none of the tasks it changes.",
+         "AC-4: No key of the registry appears twice."],
+     scope_out=["Implementing any of the tasks of FR-1"],
+     interfaces=["scripts/isthmos-roadmap-setup.py (registry entries)"],
+     verify="""git fetch origin && git diff --name-only origin/develop...HEAD   # AC-2: prints only scripts/isthmos-roadmap-setup.py
+python3 - <<'PY'   # AC-1: prints [] (needs gh)
+import subprocess
+s = open("scripts/isthmos-roadmap-setup.py").read(); m = 'if __name__ == "__main__":'; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g)
+index = {it["key"]: it for it in g["ITEMS"]}
+for k, (repo, number) in g["existing_issues"]().items():
+    if k in index: index[k]["number"] = number
+keys = KEYS
+live = {k: subprocess.run(["gh", "api", f"repos/isthmos/{index[k]['repo']}/issues/{index[k]['number']}", "--jq", ".body"], capture_output=True, text=True).stdout for k in keys if "number" in index.get(k, {})}
+print([k for k in keys if k not in live or live[k].strip() != g["render"](index[k], index).strip()])
+PY
+python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
+# AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""".replace("KEYS", '["A-SYNC3-SPEC", "A-SYNC3-RFCS", "A-SYNC3-ISTHMOS", "F-REGISTRY1219B"]'))
 
 task("F-PRCHANGES", ".github", "Foundations", "E-FOUND",
      "AGENTS.md: how an agent addresses changes requested on its pull request, and a launcher mode for it", ["type:chore", "area:governance"],
