@@ -1494,6 +1494,31 @@ print([k for k in keys if k not in live or live[k].strip() != g["render"](index[
 PY
 python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
 # AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""".replace("KEYS", '["S-TYPES", "S-NS", "F-REGISTRY1219C"]'))
+task("F-REGISTRY1219D", ".github", "Foundations", "E-FOUND",
+     "Record the roadmap registry changes of 2026-12-19: X-SKELETON prints a text", ["type:chore", "area:governance"],
+     size="XS", priority="High",
+     context="Every registry correction goes in a new branch with its own task (human decision of 2026-12-17). Human decision of 2026-12-19, from the critical path to the first executable Isthmos program (a file with one function that prints a text, compiled by the `isthmos` binary to Rust, built with cargo and run): X-SKELETON (isthmos/isthmos#64) already runs a program end to end, but its example prints an integer; its FR-1 and AC-1 now print a text literal. X-SKELETON is in Backlog and has had no Ready review, so no review is repeated; the change is applied before that review.",
+     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: X-SKELETON (FR-1 and AC-1, a text literal instead of an integer) and the entry of this task.",
+         "FR-2: The pull request changes only the registry: no creation mode and no AGENTS.md; it implements none of the tasks it changes, and its title and body say so."],
+     ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
+         "AC-2: The diff against `develop` touches only `scripts/isthmos-roadmap-setup.py`.",
+         "AC-3: The title and body of the pull request say that it only records the registry and implements none of the tasks it changes.",
+         "AC-4: No key of the registry appears twice."],
+     scope_out=["Implementing any of the tasks of FR-1"],
+     interfaces=["scripts/isthmos-roadmap-setup.py (registry entries)"],
+     verify="""git fetch origin && git diff --name-only origin/develop...HEAD   # AC-2: prints only scripts/isthmos-roadmap-setup.py
+python3 - <<'PY'   # AC-1: prints [] (needs gh)
+import subprocess
+s = open("scripts/isthmos-roadmap-setup.py").read(); m = 'if __name__ == "__main__":'; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g)
+index = {it["key"]: it for it in g["ITEMS"]}
+for k, (repo, number) in g["existing_issues"]().items():
+    if k in index: index[k]["number"] = number
+keys = KEYS
+live = {k: subprocess.run(["gh", "api", f"repos/isthmos/{index[k]['repo']}/issues/{index[k]['number']}", "--jq", ".body"], capture_output=True, text=True).stdout for k in keys if "number" in index.get(k, {})}
+print([k for k in keys if k not in live or live[k].strip() != g["render"](index[k], index).strip()])
+PY
+python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
+# AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""".replace("KEYS", '["X-SKELETON", "F-REGISTRY1219D"]'))
 
 task("F-PRCHANGES", ".github", "Foundations", "E-FOUND",
      "AGENTS.md: how an agent addresses changes requested on its pull request, and a launcher mode for it", ["type:chore", "area:governance"],
@@ -2081,13 +2106,13 @@ task("X-SKELETON", "isthmos", "v0.1.0-alpha", "E-EXEC",
      "Walking skeleton: from .isthmos to Rust and cargo run", ["type:feature", "area:runtime"],
      size="S", priority="High", blocked_by=["D-TASKKINDS", "C-SCAFFOLD", "C-CI", "R-RUSTV01", "A-ROLE-EXEC"],
      context="Decision of 2026-12-10: validate Langium, the Rust target and the cargo pipeline end to end early, while the specification can still change. The smallest program goes through every stage; X-CODEGEN builds on this skeleton instead of starting from scratch. It is the first Rust code and sets the conventions X-CODEGEN inherits, so it is done in the execution role. Mapping, runtime boundary, pipeline and package layout follow RFC 0010 (Rust target for v0.1, isthmos/rfcs#9, accepted on 2026-12-16). Its FR-5 corrections were applied on 2026-12-17 by human decision.",
-     fr=["FR-1: A program with one function that returns an integer and prints it is parsed, translated to Rust and run with cargo through `isthmos run`.",
+     fr=["FR-1: A program with one function that prints a text literal (`str`, UTF-8 text, RFC 0010) is parsed, translated to Rust and run with cargo through `isthmos run` (human decision of 2026-12-19: the first executable program prints a text, not an integer).",
          "FR-2: It may use a provisional grammar fragment, marked as provisional in the grammar file; the grammar tasks replace it.",
          "FR-3: Create, in the layout of RFC 0010 FR-4 and with only what FR-1 needs: the code generation package `packages/codegen-rust/` (npm name `@isthmos/codegen-rust`, C-SCAFFOLD), the `isthmos-runtime` crate `crates/isthmos-runtime/`, and at the repository root the Rust workspace `Cargo.toml` (`members = [\"crates/*\"]`, `resolver = \"3\"`), its versioned `Cargo.lock` and `rust-toolchain.toml`.",
          "FR-4: The binary of the CLI is named `isthmos`, matching `isthmos run` and `isthmos test` of RFC 0010 (human decision of 2026-12-17): the `bin` entry of `packages/cli/package.json`, the usage line of `packages/cli/src/main.ts` and the CLI row of `README.md` say `isthmos` instead of `isthmos-cli`, which C-SCAFFOLD (isthmos/isthmos#28) delivered from the Langium generator."],
      nfr=["NFR-1: Rust code passes the lint gate of RFC 0010, `cargo clippy --all-targets -- -D warnings`, run at the repository root for the runtime and at the root of the generated workspace for generated code.",
           "NFR-2: Code generation is deterministic."],
-     ac=["AC-1: `isthmos run` on the example prints the integer.",
+     ac=["AC-1: `isthmos run` on the example prints the text.",
          "AC-2: A snapshot test of the generated Rust.",
          "AC-3: CI runs the example end to end.",
          "AC-4: The generated workspace builds with `cargo build` in a CI job without the Isthmos CLI installed, because the runtime is copied into it (adoption-risk mitigation, RFC 0010 FR-6).",
