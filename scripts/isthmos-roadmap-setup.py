@@ -198,6 +198,11 @@ PROFILE_OVERRIDES = {
     "C-CI": dict(drop_nfr=[STACKS["ts"]["nfr"][1], STACKS["ts"]["nfr"][2]],
                  dod={STACKS["rust"]["dod"][0]: "`cargo build --locked`, `cargo test --locked`, `cargo clippy --locked --all-targets -- -D warnings` and `cargo fmt --check` pass in the throwaway run of AC-3.",
                       CODE_DOD[0]: "AC-1 and AC-3 are the tests of this task."}),
+    # Human decisions of 2026-12-19 on the Ready review of isthmos/isthmos#64 (M1, M2, M3, B5).
+    "X-SKELETON": dict(drop_nfr=[STACKS["ts"]["nfr"][1], STACKS["ts"]["nfr"][2]],
+                       dod={STACKS["rust"]["dod"][0]: "`cargo build --locked`, `cargo test --locked`, `cargo clippy --locked --all-targets -- -D warnings` and `cargo fmt --check` pass at the repository root locally and in CI; in the generated workspace, `cargo build`, `cargo test`, `cargo clippy --all-targets -- -D warnings` and `cargo fmt --check` pass without `--locked` (FR-8).",
+                            CODE_DOD[0]: "New behavior is covered by tests; the Vitest tests of this task (snapshot, runtime copy, CLI) do not run cargo: the end-to-end run is in the Verification and in the job of FR-8.",
+                            CODE_DOD[1]: "No new runtime dependency (npm or Cargo) without an accepted RFC; workspace packages (`@isthmos/codegen-rust`, `@isthmos/language`) and packages already in `pnpm-lock.yaml` (`langium`, `vitest`) are not new dependencies."}),
 }
 CHANGELOG_INTERFACE = "CHANGELOG.md (an entry under Unreleased)"
 
@@ -1494,6 +1499,32 @@ print([k for k in keys if k not in live or live[k].strip() != g["render"](index[
 PY
 python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
 # AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""".replace("KEYS", '["S-TYPES", "S-NS", "F-REGISTRY1219C"]'))
+task("F-REGISTRY1219F", ".github", "Foundations", "E-FOUND",
+     "Record the roadmap registry changes of 2026-12-19: X-SKELETON after its Ready review", ["type:chore", "area:governance"],
+     size="XS", priority="High",
+     context="Every registry correction goes in a new branch with its own task (human decision of 2026-12-17). The Ready review of X-SKELETON (isthmos/isthmos#64, https://github.com/isthmos/isthmos/issues/64#issuecomment-7875683490) found it not ready. Human decisions of 2026-12-19 apply what the review proposed: B1 (example `examples/hello/hello.isthmos`, `print` adds a newline, AC-1 compares the exact output; also recorded in X-STDLIB), B4 option (a) (a separate `generated-workspace` job, without `--locked` in the generated workspace and without a generated `Cargo.lock`, which comes with `isthmos-cargo.lock` of X-CODEGEN as RFC 0010 sets out), M7 (size M), and B2, B3, B5, B6 and M1 to M6 as the review proposed, including `examples/**` in the Interfaces of X-EXAMPLES. Since the edits only apply what the review asked for, the review of X-SKELETON is not repeated (AGENTS.md §2); X-STDLIB and X-EXAMPLES have not had a Ready review.",
+     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: X-SKELETON (size, Context, FR-1 to FR-8, NFR, AC, Scope, Interfaces, Verification and Definition of done), X-STDLIB (FR-1, the newline of `print`), X-EXAMPLES (Interfaces) and the entry of this task.",
+         "FR-2: The pull request changes only the registry: no creation mode and no AGENTS.md; it implements none of the tasks it changes, and its title and body say so."],
+     ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
+         "AC-2: The diff against `develop` touches only `scripts/isthmos-roadmap-setup.py`.",
+         "AC-3: The title and body of the pull request say that it only records the registry and implements none of the tasks it changes.",
+         "AC-4: No key of the registry appears twice."],
+     scope_out=["Implementing any of the tasks of FR-1"],
+     interfaces=["scripts/isthmos-roadmap-setup.py (registry entries)"],
+     verify="""git fetch origin && git diff --name-only origin/develop...HEAD   # AC-2: prints only scripts/isthmos-roadmap-setup.py
+python3 - <<'PY'   # AC-1: prints [] (needs gh)
+import subprocess
+s = open("scripts/isthmos-roadmap-setup.py").read(); m = 'if __name__ == "__main__":'; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g)
+index = {it["key"]: it for it in g["ITEMS"]}
+for k, (repo, number) in g["existing_issues"]().items():
+    if k in index: index[k]["number"] = number
+keys = KEYS
+live = {k: subprocess.run(["gh", "api", f"repos/isthmos/{index[k]['repo']}/issues/{index[k]['number']}", "--jq", ".body"], capture_output=True, text=True).stdout for k in keys if "number" in index.get(k, {})}
+print([k for k in keys if k not in live or live[k].strip() != g["render"](index[k], index).strip()])
+PY
+python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
+# AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""".replace("KEYS", '["X-SKELETON", "X-STDLIB", "X-EXAMPLES", "F-REGISTRY1219F"]'))
+
 task("F-REGISTRY1219D", ".github", "Foundations", "E-FOUND",
      "Record the roadmap registry changes of 2026-12-19: X-SKELETON prints a text", ["type:chore", "area:governance"],
      size="XS", priority="High",
@@ -2104,21 +2135,33 @@ epic("E-EXEC", "isthmos", "v0.1.0-alpha",
 
 task("X-SKELETON", "isthmos", "v0.1.0-alpha", "E-EXEC",
      "Walking skeleton: from .isthmos to Rust and cargo run", ["type:feature", "area:runtime"],
-     size="S", priority="High", blocked_by=["D-TASKKINDS", "C-SCAFFOLD", "C-CI", "R-RUSTV01", "A-ROLE-EXEC"],
-     context="Decision of 2026-12-10: validate Langium, the Rust target and the cargo pipeline end to end early, while the specification can still change. The smallest program goes through every stage; X-CODEGEN builds on this skeleton instead of starting from scratch. It is the first Rust code and sets the conventions X-CODEGEN inherits, so it is done in the execution role. Mapping, runtime boundary, pipeline and package layout follow RFC 0010 (Rust target for v0.1, isthmos/rfcs#9, accepted on 2026-12-16). Its FR-5 corrections were applied on 2026-12-17 by human decision.",
-     fr=["FR-1: A program with one function that prints a text literal (`str`, UTF-8 text, RFC 0010) is parsed, translated to Rust and run with cargo through `isthmos run` (human decision of 2026-12-19: the first executable program prints a text, not an integer).",
-         "FR-2: It may use a provisional grammar fragment, marked as provisional in the grammar file; the grammar tasks replace it.",
-         "FR-3: Create, in the layout of RFC 0010 FR-4 and with only what FR-1 needs: the code generation package `packages/codegen-rust/` (npm name `@isthmos/codegen-rust`, C-SCAFFOLD), the `isthmos-runtime` crate `crates/isthmos-runtime/`, and at the repository root the Rust workspace `Cargo.toml` (`members = [\"crates/*\"]`, `resolver = \"3\"`), its versioned `Cargo.lock` and `rust-toolchain.toml`.",
-         "FR-4: The binary of the CLI is named `isthmos`, matching `isthmos run` and `isthmos test` of RFC 0010 (human decision of 2026-12-17): the `bin` entry of `packages/cli/package.json`, the usage line of `packages/cli/src/main.ts` and the CLI row of `README.md` say `isthmos` instead of `isthmos-cli`, which C-SCAFFOLD (isthmos/isthmos#28) delivered from the Langium generator."],
+     size="M", priority="High", blocked_by=["D-TASKKINDS", "C-SCAFFOLD", "C-CI", "R-RUSTV01", "A-ROLE-EXEC"],
+     context="Decision of 2026-12-10: validate Langium, the Rust target and the cargo pipeline end to end early, while the specification can still change. The smallest program goes through every stage; X-CODEGEN builds on this skeleton instead of starting from scratch. It is the first Rust code and sets the conventions X-CODEGEN inherits, so it is done in the execution role. Mapping, runtime boundary, pipeline and package layout follow RFC 0010 (Rust target for v0.1, isthmos/rfcs#9, accepted on 2026-12-16). Its FR-5 corrections were applied on 2026-12-17 by human decision. The example, `isthmos run`, the generated workspace, the runtime copy, the CI job, Interfaces, Verification and size follow the Ready review of 2026-12-19 (https://github.com/isthmos/isthmos/issues/64#issuecomment-7875683490), applied by human decisions of 2026-12-19.",
+     fr=["FR-1: The example `examples/hello/hello.isthmos` is exactly `function main() -> none:` followed by the line `    print(\"Hello, Isthmos!\")`, with no comments; it is parsed, translated to Rust and run with cargo through `isthmos run` (human decisions of 2026-12-19: the first executable program prints a text, `str`, UTF-8 text, RFC 0010). `isthmos_runtime::console::print` writes the value followed by one newline (`\\n`).",
+         "FR-2: The grammar fragment is provisional: one alternative of the entry rule, `'function' name=ID '(' ')' '->' 'none' ':' body=PrintCall`, with `PrintCall: 'print' '(' text=STRING ')'`, both under one comment that marks them as provisional (X-SKELETON) and replaced by the grammar tasks. `Element`, the terminals and the comment rules stay for C-INDENT (isthmos/isthmos#30); if C-INDENT is merged first, the fragment uses its provisional block rule.",
+         "FR-3: Create, in the layout of RFC 0010 FR-4 and with only what FR-1 needs: the code generation package `packages/codegen-rust/` (npm name `@isthmos/codegen-rust`, C-SCAFFOLD), the `isthmos-runtime` crate `crates/isthmos-runtime/`, and at the repository root the Rust workspace `Cargo.toml` (`members = [\"crates/*\"]`, `resolver = \"3\"`), its versioned `Cargo.lock` and `rust-toolchain.toml`. `crates/isthmos-runtime/Cargo.toml` uses no `workspace = true` inheritance, so its copy builds in the generated workspace; in this task the runtime contains only `console::print`.",
+         "FR-4: The binary of the CLI is named `isthmos`, matching `isthmos run` and `isthmos test` of RFC 0010 (human decision of 2026-12-17): the `bin` entry of `packages/cli/package.json`, the usage line of `packages/cli/src/main.ts` and the CLI row of `README.md` say `isthmos` instead of `isthmos-cli`, which C-SCAFFOLD (isthmos/isthmos#28) delivered from the Langium generator.",
+         "FR-5: `isthmos run <file>`: the project directory is the directory that contains the file; the workspace is generated into `<project>/.isthmos/build/rust/`, every file rewritten on each run (step 2 of RFC 0010 FR-3). The CLI spawns `cargo` from the `PATH` with `node:child_process` (no shell, no new dependency) with the arguments `run --manifest-path .isthmos/build/rust/Cargo.toml`, in the project directory, passes standard output and standard error through and exits with the exit code of cargo (steps 4 and 6). When spawning fails with `ENOENT`, it prints `cargo not found: install the Rust toolchain from https://rustup.rs` and exits 1. Steps 3 and 5 (`isthmos-cargo.lock`), `--locked` in the generated workspace, `isthmos test` and deleting stale files are left to X-CODEGEN.",
+         "FR-6: The generated workspace follows RFC 0010 FR-6 rules 1 to 6 for what FR-1 needs: a root `Cargo.toml` with `[workspace]`, `members`, `default-members` and `[profile.release] overflow-checks = true`; `rust-toolchain.toml` equal to the file at the repository root; the program crate `<package>/` with `Cargo.toml` (edition 2024, `rust-version = \"1.100\"`, `publish = false`, `isthmos-runtime` as a path dependency), `src/lib.rs` with the fixed `allow` attribute of the lint gate, `src/main.rs` and one module per source file, with the header and the `// isthmos: <path>:<line>` comments, already in the format of the pinned `rustfmt`; and `isthmos-runtime/`, a copy of the crate. The generator emits no `Cargo.lock`: the lock comes with `isthmos-cargo.lock` of X-CODEGEN, as RFC 0010 sets out.",
+         "FR-7: The `build` script of `@isthmos/codegen-rust` copies `crates/isthmos-runtime/`, without `target/`, into `packages/codegen-rust/out/runtime/` (already ignored by `.gitignore` and ESLint), as RFC 0010 FR-4 requires.",
+         "FR-8: A second job `generated-workspace` in `.github/workflows/ci.yml`, with the same `runs-on`, `timeout-minutes`, permissions and pinned setup steps as job `ci` (checkout, pnpm, Node, `pnpm install --frozen-lockfile`, `pnpm build`, `rustup toolchain install`) and no new action, checks that `node packages/cli/bin/cli.js run examples/hello/hello.isthmos` prints exactly `Hello, Isthmos!`, then copies `examples/hello/.isthmos/build/rust`, without `target/`, to `$RUNNER_TEMP/generated` and runs there, outside the checkout, `cargo build`, `cargo test`, `cargo clippy --all-targets -- -D warnings` and `cargo fmt --check`, without `--locked`."],
      nfr=["NFR-1: Rust code passes the lint gate of RFC 0010, `cargo clippy --all-targets -- -D warnings`, run at the repository root for the runtime and at the root of the generated workspace for generated code.",
-          "NFR-2: Code generation is deterministic."],
-     ac=["AC-1: `isthmos run` on the example prints the text.",
-         "AC-2: A snapshot test of the generated Rust.",
-         "AC-3: CI runs the example end to end.",
-         "AC-4: The generated workspace builds with `cargo build` in a CI job without the Isthmos CLI installed, because the runtime is copied into it (adoption-risk mitigation, RFC 0010 FR-6).",
-         "AC-5: `packages/cli/package.json` declares the binary `isthmos`, and `git grep -n isthmos-cli` prints nothing."],
-     scope_out=["Any construct beyond FR-1", "Diagnostics (X-CODEGEN, after the diagnostics RFC)"],
-     interfaces=["provisional fragment in packages/language/src/isthmos.langium", "packages/codegen-rust/ (new)", "crates/isthmos-runtime/ (new)", "Cargo.toml, Cargo.lock and rust-toolchain.toml (new, repository root)", "examples/ (one example)", "packages/cli/ (the `run` command, the `bin` name and the usage line)", "README.md (the CLI row)", ".github/workflows/ci.yml (the generated-workspace job of AC-3 and AC-4)"])
+          "NFR-2: Code generation is deterministic: the same input produces byte-identical output (AC-2).",
+          "NFR-3: Parse errors of the example keep the `<file>:<line>:<column>: <message>` format of C-SCAFFOLD (`formatDiagnostic`); there are no new diagnostics beyond the missing-cargo message of FR-5."],
+     ac=["AC-1: `isthmos run examples/hello/hello.isthmos` writes exactly `Hello, Isthmos!` and a newline to standard output and exits 0.",
+         "AC-2: A snapshot test in `packages/codegen-rust/test/` covers every generated file except the runtime copy, and generating twice gives byte-identical files.",
+         "AC-3: The CI job of FR-8 runs the example end to end.",
+         "AC-4: The generated workspace builds with `cargo build` in the CI job of FR-8, outside the checkout and without the Isthmos CLI, because the runtime is copied into it (adoption-risk mitigation, RFC 0010 FR-6).",
+         "AC-5: `packages/cli/package.json` declares the binary `isthmos`, and `git grep -n isthmos-cli` prints nothing.",
+         "AC-6: A Vitest test of `@isthmos/codegen-rust` checks that `packages/codegen-rust/out/runtime/` equals `crates/isthmos-runtime/` (FR-7)."],
+     scope_out=["Any construct beyond FR-1", "Diagnostics beyond NFR-3 (X-CODEGEN, after the diagnostics RFC)", "`isthmos-cargo.lock`, `--locked` in the generated workspace, `isthmos test` and deleting stale files (X-CODEGEN)"],
+     interfaces=["provisional fragment in packages/language/src/isthmos.langium", "packages/codegen-rust/ (new)", "crates/isthmos-runtime/ (new)", "Cargo.toml, Cargo.lock and rust-toolchain.toml (new, repository root)", "examples/hello/hello.isthmos (new)", "packages/cli/ (the `run` command, the `bin` name and the usage line)", "README.md (the CLI row)", ".github/workflows/ci.yml (the `generated-workspace` job of FR-8)", ".gitignore (`target/` and `.isthmos/`)", "tsconfig.build.json (the reference to the new package)", "pnpm-lock.yaml (the new workspace package)"],
+     verify="""rm -rf node_modules packages/*/node_modules && pnpm install --frozen-lockfile && pnpm build && pnpm lint && pnpm test; echo "exit=$?"   # AC-2, AC-6: exit=0
+cargo build --locked && cargo test --locked && cargo clippy --locked --all-targets -- -D warnings && cargo fmt --check; echo "exit=$?"   # repository root, NFR-1: exit=0
+test "$(node packages/cli/bin/cli.js run examples/hello/hello.isthmos)" = "Hello, Isthmos!"; echo "exit=$?"   # AC-1: exit=0
+W=$(mktemp -d) && cp -r examples/hello/.isthmos/build/rust/. "$W" && rm -rf "$W/target" && (cd "$W" && cargo build && cargo test && cargo clippy --all-targets -- -D warnings && cargo fmt --check); echo "exit=$?"   # AC-4, NFR-1 for generated code, outside the repository: exit=0
+grep -n '"isthmos": "./bin/cli.js"' packages/cli/package.json && ! git grep -n isthmos-cli; echo "exit=$?"   # AC-5: exit=0
+# AC-3 and AC-4 in CI: the run URL of the job of FR-8 on the task pull request is recorded on this issue; checked by the person who reviews the pull request, who also checks the job against FR-8.""")
 
 task("X-CODEGEN", "isthmos", "v0.1.0-alpha", "E-EXEC",
      "Code generation to Rust", ["type:feature", "area:runtime"],
@@ -2139,7 +2182,7 @@ task("X-STDLIB", "isthmos", "v0.1.0-alpha", "E-EXEC",
      "Minimal standard library: text, math, dates, console", ["type:feature", "area:stdlib"],
      size="M", priority="Medium", blocked_by=["X-CODEGEN"],
      context="Enough standard functionality to write real programs in v0.1. The runtime layout follows RFC 0010 (Rust target for v0.1, isthmos/rfcs#9, accepted on 2026-12-16); its FR-5 corrections were applied on 2026-12-17 by human decision. Before this task moves to Ready, a human decides how `today` and `now` handle local time: the Rust standard library has no calendar or time zone support, so local time needs a runtime dependency, which needs its own RFC (AGENTS.md §7.4), or the implementation stays limited to UTC (RFC 0010 FR-5).",
-     fr=["FR-1: Typed declarations in `.isthmos` files with Rust implementations in the `isthmos-runtime` crate (`crates/isthmos-runtime/`, RFC 0010 FR-4) for: text (length, split, join, trim, contains, upper, lower, format), math (round, floor, ceil, min, max, abs), dates (today, now, parse, add, difference), console (print, as `isthmos_runtime::console::print`)."],
+     fr=["FR-1: Typed declarations in `.isthmos` files with Rust implementations in the `isthmos-runtime` crate (`crates/isthmos-runtime/`, RFC 0010 FR-4) for: text (length, split, join, trim, contains, upper, lower, format), math (round, floor, ceil, min, max, abs), dates (today, now, parse, add, difference), console (print, as `isthmos_runtime::console::print`; `print` writes the value followed by one newline, `\\n`, as fixed by X-SKELETON, human decision of 2026-12-19)."],
      ac=["AC-1: Every stdlib function has a test written in Isthmos."],
      interfaces=["stdlib `.isthmos` declarations and their Rust implementation in `crates/isthmos-runtime/`"])
 
@@ -2160,7 +2203,7 @@ task("X-EXAMPLES", "isthmos", "v0.1.0-alpha", "E-EXEC",
      context="Examples are the acceptance test of the whole milestone.",
      fr=["FR-1: examples/ with at least: body mass index calculator with errors, appointment slot scheduler using collections and loops, simple vital-signs alert rules with match."],
      ac=["AC-1: CI runs `isthmos test examples/` and `isthmos run` on every example."],
-     interfaces=["examples/*.isthmos"])
+     interfaces=["examples/**"])
 
 epic("E-EDITOR", "isthmos", "v0.1.0-alpha",
      "Epic: Editor support (v0.1)", ["area:lsp"],
