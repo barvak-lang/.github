@@ -1469,6 +1469,31 @@ print([k for k in keys if k not in live or live[k].strip() != g["render"](index[
 PY
 python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
 # AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""".replace("KEYS", '["A-SYNC3-SPEC", "A-SYNC3-RFCS", "A-SYNC3-ISTHMOS", "F-REGISTRY1219B"]'))
+task("F-REGISTRY1219C", ".github", "Foundations", "E-FOUND",
+     "Record the roadmap registry changes of 2026-12-19: S-TYPES and S-NS after RFC 0014", ["type:chore", "area:governance"],
+     size="XS", priority="High",
+     context="Every registry correction goes in a new branch with its own task (human decision of 2026-12-17). RFC 0014 (health primitives in the core type system) was accepted on 2026-12-19 (https://github.com/isthmos/rfcs/pull/37#issuecomment-7875365097); its section \"Changes this RFC requires in S-TYPES and S-NS\" leaves applying them to the issues for a person. Human decisions of 2026-12-19: the FRs refer to the sections of RFC 0014 instead of copying its table, and copy word for word only the positions recorded with the decision; in S-NS, coded values and quantities move from FR-2 to the new FR-5 and FR-6, and the Context of S-NS points to FR-6 for the UCUM position.",
+     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: S-TYPES (Context, FR-2, FR-4 and the new FR-5 to FR-7, after RFC 0014), S-NS (Context, FR-1, FR-2 and the new FR-5 and FR-6, after RFC 0014) and the entry of this task.",
+         "FR-2: The pull request changes only the registry: no creation mode and no AGENTS.md; it implements none of the tasks it changes, and its title and body say so."],
+     ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
+         "AC-2: The diff against `develop` touches only `scripts/isthmos-roadmap-setup.py`.",
+         "AC-3: The title and body of the pull request say that it only records the registry and implements none of the tasks it changes.",
+         "AC-4: No key of the registry appears twice."],
+     scope_out=["Implementing any of the tasks of FR-1"],
+     interfaces=["scripts/isthmos-roadmap-setup.py (registry entries)"],
+     verify="""git fetch origin && git diff --name-only origin/develop...HEAD   # AC-2: prints only scripts/isthmos-roadmap-setup.py
+python3 - <<'PY'   # AC-1: prints [] (needs gh)
+import subprocess
+s = open("scripts/isthmos-roadmap-setup.py").read(); m = 'if __name__ == "__main__":'; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g)
+index = {it["key"]: it for it in g["ITEMS"]}
+for k, (repo, number) in g["existing_issues"]().items():
+    if k in index: index[k]["number"] = number
+keys = KEYS
+live = {k: subprocess.run(["gh", "api", f"repos/isthmos/{index[k]['repo']}/issues/{index[k]['number']}", "--jq", ".body"], capture_output=True, text=True).stdout for k in keys if "number" in index.get(k, {})}
+print([k for k in keys if k not in live or live[k].strip() != g["render"](index[k], index).strip()])
+PY
+python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
+# AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""".replace("KEYS", '["S-TYPES", "S-NS", "F-REGISTRY1219C"]'))
 
 task("F-PRCHANGES", ".github", "Foundations", "E-FOUND",
      "AGENTS.md: how an agent addresses changes requested on its pull request, and a launcher mode for it", ["type:chore", "area:governance"],
@@ -1779,9 +1804,12 @@ SPEC_CHAPTERS = [
       "FR-6: File extension `.isthmos` and MIME type `text/x-isthmos`."]),
     ("S-TYPES", "Chapter 02: type system (v0.1 subset)", "area:types",
      ["FR-1: Mandatory type annotations on every declaration, parameter and return type; no implicit any.",
-      "FR-2: Basic types and the compact notation T?, list[T], nonempty[T], map[K, V], set[T]; assignability and none-safety rules.",
+      "FR-2: Basic types and the compact notation T?, list[T], nonempty[T], map[K, V], set[T]; assignability and none-safety rules. The basic types include `date`, `instant`, `partial_date` and `partial_datetime`, with the rules of \"Dates and times\" of RFC 0014 (valid values, kept as written, equality and order, no order on partial types, explicit precision). The relation of `T`, `T?`, `list[T]` and `nonempty[T]` with FHIR cardinality, and bounds other than 0, 1 and `*` as constraints, as in \"Cardinality\" of RFC 0014.",
       "FR-3: Typed anonymous functions `function(name: T) -> R: …`.",
-      "FR-4: The chapter confirms or changes the semantics that RFC 0010 (isthmos/rfcs#9, accepted on 2026-12-16) assumes for it: value semantics (assigning or passing a value gives the receiver its own value); `int` is a signed 64-bit integer and an overflow is a programming error; `float`, if the chapter has it, is an IEEE 754 binary64 number; `str` is UTF-8 text; `map[K, V]` and `set[T]` iterate in ascending order of their keys or items, whose types have a total order. A change is raised as `needs:human-decision`, because it requires an amendment of RFC 0010 (its FR-5, applied on 2026-12-17 by human decision)."]),
+      "FR-4: The chapter confirms or changes the semantics that RFC 0010 (isthmos/rfcs#9, accepted on 2026-12-16) assumes for it: value semantics (assigning or passing a value gives the receiver its own value); `int` is a signed 64-bit integer and an overflow is a programming error; `float`, if the chapter has it, is an IEEE 754 binary64 number; `str` is UTF-8 text; `map[K, V]` and `set[T]` iterate in ascending order of their keys or items, whose types have a total order. A change is raised as `needs:human-decision`, because it requires an amendment of RFC 0010 (its FR-5, applied on 2026-12-17 by human decision). It also confirms or changes the semantics that RFC 0014 assumes for the four date and time types; a change is raised as `needs:human-decision`, because it requires an amendment of RFC 0014.",
+      "FR-5: The `valueset` declaration of enumerated value sets and `Code[ValueSet]`, with the rules of \"Coded values\" of RFC 0014: URLs that match `absolute-URI` of RFC 3986, an optional version, identity without the code system version, compile-time membership, exact equality and declaration order; a code system of the project is declared with an explicit mark in the `system` block, is complete by definition and has its codes checked locally from v0.1; codes of a `CodeSystem` from an installed FHIR package are checked locally from v0.3; codes of external code systems listed in a value set stay unverified, with a compiler warning (rule 6).",
+      "FR-6: Type arguments may name a declaration that is not a type (a value set in v0.1), extending RFC 0003 item 6.",
+      "FR-7: The wire form and the validation of each core primitive, as RFC 0014 sets them, as input for `api` and `view`. On the TypeScript side, equality, `map` keys, `set` items and the iteration order of codes and of the date and time types go through the generated module; the conformance cases cover the elements of `set` as well as the keys of `map` (decision on RFC 0014, 2026-12-19)."]),
     ("S-FLOW", "Chapter 03: operators and control flow", "area:grammar",
      ["FR-1: Precedence and associativity table for arithmetic, comparison, logical (and / or / not), membership (in) and text operators.",
       "FR-2: if / elif / else, match with typed bindings and exhaustiveness, for … in, while, break, continue, return."]),
@@ -1877,7 +1905,7 @@ for key, title, area, fr in SPEC_CHAPTERS:
          size="M", priority="High",
          blocked_by=["S-MVP", "R-BACKFILL"] + (["R-HEALTHPRIM"] if key == "S-TYPES" else [])
                     + (["S-TYPES"] if key in ("S-FLOW", "S-FUNC", "S-ERR") else []),
-         context="Normative chapter for the v0.1 subset defined in MVP.md, consistent with accepted RFCs 0001–0005.",
+         context="Normative chapter for the v0.1 subset defined in MVP.md, consistent with accepted RFCs 0001–0005." + (" RFC 0014 (isthmos/rfcs#8, accepted on 2026-12-19, https://github.com/isthmos/rfcs/pull/37#issuecomment-7875365097) sets the core health primitives this chapter defines; FR-2 and FR-4 to FR-7 apply its section \"Changes this RFC requires in S-TYPES and S-NS\"." if key == "S-TYPES" else ""),
          fr=fr,
          ac=["AC-1: Every rule has a valid and an invalid fully typed example.",
              "AC-2: No contradiction with accepted RFCs; any conflict is raised as `needs:human-decision`."]
@@ -2228,10 +2256,12 @@ epic("E-SPEC03", "spec", "v0.3.0-alpha",
 
 SPEC03 = [
     ("S-NS", "Chapter 10: built-in standard namespaces", ["area:fhir", "area:terminology"],
-     ["FR-1: fhir (R5 by default, R4 supported, R6 experimental; versions as the FHIR version support RFC defines), snomed, loinc, icd10, icd11, ucum, openehr, openhie, ihe, smart, db: what each provides and how its server is configured. snomed, loinc, icd10, icd11 and ucum follow the declaration and service rules of RFC 0013 (terminology sources and editions); ICD-10 and ICD-11 MMS are declared separately.",
-      "FR-2: Code[ValueSet] semantics, Quantity[dimension] with UCUM, Id[T] / Ref[T], PHI[T]. The compiler bundles no UCUM tables in v0.3.0-alpha: UCUM units are validated through the declared service like any other source (RFC 0013), and the dimension that is part of a type is checked only against the dimensions the type declares (decision on RFC 0013, 2026-12-19).",
+     ["FR-1: fhir (R5 by default, R4 supported, R6 experimental; versions as the FHIR version support RFC defines), snomed, loinc, icd10, icd11, ucum, openehr, openhie, ihe, smart, db: what each provides and how its server is configured. snomed, loinc, icd10, icd11 and ucum follow the declaration and service rules of RFC 0013 (terminology sources and editions); ICD-10 and ICD-11 MMS are declared separately. The `fhir` namespace maps FHIR `date`, `dateTime` and `instant` to `partial_date`, `partial_datetime` and `instant` (RFC 0014): the fraction of a second keeps 1 to 9 digits, and reading or converting from R4 a longer fraction is a declared error, with no rounding; a second 60 that is not at 23:59 UTC is a declared error on reading; it never rounds when it writes; it writes an empty `list[T]` as an absent element.",
+      "FR-2: Id[T] / Ref[T], PHI[T]. Coded values and quantities are in FR-5 and FR-6.",
       "FR-3: Namespaces are predeclared names that cannot be redefined, not keywords (chapter 01, decision of 2026-12-11).",
-      "FR-4: atc, whodrug and meddra are predeclared names without content in v0.3.0-alpha: they cannot be redefined, they have no declaration and no validation, and using one is a compile error that says it is not supported in v0.3.0-alpha (RFC 0013; human decision of 2026-12-19)."]),
+      "FR-4: atc, whodrug and meddra are predeclared names without content in v0.3.0-alpha: they cannot be redefined, they have no declaration and no validation, and using one is a compile error that says it is not supported in v0.3.0-alpha (RFC 0013; human decision of 2026-12-19).",
+      "FR-5: `Code[ValueSet]` is defined in chapter 02 (RFC 0014). This chapter extends it with what needs a terminology source: verifying codes of external code systems with the rules of RFC 0013 (unverified with a warning without a declared source or service; valid or an error with both); value sets defined by rules or loaded from packages; subsumption; `CodeableConcept`; and concept maps. The `fhir` namespace maps `Code[ValueSet]` to and from a FHIR `Coding`. A `fhir.r4` code follows the R4 grammar of `code`, `[^\\s]+(\\s[^\\s]+)*`; converting a code whose parts are separated by whitespace other than a single space to a core `Code` or to R5 raises the declared conversion error (decision on RFC 0014, 2026-12-19).",
+      "FR-6: `Quantity[dimension]` with UCUM. Its dimension is a type argument as chapter 02 allows, checked only against the dimensions declared in the type, and it meets RFC 0011 FR-8 items 1 and 5. UCUM codes are validated by the declared terminology service (RFC 0013); the compiler bundles no UCUM tables in v0.3.0-alpha. At compile time, the unit of a literal is checked against the units its type declares; at run time, a quantity with a unit its type does not declare is a declared error, and there is no UCUM validation at run time (RFC 0014; decisions on RFC 0013 and RFC 0014, 2026-12-19). The chapter defines how it treats UCUM arbitrary units, UCUM annotations, and quantities whose unit system is not UCUM."]),
     ("S-AUDIT", "Chapter 11: audit, provenance and consent", ["area:security"],
      ["FR-1: AuditEvent (IHE BALP) and Provenance generated by default in development and production, adjusted by installed IG profiles.",
       "FR-2: Consent enforced only in production, only for patient data, requires a Consent profile; error ConsentDenied."]),
@@ -2293,7 +2323,7 @@ f=$(ls text/[0-9][0-9][0-9][0-9]-terminology-sources-and-editions.md) && sed -n 
 for key, title, areas, fr in SPEC03:
     task(key, "spec", "v0.3.0-alpha", "E-SPEC03", title, ["type:spec", *areas],
          size="M", priority="Medium", blocked_by=["S-TYPES"] + (["R-FHIRVER"] if key in ("S-NS", "S-PROFILE") else []) + (["R-TERMSRC"] if key == "S-NS" else []),
-         context="Health-specific chapter. Design decisions not yet covered by an accepted RFC must be drafted as RFCs within this task." + (" RFC 0013 (terminology sources and editions) was accepted on 2026-12-19 (https://github.com/isthmos/rfcs/pull/36#issuecomment-7873330083). Human decisions of 2026-12-19 apply its consequences for this chapter: icd is split into icd10 and icd11; atc, whodrug and meddra leave v0.3.0-alpha and are reserved as predeclared names without content (FR-4); the positions recorded with the decision on UCUM go in FR-2; every code in the examples stays unverified unless the chapter names its source (NFR-2)." if key == "S-NS" else ""),
+         context="Health-specific chapter. Design decisions not yet covered by an accepted RFC must be drafted as RFCs within this task." + (" RFC 0013 (terminology sources and editions) was accepted on 2026-12-19 (https://github.com/isthmos/rfcs/pull/36#issuecomment-7873330083). Human decisions of 2026-12-19 apply its consequences for this chapter: icd is split into icd10 and icd11; atc, whodrug and meddra leave v0.3.0-alpha and are reserved as predeclared names without content (FR-4); the positions recorded with the decision on UCUM go in FR-6; every code in the examples stays unverified unless the chapter names its source (NFR-2). RFC 0014 (health primitives in the core type system) was accepted on 2026-12-19 (https://github.com/isthmos/rfcs/pull/37#issuecomment-7875365097); FR-1, FR-2, FR-5 and FR-6 apply its section \"Changes this RFC requires in S-TYPES and S-NS\"." if key == "S-NS" else ""),
          fr=fr,
          nfr=["NFR-2: Every code in the chapter's examples is marked unverified unless the chapter names the source, edition and version it was checked against (RFC 0013)."] if key == "S-NS" else [],
          ac=["AC-1: Every rule has a fully typed example.",
