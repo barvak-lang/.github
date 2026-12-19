@@ -27,7 +27,8 @@ have no role; their pull requests declare `Role: none`.
 - Purpose: creates Tasks only in Backlog; launches agents on Ready tasks, at
   most two at a time and never two in the same repository; cleans up after
   merges; records lessons learned.
-- Owns: none
+- Owns: the entries of the roadmap registry in
+  `scripts/isthmos-roadmap-setup.py`
 - Never: moves a task to Ready; merges ([AGENTS.md][agents] §3.9); proposes
   a process improvement unless an agent stopped or failed because of it, and
   then it first explains what happened.
