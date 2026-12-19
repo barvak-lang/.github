@@ -94,8 +94,8 @@ have no role; their pull requests declare `Role: none`.
 ## fhir
 
 - Kind: advisory
-- Purpose: writes RFC drafts and reviews on FHIR only, for the health
-  primitives RFC; made active by [isthmos/.github#31][g31].
+- Purpose: writes RFC drafts and reviews on FHIR; made active by
+  [isthmos/.github#31][g31].
 - Owns: what [isthmos/.github#31][g31] gives it: RFC drafts under `text/**`
   of isthmos/rfcs with status Proposed, the row of its own RFC in the index
   of `README.md` of isthmos/rfcs, and pull request review comments.
@@ -107,8 +107,8 @@ have no role; their pull requests declare `Role: none`.
 ## terminology
 
 - Kind: advisory
-- Purpose: writes RFC drafts and reviews on terminology only, for the health
-  primitives RFC; made active by [isthmos/.github#31][g31].
+- Purpose: writes RFC drafts and reviews on terminology; made active by
+  [isthmos/.github#31][g31].
 - Owns: what [isthmos/.github#31][g31] gives it: RFC drafts under `text/**`
   of isthmos/rfcs with status Proposed, the row of its own RFC in the index
   of `README.md` of isthmos/rfcs, and pull request review comments.
