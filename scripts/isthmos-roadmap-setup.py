@@ -1525,6 +1525,63 @@ PY
 python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
 # AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""".replace("KEYS", '["X-SKELETON", "X-STDLIB", "X-EXAMPLES", "F-REGISTRY1219F"]'))
 
+task("F-REGISTRY1221A", ".github", "Foundations", "E-FOUND",
+     "Record the roadmap registry changes of 2026-12-21: the rename to Barvak, reservations and RFC", ["type:chore", "area:governance"],
+     size="XS", priority="High",
+     context="Every registry correction goes in a new branch with its own task (human decision of 2026-12-17). Human decisions of 2026-12-20 and 2026-12-21: the language is renamed from Isthmos to Barvak. This task adds only the first two tasks of the rename: N-RESERVE (isthmos/.github#125, the human reserves the names) and N-RFC (isthmos/rfcs#39, the RFC that fixes the names and the order of the change). The tasks that change code, documents, the organization and the open issues are added by a later registry task, after the RFC is accepted, because their text depends on the names it fixes. Neither new task has had a Ready review yet.",
+     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: the new tasks N-RESERVE (isthmos/.github#125) and N-RFC (isthmos/rfcs#39), and the entry of this task.",
+         "FR-2: The pull request changes only the registry: no creation mode and no AGENTS.md; it implements none of the tasks it changes, and its title and body say so."],
+     ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
+         "AC-2: The diff against `develop` touches only `scripts/isthmos-roadmap-setup.py`.",
+         "AC-3: The title and body of the pull request say that it only records the registry and implements none of the tasks it changes.",
+         "AC-4: No key of the registry appears twice."],
+     scope_out=["Implementing any of the tasks of FR-1", "The rename tasks that follow the RFC (a later registry task)"],
+     interfaces=["scripts/isthmos-roadmap-setup.py (registry entries)"],
+     verify="""git fetch origin && git diff --name-only origin/develop...HEAD   # AC-2: prints only scripts/isthmos-roadmap-setup.py
+python3 - <<'PY'   # AC-1: prints [] (needs gh)
+import subprocess
+s = open("scripts/isthmos-roadmap-setup.py").read(); m = 'if __name__ == "__main__":'; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g)
+index = {it["key"]: it for it in g["ITEMS"]}
+for k, (repo, number) in g["existing_issues"]().items():
+    if k in index: index[k]["number"] = number
+keys = KEYS
+live = {k: subprocess.run(["gh", "api", f"repos/isthmos/{index[k]['repo']}/issues/{index[k]['number']}", "--jq", ".body"], capture_output=True, text=True).stdout for k in keys if "number" in index.get(k, {})}
+print([k for k in keys if k not in live or live[k].strip() != g["render"](index[k], index).strip()])
+PY
+python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
+# AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""".replace("KEYS", '["N-RESERVE", "N-RFC", "F-REGISTRY1221A"]'))
+
+task("N-RESERVE", ".github", "Foundations", "E-FOUND",
+     "Reserve the Barvak names", ["type:chore", "area:governance"],
+     executor="Human", size="XS", priority="High",
+     context="Human decisions of 2026-12-20 and 2026-12-21: the language is renamed from Isthmos to Barvak. Before the rename RFC (isthmos/rfcs#39) is accepted, the human reserves the public names it fixes, so the RFC does not name anything that is taken. The GitHub organization name `barvak-lang` was free on 2026-12-20 (the API returned 404); the organization itself is obtained by renaming `isthmos` during the rename, not reserved here.",
+     fr=["FR-1: The human reserves, or confirms as free and held: the domain `barvak.dev`; the subdomain `registry.barvak.dev`, reserved for a future package registry with no service; the npm scope `@barvak`; the VS Code Marketplace publisher `barvak`; and the crate name `barvak-runtime` on crates.io, only if the crate is going to be published.",
+         "FR-2: If a name cannot be obtained, the human records it on this issue before isthmos/rfcs#39 is accepted, so the RFC changes first."],
+     ac=["AC-1: A comment on this issue lists each name of FR-1 with its state (reserved, held, not needed) and the date."],
+     scope_out=["Renaming the GitHub organization (a later rename task)", "Running any service on `registry.barvak.dev`"],
+     interfaces=["This issue (comment with the state of each name)", "Domain registrar, npm, VS Code Marketplace and crates.io accounts of the project"])
+
+task("N-RFC", "rfcs", "Foundations", "E-RFC",
+     "RFC: Rename the language to Barvak", ["type:rfc", "area:governance"],
+     size="S", priority="High",
+     context="Human decisions of 2026-12-20 and 2026-12-21: the language, its tools and its GitHub organization are renamed from Isthmos to Barvak. This RFC records the names and the order of the change; it changes no syntax and no semantics. The names, the rules and the rollout below are decided: the RFC writes them down, it does not reopen them. The motivation and the alternatives are the human's own text and are copied unchanged (FR-5). The human writes the decision comment on the pull request only after closing isthmos/.github#125 (human decision of 2026-12-21), so the RFC names nothing that could not be reserved; this task is not blocked by isthmos/.github#125, so the RFC can be drafted and reviewed meanwhile. The tasks that apply the rename (language names in the compiler code, documents and synced files, the organization window, the open issues and local tools) are added to the registry after this RFC is accepted.",
+     fr=["FR-1: Design fixes these names: the language is Barvak; the command-line tool is `barvak`, one binary with subcommands (for example `barvak run`), with no separate compiler binary (`barvakc`) for now; the source file extension is `.bvk`; the GitHub organization is `barvak-lang`, obtained by renaming the organization `isthmos`, so issues, pull requests, projects and history are kept; the compiler repository `isthmos/isthmos` becomes `barvak-lang/barvak`; the domain is `barvak.dev`; `registry.barvak.dev` is reserved for a future package registry and has no service; the npm scope is `@barvak/*`; the runtime crate is `barvak-runtime`; the project manifest is `barvak.toml`; the build directory is `.barvak/`; the MIME type is `text/x-barvak`; the Markdown code block info string is `barvak`; the language id is `barvak`. Design shows each name next to the name it replaces.",
+         "FR-2: Design states these rules: accepted RFCs, `docs/decisions/` and files under `reference/` are historical records and are not edited, and RFC 0015 governs the names wherever they say Isthmos; closed issues and merged pull requests are not edited; new text, open issues, the registry and code use only the new names; the old names are not kept as aliases (no `isthmos` binary, no `.isthmos` extension, no `@isthmos` packages).",
+         "FR-3: Design states the order of the change: reservations (isthmos/.github#125), this RFC, the language names in the compiler code, documents and synced files, the organization window, the open issues, and local tools. The organization window runs with no agent at work: the human renames the organization and merges the four pull requests that change every reference to the organization in workflows, hooks, scripts and AGENTS.md, `isthmos/.github` first. Those four pull requests may be merged with the Protocol check failing, but only while the old name is still referenced. The window ends with a check that no reference to `isthmos/` is left in the workflows, hooks, scripts or AGENTS.md of the four repositories.",
+         "FR-4: Design states what happens to the old name: no organization is created with the name `isthmos`, so GitHub keeps redirecting the old links, and accepted RFCs and closed issues keep working links. The RFC states the accepted risk: anyone can take the name `isthmos` and then the redirects stop; once the check of FR-3 passes, no workflow, hook, script or AGENTS.md refers to the old name, so a new owner of the name cannot reach the CI.",
+         "FR-5: Motivation is this text, unchanged: \"Barvak takes its name from the Barva volcano and canton of Heredia, Costa Rica, where the project started. It is short, easy to say in English and Spanish, and free on GitHub (barvak-lang), npm (@barvak), the VS Code Marketplace and as barvak.dev.\" Alternatives is this text, unchanged: \"Keeping Isthmos; Ontara (GitHub organization and npm scope taken, and close to a pending software trademark, ONTORA); Ontyra (free, but close to the same trademark).\"",
+         "FR-6: Examples shows the command `barvak run examples/hello/hello.bvk` and a file name with the `.bvk` extension, marked illustrative and not normative (`template.md`)."],
+     nfr=["NFR-1: Every statement about how GitHub behaves when an organization is renamed (redirects of web links and git remotes, API requests with the old name, reusable workflows and `actions/checkout`, the old name becoming available) cites its page on docs.github.com with a link and the date checked, or is marked unverified. Whether GitHub Actions follows the redirect for `uses:` and `actions/checkout` is not documented: the RFC marks it unverified and does not rely on it.",
+         "NFR-2: Design only: no syntax or semantics change, and no change to code, documents or the organization."],
+     ac=["AC-1: The RFC follows `template.md`. Its `Status:` line matches the decision the person who reviews recorded as a comment on the pull request, and its row in README.md shows the same state (RFC process, isthmos/rfcs#5).",
+         "AC-2: The RFC covers FR-1 to FR-6, and Motivation and Alternatives are the texts of FR-5 unchanged."],
+     scope_out=["Changing code, documents, synced files, the registry or open issues", "Renaming the organization or any repository", "Editing accepted RFCs, `docs/decisions/` or `reference/`"],
+     interfaces=["text/NNNN-rename-to-barvak.md (number assigned by the RFC process)", "README.md (the row of this RFC in the index)"],
+     verify="""ls -d text/[0-9][0-9][0-9][0-9]-rename-to-barvak.md README.md >/dev/null && npx markdownlint-cli2@0.24.2 text/[0-9][0-9][0-9][0-9]-rename-to-barvak.md README.md; echo "exit=$?"   # lint: "Linting:" counts every file above, "Summary: 0 issues", exit=0
+f=$(ls text/[0-9][0-9][0-9][0-9]-rename-to-barvak.md) && sed -n 1p "$f" | grep -qE '^# RFC [0-9]{4}: .+' && st=$(sed -n 3p "$f" | grep -xE 'Status: (Proposed|Accepted|Rejected|Withdrawn|Superseded)') && diff <(awk '/^```/{c=!c;next} !c && /^## /' template.md) <(awk '/^```/{c=!c;next} !c && /^## /' "$f") >/dev/null && grep -qF "]($f) |" README.md && grep -F "]($f) |" README.md | grep -qE "\\| ${st#Status: } \\|\\$"; echo "structure=$?"   # AC-1 structure and index: structure=0
+f=$(ls text/[0-9][0-9][0-9][0-9]-rename-to-barvak.md) && tr -s ' \\n' ' ' < "$f" | grep -qF 'Barvak takes its name from the Barva volcano and canton of Heredia, Costa Rica, where the project started.' && tr -s ' \\n' ' ' < "$f" | grep -qF 'Ontyra (free, but close to the same trademark).'; echo "texts=$?"   # AC-2 the texts of FR-5 (first and last sentence, line breaks ignored): texts=0
+# Reviewed by the person who reviews the pull request: AC-1 (decision comment, final Status: line and README row agree, and the decision comment comes after isthmos/.github#125 is closed), the content of AC-2 (FR-1 to FR-6, the texts of FR-5 unchanged), NFR-1 (GitHub statements with a link and the date checked, or marked unverified), the rendered Markdown on GitHub and every link.""")
+
 task("F-REGISTRY1219D", ".github", "Foundations", "E-FOUND",
      "Record the roadmap registry changes of 2026-12-19: X-SKELETON prints a text", ["type:chore", "area:governance"],
      size="XS", priority="High",
