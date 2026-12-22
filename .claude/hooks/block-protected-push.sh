@@ -1,5 +1,5 @@
 #!/bin/sh
-# Claude Code PreToolUse hook for the Bash tool (issue isthmos/.github#24).
+# Claude Code PreToolUse hook for the Bash tool (issue barvak-lang/.github#24).
 #
 # Denies, before the command runs:
 #   - pushes to develop or main, explicit or without a refspec while on them (AGENTS.md §7.1);

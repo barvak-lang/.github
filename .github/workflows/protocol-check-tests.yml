@@ -1,4 +1,4 @@
-# Tests of the protocol check and drift check scripts (isthmos/.github#23, #25).
+# Tests of the protocol check and drift check scripts (barvak-lang/.github#23, #25).
 name: Protocol check tests
 
 on:

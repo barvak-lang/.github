@@ -1,6 +1,6 @@
 {
   "pull_request": {
     "number": 1,
-    "body": "## Linked issue\r\n\r\nCloses isthmos/spec#12\r\n\r\n## Summary\r\n\r\nSynthetic sample body.\r\n"
+    "body": "## Linked issue\r\n\r\nCloses barvak-lang/spec#12\r\n\r\n## Summary\r\n\r\nSynthetic sample body.\r\n"
   }
 }

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Tests for .claude/hooks/block-protected-push.sh (issue isthmos/.github#24, AC-2).
+# Tests for .claude/hooks/block-protected-push.sh (issue barvak-lang/.github#24, AC-2).
 # Feeds sample PreToolUse input to the hook and checks its decision:
 # exit code 2 with the rule on stderr means denied; exit code 0 means allowed.
 # Requires jq, like the hook itself.
@@ -112,8 +112,8 @@ denied §7.1 "$feat" "git -c core.hooksPath=/dev/null push origin feature/issue-
 echo "# FR-3: merges"
 denied §3.9 "$feat" "gh pr merge 5"
 denied §3.9 "$feat" "gh pr merge --auto --squash 5"
-denied §3.9 "$feat" "gh api -X PUT repos/isthmos/spec/pulls/5/merge"
-denied §3.9 "$feat" "gh api repos/isthmos/spec/merges -f base=develop -f head=feature/issue-1-x"
+denied §3.9 "$feat" "gh api -X PUT repos/barvak-lang/spec/pulls/5/merge"
+denied §3.9 "$feat" "gh api repos/barvak-lang/spec/merges -f base=develop -f head=feature/issue-1-x"
 denied §3.9 "$feat" "gh api graphql -f query='mutation { mergePullRequest(input: {pullRequestId: \"X\"}) { clientMutationId } }'"
 denied §3.9 "$feat" "gh api graphql -f query='mutation { enablePullRequestAutoMerge(input: {pullRequestId: \"X\"}) { clientMutationId } }'"
 

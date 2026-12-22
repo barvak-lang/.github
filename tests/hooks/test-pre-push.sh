@@ -1,5 +1,5 @@
 #!/bin/sh
-# Tests for .githooks/pre-push (issue isthmos/.github#24, AC-1).
+# Tests for .githooks/pre-push (issue barvak-lang/.github#24, AC-1).
 # Runs real pushes against a throwaway bare repository.
 # Usage: sh tests/hooks/test-pre-push.sh
 set -u

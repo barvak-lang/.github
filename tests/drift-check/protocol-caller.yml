@@ -1,4 +1,4 @@
-# Caller of the protocol check in spec, rfcs and isthmos (isthmos/.github#25).
+# Caller of the protocol check in spec, rfcs and barvak (barvak-lang/.github#25).
 name: Protocol
 
 on:
@@ -8,4 +8,4 @@ on:
 jobs:
   protocol:
     # Provisional: @develop until A-PROTOPIN pins a tag.
-    uses: isthmos/.github/.github/workflows/protocol-check.yml@develop
+    uses: barvak-lang/.github/.github/workflows/protocol-check.yml@develop

@@ -1,11 +1,11 @@
-# Reusable protocol check (isthmos/.github#23). Callers pass protocol-ref; see protocol.yml.
+# Reusable protocol check (barvak-lang/.github#23). Callers pass protocol-ref; see protocol.yml.
 name: Protocol check
 
 on:
   workflow_call:
     inputs:
       protocol-ref:
-        description: Ref of isthmos/.github to check out when job.workflow_sha or job.workflow_repository is empty.
+        description: Ref of barvak-lang/.github to check out when job.workflow_sha or job.workflow_repository is empty.
         type: string
         required: false
         default: develop
@@ -18,7 +18,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: Check out isthmos/.github at job.workflow_sha
+      - name: Check out barvak-lang/.github at job.workflow_sha
         if: ${{ job.workflow_sha != '' && job.workflow_repository != '' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -27,11 +27,11 @@ jobs:
           path: .protocol
           persist-credentials: false
 
-      - name: Check out isthmos/.github at the protocol-ref input
+      - name: Check out barvak-lang/.github at the protocol-ref input
         if: ${{ job.workflow_sha == '' || job.workflow_repository == '' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: isthmos/.github
+          repository: barvak-lang/.github
           ref: ${{ inputs.protocol-ref }}
           path: .protocol
           persist-credentials: false
@@ -40,10 +40,10 @@ jobs:
       - name: Pull request links its issue (AGENTS.md §3.6)
         run: python3 .protocol/tests/protocol-check/protocol_check.py
 
-      # Drift check (isthmos/.github#25). It runs even when an earlier step failed, but not
-      # after a cancellation; isthmos/.github, the source of the synced files, skips it.
+      # Drift check (barvak-lang/.github#25). It runs even when an earlier step failed, but not
+      # after a cancellation; barvak-lang/.github, the source of the synced files, skips it.
       - name: Check out the calling repository for the drift check
-        if: ${{ !cancelled() && github.repository != 'isthmos/.github' }}
+        if: ${{ !cancelled() && github.repository != 'barvak-lang/.github' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: .caller
@@ -51,12 +51,12 @@ jobs:
           persist-credentials: false
 
       - name: Drift check
-        if: ${{ !cancelled() && github.repository != 'isthmos/.github' }}
+        if: ${{ !cancelled() && github.repository != 'barvak-lang/.github' }}
         run: python3 .protocol/tests/drift-check/drift_check.py
 
-      # Protected paths (isthmos/.github#26). The .caller checkout holds the merge commit and its
+      # Protected paths (barvak-lang/.github#26). The .caller checkout holds the merge commit and its
       # base parent. Release pull requests into main and back-merges from main into develop are
       # exempt (AGENTS.md §5).
       - name: Protected paths (AGENTS.md §5)
-        if: ${{ !cancelled() && github.repository != 'isthmos/.github' && !(startsWith(github.head_ref, 'release/') && github.base_ref == 'main') && !(github.head_ref == 'main' && github.base_ref == 'develop') }}
+        if: ${{ !cancelled() && github.repository != 'barvak-lang/.github' && !(startsWith(github.head_ref, 'release/') && github.base_ref == 'main') && !(github.head_ref == 'main' && github.base_ref == 'develop') }}
         run: python3 .protocol/tests/protocol-check/protected_paths.py

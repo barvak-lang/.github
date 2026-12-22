@@ -1,4 +1,4 @@
-"""Protected paths check (isthmos/.github#26, AGENTS.md §5, protected tests).
+"""Protected paths check (barvak-lang/.github#26, AGENTS.md §5, protected tests).
 
 A pull request that touches a protected path cannot touch any other path. The protected
 paths are the patterns in .github/protected-paths.txt, read from the base side of the pull

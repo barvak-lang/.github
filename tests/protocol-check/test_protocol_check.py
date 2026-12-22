@@ -1,4 +1,4 @@
-"""Tests for protocol_check.py (isthmos/.github#23).
+"""Tests for protocol_check.py (barvak-lang/.github#23).
 
 Run: python3 -m unittest discover -s tests/protocol-check
 """
@@ -20,26 +20,26 @@ SAMPLES = HERE / "samples"
 SCRIPT = HERE / "protocol_check.py"
 
 VALID = [
-    "Closes isthmos/spec#12",
-    "closes isthmos/spec#12",
-    "CLOSES isthmos/spec#12",
-    "Closes isthmos/.github#23",
-    "Closes Isthmos/.github#23",
-    "Closes isthmos/spec#12.",
+    "Closes barvak-lang/spec#12",
+    "closes barvak-lang/spec#12",
+    "CLOSES barvak-lang/spec#12",
+    "Closes barvak-lang/.github#23",
+    "Closes Barvak-lang/.github#23",
+    "Closes barvak-lang/spec#12.",
 ]
 
 INVALID = [
     "This body has no linking keyword at all.",
-    "Fixes isthmos/spec#12",
-    "Resolves isthmos/spec#12",
-    "Encloses isthmos/spec#12",
+    "Fixes barvak-lang/spec#12",
+    "Resolves barvak-lang/spec#12",
+    "Encloses barvak-lang/spec#12",
     "Closes #12",
     "Closes spec#12",
-    "Closes isthmos/sp@c#12",
-    "Closes isthmos/spec#",
-    "Closes isthmos/spec#12abc",
-    "Closes isthmos/spec#12x",
-    "Closes isthmos/<repo>#<number>",
+    "Closes barvak-lang/sp@c#12",
+    "Closes barvak-lang/spec#",
+    "Closes barvak-lang/spec#12abc",
+    "Closes barvak-lang/spec#12x",
+    "Closes barvak-lang/<repo>#<number>",
 ]
 
 
@@ -56,19 +56,19 @@ class FindClosedIssue(unittest.TestCase):
 
     def test_number_is_read_whole(self):
         self.assertEqual(
-            protocol_check.find_closed_issue("Closes isthmos/.github#234"),
+            protocol_check.find_closed_issue("Closes barvak-lang/.github#234"),
             (".github", 234),
         )
 
     def test_reference_inside_a_longer_body(self):
-        body = "## Linked issue\r\n\r\nCloses isthmos/spec#12\r\n\r\n## Summary\r\n"
+        body = "## Linked issue\r\n\r\nCloses barvak-lang/spec#12\r\n\r\n## Summary\r\n"
         self.assertEqual(protocol_check.find_closed_issue(body), ("spec", 12))
 
     def test_shell_syntax_is_plain_text(self):
-        body = "$(id) `whoami` Closes isthmos/spec#$(id)"
+        body = "$(id) `whoami` Closes barvak-lang/spec#$(id)"
         self.assertIsNone(protocol_check.find_closed_issue(body))
         self.assertEqual(
-            protocol_check.find_closed_issue("`x` $(y) Closes isthmos/spec#7"),
+            protocol_check.find_closed_issue("`x` $(y) Closes barvak-lang/spec#7"),
             ("spec", 7),
         )
 
@@ -85,7 +85,7 @@ class RunCheck(unittest.TestCase):
     def test_valid_event_passes(self):
         code, out = self.run_main(SAMPLES / "valid-template-crlf.json")
         self.assertEqual(code, 0)
-        self.assertIn("isthmos/spec#12", out)
+        self.assertIn("barvak-lang/spec#12", out)
 
     def test_unfilled_template_fails_citing_the_rule(self):
         code, out = self.run_main(SAMPLES / "unfilled-template.json")

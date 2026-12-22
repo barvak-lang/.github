@@ -1,6 +1,6 @@
 ## Linked issue
 
-Closes isthmos/<repo>#<number>
+Closes barvak-lang/<repo>#<number>
 
 ## Summary
 

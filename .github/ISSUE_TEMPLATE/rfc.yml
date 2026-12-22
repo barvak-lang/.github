@@ -1,7 +1,7 @@
 name: RFC
 description: Propose a design decision. Only RFCs accepted by a human are authoritative.
 labels: ["type:rfc"]
-projects: ["isthmos/1"]
+projects: ["barvak-lang/1"]
 body:
   - type: textarea
     id: summary

@@ -1,12 +1,12 @@
 name: Task
 description: A unit of work an agent or a human can execute without outside context.
 type: Task
-projects: ["isthmos/1"]
+projects: ["barvak-lang/1"]
 body:
   - type: markdown
     attributes:
       value: |
-        Every section is required. Agents follow [AGENTS.md](https://github.com/isthmos/.github/blob/main/AGENTS.md).
+        Every section is required. Agents follow [AGENTS.md](https://github.com/barvak-lang/.github/blob/main/AGENTS.md).
         Use synthetic data only: never real patient or personal data.
   - type: textarea
     id: context
