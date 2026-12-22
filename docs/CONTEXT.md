@@ -19,7 +19,7 @@ health applications without being experts in HL7 FHIR, openEHR, IHE or clinical 
 
 - Name: **Barvak** (previously "Isthmos", renamed by RFC 0015; before that
   "Istmo", renamed because of an existing Rust crate `istmo`).
-- Domain: barvak.dev. GitHub organization: `isthmos`, display name "Isthmos Health".
+- Intended domain: barvak.dev (not registered). GitHub organization: `isthmos`, display name "Isthmos Health".
 - Reservations (RFC 0015): only the organization `barvak-lang` is held; the npm scope `@barvak` and the domain `barvak.dev`, with `registry.barvak.dev`, are the intended names and are not reserved.
 - Everything public is in **English**. All repositories are **private until the first beta**,
   except `.github`, made public on 2026-12-06 (organization profile and default community files).
