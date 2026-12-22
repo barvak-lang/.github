@@ -1659,6 +1659,348 @@ PY
 python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
 # AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it changes.""".replace("KEYS", '["N-RFC", "N-PROJECT", "F-REGISTRY1221C"]'))
 
+task("F-REGISTRY1222A", ".github", "Foundations", "E-FOUND",
+     "Record the roadmap registry changes of 2026-12-22: the Barvak rename tasks", ["type:chore", "area:governance"],
+     size="S", priority="High",
+     context="Every registry correction goes in a new branch with its own task (human decision of 2026-12-17). RFC 0015 (isthmos/rfcs#39) was accepted on 2026-12-22 (https://github.com/isthmos/rfcs/pull/40#issuecomment-7932355028), so the rename tasks that follow it are added now (human decision of 2026-12-21). Human decisions of 2026-12-22 on the proposal of these tasks: text references to the organization in documents are renewed after the transfer window (N-REFS and its three copies), because before the transfer a reference to `barvak-lang` does not resolve (Q1 option (a)); the open issues are updated once, after the window (N-ISSUES, Q2 option (a)); the links are backed up and checked with a tested script (N-LINKS, Q3 option (a)); the registry and schedule scripts are renamed to `barvak-roadmap-*.py` in N-ISSUES, not in the window, so the pull requests of the window stay minimal, and their `ORG`, `PROJECT` and repository names change there too, so the final check of the window excludes them (Q4); the copied board is named \"Barvak Roadmap\" (Q5); N-CODE adds a CHANGELOG entry and leaves the existing entries as written; one Ready review covers the three copies of N-DOCS, one covers the four N-ORG-PREP tasks, and every other task has its own.",
+     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: the new tasks N-CODE, N-DOCS, N-DOCS-SPEC, N-DOCS-RFCS, N-DOCS-ISTHMOS, N-LINKS, N-PREP, N-ORG-PREP-GITHUB, N-ORG-PREP-SPEC, N-ORG-PREP-RFCS, N-ORG-PREP-ISTHMOS, N-WINDOW, N-ISSUES, N-REFS, N-REFS-SPEC, N-REFS-RFCS, N-REFS-ISTHMOS and N-LOCAL, with their dependencies, and the entry of this task.",
+         "FR-2: The pull request changes only the registry: no creation mode and no AGENTS.md; it implements none of the tasks it adds, and its title and body say so."],
+     ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
+         "AC-2: The diff against `develop` touches only `scripts/isthmos-roadmap-setup.py`.",
+         "AC-3: The title and body of the pull request say that it only records the registry and implements none of the tasks it adds.",
+         "AC-4: No key of the registry appears twice."],
+     scope_out=["Implementing any of the tasks of FR-1", "Changing existing tasks other than through the dependencies of FR-1"],
+     interfaces=["scripts/isthmos-roadmap-setup.py (registry entries)"],
+     verify="""git fetch origin && git diff --name-only origin/develop...HEAD   # AC-2: prints only scripts/isthmos-roadmap-setup.py
+python3 - <<'PY'   # AC-1: prints [] (needs gh)
+import subprocess
+s = open("scripts/isthmos-roadmap-setup.py").read(); m = 'if __name__ == "__main__":'; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g)
+index = {it["key"]: it for it in g["ITEMS"]}
+for k, (repo, number) in g["existing_issues"]().items():
+    if k in index: index[k]["number"] = number
+keys = KEYS
+live = {k: subprocess.run(["gh", "api", f"repos/isthmos/{index[k]['repo']}/issues/{index[k]['number']}", "--jq", ".body"], capture_output=True, text=True).stdout for k in keys if "number" in index.get(k, {})}
+print([k for k in keys if k not in live or live[k].strip() != g["render"](index[k], index).strip()])
+PY
+python3 -c 'from collections import Counter; s = open("scripts/isthmos-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-4: prints []
+# AC-3: verified by the person who reviews the pull request: the title and body say registry only, implementing none of the tasks it adds.""".replace("KEYS", '["N-CODE", "N-DOCS", "N-DOCS-SPEC", "N-DOCS-RFCS", "N-DOCS-ISTHMOS", "N-LINKS", "N-PREP", "N-ORG-PREP-GITHUB", "N-ORG-PREP-SPEC", "N-ORG-PREP-RFCS", "N-ORG-PREP-ISTHMOS", "N-WINDOW", "N-ISSUES", "N-REFS", "N-REFS-SPEC", "N-REFS-RFCS", "N-REFS-ISTHMOS", "N-LOCAL", "F-REGISTRY1222A"]'))
+
+# ------------------------------------------------- Barvak rename (RFC 0015)
+
+_RENAME_CTX = ("RFC 0015 (isthmos/rfcs#39, https://github.com/isthmos/rfcs/blob/develop/text/0015-rename-to-barvak.md), accepted on 2026-12-22, "
+               "renames the language, its tools and its GitHub organization from Isthmos to Barvak. Its order of the change: reservations, the RFC, "
+               "the language names in the compiler code, documents and synced files, the transfer window after its preparation, the open issues, and local tools. "
+               "RFC 0015 governs the names, including its rule for any other derived name: replace `isthmos` with `barvak`, keeping case and separators. "
+               "Until N-ISSUES is merged, no agent is launched on a task outside the rename tasks (human decision of 2026-12-22).")
+_ORG_MENTION = "isthmos/|--owner isthmos|repos/isthmos|orgs/isthmos|isthmos contract|isthmos.? organization|organization .?isthmos|isthmos-roadmap-"
+# Markdown files changed by a task: no more markdownlint errors than the same files on develop (some, such as AGENTS.md, already have findings).
+_LINT_NOWORSE = ("git fetch -q origin && f=$(git diff --name-only origin/develop...HEAD -- '*.md') && T=$(mktemp -d) && cp .markdownlint* \"$T\"/ 2>/dev/null; "
+                 "for p in $f; do mkdir -p \"$T/$(dirname \"$p\")\" && git show origin/develop:\"$p\" > \"$T/$p\" 2>/dev/null; done; "
+                 "before=$( (cd \"$T\" && npx markdownlint-cli2@0.24.2 $f 2>&1) | grep -c ' error '); after=$(npx markdownlint-cli2@0.24.2 $f 2>&1 | grep -c ' error '); "
+                 "echo \"before=$before after=$after\"; rm -rf \"$T\"")
+# The references to the organization that GitHub or a tool resolves or runs (RFC 0015, the transfer window, step 4).
+_ORGREF_CHECK = ("git grep -nEi \"uses: isthmos/|repository: isthmos/|github\\.repository *[!=]= *'isthmos/|projects: \\[\\\"isthmos/|--owner isthmos|repos/isthmos/|orgs/isthmos|closes isthmos/|isthmos contract\" "
+                 "-- . ':!docs/decisions' ':!reference' ':!text' ':!scripts/isthmos-roadmap-setup.py' ':!scripts/isthmos-roadmap-schedule.py'; echo \"refs=$?\"")
+_NEW_BEGIN = "<!-- BEGIN barvak contract: synced from barvak-lang/.github, do not edit -->"
+_NEW_END = "<!-- END barvak contract -->"
+_PRCHECKS = ("gh pr checks <pr> -R {owner}/{name}   # {ac}: protocol / Protocol check passes\n"
+             "gh run view \"$(gh run list -R {owner}/{name} --branch <branch> --workflow protocol.yml --limit 1 --json databaseId --jq '.[0].databaseId')\" -R {owner}/{name} --json jobs --jq '.jobs[].steps[] | \"\\(.name) \\(.conclusion)\"'   # {ac}: \"Check out the calling repository for the drift check success\" and \"Drift check success\"")
+NO_CODE_TASKS |= {"N-DOCS-ISTHMOS", "N-ORG-PREP-ISTHMOS", "N-REFS-ISTHMOS"}
+# N-CODE changes names only: no new behavior and no new diagnostics.
+PROFILE_OVERRIDES["N-CODE"] = dict(
+    drop_nfr=[STACKS["ts"]["nfr"][1]],
+    dod={STACKS["rust"]["dod"][0]: "`cargo build --locked`, `cargo test --locked`, `cargo clippy --locked --all-targets -- -D warnings` and `cargo fmt --check` pass at the repository root locally and in CI, and the generated workspace builds, tests and lints outside the repository (AC-1).",
+         CODE_DOD[0]: "No new behavior: the existing tests, updated to the new names, pass; the end-to-end run is in the Verification and in the `generated-workspace` job."})
+
+task("N-CODE", "isthmos", "Foundations", "E-FOUND",
+     "Rename the language names in the compiler code to Barvak", ["type:chore", "area:cli"],
+     size="M", priority="High", stack=["ts", "rust"],
+     context=_RENAME_CTX + " This task is step 3 of that order for the compiler repository: it changes the language names in code, tests, build files and the repository's own documents. The files synced from isthmos/.github change in N-DOCS and its copy N-DOCS-ISTHMOS; the references to the organization change in the transfer window (N-ORG-PREP-ISTHMOS) and after it (N-REFS-ISTHMOS). Human decisions of 2026-12-20 and 2026-12-22: the example prints \"Hello, Barvak!\"; CHANGELOG.md gets one new entry and its existing entries stay as written. C-INDENT and the grammar tasks (G-) stay frozen until this task is merged, because it renames `packages/language/src/isthmos.langium` (human decision of 2026-12-21).",
+     fr=["FR-1: These files are renamed with `git mv`: `packages/language/src/isthmos.langium` to `barvak.langium`, `packages/language/src/isthmos-module.ts` to `barvak-module.ts`, `packages/language/src/isthmos-validator.ts` to `barvak-validator.ts`, `crates/isthmos-runtime/` to `crates/barvak-runtime/`, and `examples/hello/hello.isthmos` to `examples/hello/hello.bvk`.",
+         "FR-2: The names of RFC 0015 replace the old ones in code, tests, snapshots and build files: the language id `barvak` and the file extension `.bvk` (`langium-config.json`, the language server and the VS Code extension); the grammar name and every name Langium generates from it (for example `IsthmosAstType` becomes `BarvakAstType` and `createIsthmosServices` becomes `createBarvakServices`); the npm packages `@barvak/language`, `@barvak/cli`, `@barvak/lsp` and `@barvak/codegen-rust`, and the root package `barvak-workspace`; the VS Code extension `barvak` with publisher `barvak`; the command-line binary `barvak` (the `bin` entry of `packages/cli/package.json` and the usage text); the runtime crate `barvak-runtime` and its Rust path `barvak_runtime`; the build directory `.barvak/` and `barvak-cargo.lock`; any other derived name by the rule of RFC 0015.",
+         "FR-3: The example program prints `Hello, Barvak!`, and the tests, the snapshots and the `generated-workspace` job of `.github/workflows/ci.yml` expect that text and the paths of FR-1 and FR-2.",
+         "FR-4: `Cargo.lock` and `pnpm-lock.yaml` are regenerated by cargo and pnpm, not edited by hand, and no dependency version changes.",
+         "FR-5: `.gitignore`, `.vscode/tasks.json`, `README.md`, `packages/language/README.md` and the comments of the changed files use the new names; references to the organization (`isthmos/<repo>`, `github.com/isthmos/...`) stay as they are.",
+         "FR-6: CHANGELOG.md gets one entry under Unreleased, in a `### Changed` section, that names the rename and RFC 0015; its existing entries do not change."],
+     ac=["AC-1: `node packages/cli/bin/cli.js run examples/hello/hello.bvk` prints exactly `Hello, Barvak!`, and the generated workspace under `examples/hello/.barvak/build/rust` builds, tests and lints outside the repository.",
+         "AC-2: The `bin` entry is `\"barvak\": \"./bin/cli.js\"`, and outside the synced files, `.github/workflows/protocol.yml` and CHANGELOG.md, no line of the repository contains `isthmos` in any case, except references to the organization (`isthmos/.github`, `isthmos/spec`, `isthmos/rfcs`, `isthmos/isthmos`).",
+         "AC-3: The diff of CHANGELOG.md only adds lines.",
+         "AC-4: `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm lint` and `pnpm test` pass after removing `node_modules`, and the cargo commands pass with `--locked` at the repository root.",
+         "AC-5: On this task's pull request, the CI workflow passes, including the `generated-workspace` job."],
+     scope_out=["The files synced from isthmos/.github (AGENTS.md, CLAUDE.md, `agents/roles/`, `.claude/`, `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`): N-DOCS and N-DOCS-ISTHMOS",
+                "References to the organization, and `.github/workflows/protocol.yml`: N-ORG-PREP-ISTHMOS and N-REFS-ISTHMOS",
+                "The existing entries of CHANGELOG.md",
+                "Any change of behavior, syntax or dependency versions",
+                "Publishing any package, crate or extension"],
+     interfaces=["packages/language/ (`langium-config.json`, `package.json`, README.md, `src/` with the renamed files of FR-1, `test/`)",
+                 "packages/cli/", "packages/lsp/", "packages/codegen-rust/ (including the test snapshots)", "packages/vscode-extension/",
+                 "crates/isthmos-runtime/ (renamed to crates/barvak-runtime/)", "examples/hello/hello.isthmos (renamed to examples/hello/hello.bvk)",
+                 "package.json, Cargo.toml, Cargo.lock and pnpm-lock.yaml (repository root)", ".github/workflows/ci.yml", ".gitignore", ".vscode/tasks.json", "README.md",
+                 CHANGELOG_INTERFACE],
+     verify="""rm -rf node_modules packages/*/node_modules && pnpm install --frozen-lockfile && pnpm build && pnpm lint && pnpm test; echo "exit=$?"   # AC-4: exit=0
+cargo build --locked && cargo test --locked && cargo clippy --locked --all-targets -- -D warnings && cargo fmt --check; echo "exit=$?"   # AC-4, repository root: exit=0
+test "$(node packages/cli/bin/cli.js run examples/hello/hello.bvk)" = "Hello, Barvak!"; echo "exit=$?"   # AC-1: exit=0
+W=$(mktemp -d) && cp -r examples/hello/.barvak/build/rust/. "$W" && rm -rf "$W/target" && (cd "$W" && cargo build && cargo test && cargo clippy --all-targets -- -D warnings && cargo fmt --check); echo "exit=$?"   # AC-1, generated workspace outside the repository: exit=0
+grep -n '"barvak": "./bin/cli.js"' packages/cli/package.json; echo "exit=$?"   # AC-2: one line and exit=0
+git grep -n -i isthmos -- . ':!AGENTS.md' ':!CLAUDE.md' ':!agents/' ':!.claude/' ':!.github/ISSUE_TEMPLATE/' ':!.github/pull_request_template.md' ':!.github/workflows/protocol.yml' ':!CHANGELOG.md' | grep -viE 'isthmos/(\\.github|spec|rfcs|isthmos)\\b'; echo "left=$?"   # AC-2: prints nothing and left=1
+git fetch -q origin && git diff origin/develop...HEAD -- CHANGELOG.md | grep -E '^-[^-]'; echo "removed=$?"   # AC-3: prints nothing and removed=1
+# AC-5: the run URL of the CI workflow on the task pull request, with the `generated-workspace` job, is recorded on this issue; checked by the person who reviews the pull request.""")
+
+task("N-DOCS", ".github", "Foundations", "E-FOUND",
+     "Rename the language names in the contract, role files and documents of isthmos/.github", ["type:docs", "area:governance"],
+     size="XS", priority="High",
+     context=_RENAME_CTX + " This task is step 3 for the documents of isthmos/.github: it changes the language names, not the organization. Every mention of the GitHub organization (its name, `isthmos/<repo>` references, links, `gh` commands and the markers of the synced contract) changes in the transfer window (N-ORG-PREP-GITHUB, only what GitHub or a tool resolves or runs) or after it (N-REFS, the rest), human decision of 2026-12-22 (Q1 option (a)). AGENTS.md is unfrozen only for name changes (human decision of 2026-12-21). Three of the files are synced, so once this task is merged the drift check fails in spec, rfcs and isthmos until N-DOCS-SPEC, N-DOCS-RFCS and N-DOCS-ISTHMOS copy them; the three copies are launched together. The registry and schedule scripts change in N-ISSUES.",
+     fr=["FR-1: The language names of RFC 0015 replace the old ones in: the title line of AGENTS.md (no other line of AGENTS.md changes); `.github/ISSUE_TEMPLATE/bug.yml` (a minimal `.bvk` program, the output of `barvak --version`); `agents/roles/execution.md` (the `barvak-runtime` crate); and `docs/CONTEXT.md`.",
+         "FR-2: `docs/CONTEXT.md` describes the names of RFC 0015 and the positions recorded with its decision: only the organization `barvak-lang` is held; the npm scope `@barvak` and the domain `barvak.dev`, with `registry.barvak.dev`, are the intended names and are not reserved. The old name Isthmos stays only where the text tells the history of the name.",
+         "FR-3: No mention of the GitHub organization changes, and neither do the paths of the registry and schedule scripts (N-ISSUES)."],
+     ac=["AC-1: In the four files of FR-1, after leaving out the mentions of the organization, every line that still contains `isthmos` in any case is a line of `docs/CONTEXT.md` that tells the history of the name.",
+         "AC-2: The pull request changes only the four files of FR-1, and in AGENTS.md only its title line.",
+         "AC-3: The changed Markdown files have no more markdownlint errors than the same files on `develop`."],
+     scope_out=["Mentions of the GitHub organization: N-ORG-PREP-GITHUB and N-REFS", "The markdownlint findings that AGENTS.md and docs/CONTEXT.md already have on `develop`", "Copying the synced files to spec, rfcs and isthmos: N-DOCS-SPEC, N-DOCS-RFCS and N-DOCS-ISTHMOS",
+                "The registry and schedule scripts: N-ISSUES", "`docs/decisions/` and `reference/`", "Any rule of AGENTS.md"],
+     interfaces=["AGENTS.md (the title line)", ".github/ISSUE_TEMPLATE/bug.yml", "agents/roles/execution.md", "docs/CONTEXT.md"],
+     verify="""git grep -n -i isthmos -- AGENTS.md .github/ISSUE_TEMPLATE/bug.yml agents/roles/execution.md docs/CONTEXT.md | grep -viE "ORGMENTION"   # AC-1: only lines of docs/CONTEXT.md that tell the history of the name
+git fetch origin && git diff --name-only origin/develop...HEAD   # AC-2: only the four files of Interfaces
+git diff origin/develop...HEAD -- AGENTS.md | grep -E '^[-+][^-+]'   # AC-2: two lines, the old and the new title
+LINTNOWORSE   # AC-3: after is not greater than before
+# Reviewed by the person who reviews the pull request: AC-1 (each remaining line tells the history of the name), the rendered Markdown on GitHub and every link.""".replace("ORGMENTION", _ORG_MENTION).replace("LINTNOWORSE", _LINT_NOWORSE))
+
+_NDOCS_OWN = {
+    "spec": (["README.md", "CONVENTIONS.md"],
+             "FR-3: README.md and CONVENTIONS.md use the language names of RFC 0015: the title \"Barvak Language Specification\", the name of the language, and the code block info string `barvak`. Mentions of the organization do not change (N-REFS-SPEC)."),
+    "rfcs": (["README.md"],
+             "FR-3: README.md uses the language name Barvak. The RFC files under `text/` and the mentions of the organization do not change (RFC 0015; N-REFS-RFCS)."),
+    "isthmos": ([], "FR-3: No other file changes: the compiler names changed in N-CODE."),
+}
+for _repo in ["spec", "rfcs", "isthmos"]:
+    _own, _fr3 = _NDOCS_OWN[_repo]
+    _ref = f"../isthmos-github-ref-{_repo}"
+    task(f"N-DOCS-{_repo.upper()}", _repo, "Foundations", "E-FOUND",
+         f"Copy the renamed synced files to {_repo}" + (" and rename its own documents" if _own else ""), ["type:docs" if _own else "type:chore", "area:governance"],
+         size="XS", priority="High", blocked_by=["N-DOCS"] + (["N-CODE"] if _repo == "isthmos" else []),
+         context=_RENAME_CTX + f" N-DOCS (isthmos/.github#134) changes the language names in AGENTS.md, `.github/ISSUE_TEMPLATE/bug.yml` and `agents/roles/execution.md`, which are synced, so once it is merged the drift check fails on every pull request of isthmos/{_repo} until this copy is merged. The three copies are launched together, and one Ready review covers the three (human decision of 2026-12-22)." + (" This task also renames the language names in this repository's own documents (step 3 of RFC 0015)." + (" The shared Definition of done of spec tasks still names an `isthmos` code block until N-ISSUES; this task creates no code example." if _repo == "spec" else "") if _own else " N-CODE comes first because both change this repository."),
+         fr=["FR-1: The text between the begin and end marker lines of AGENTS.md becomes the whole AGENTS.md of isthmos/.github@develop, unchanged; the marker lines and the text after the end marker do not change.",
+             "FR-2: `.github/ISSUE_TEMPLATE/bug.yml` and `agents/roles/execution.md` are copied unchanged from isthmos/.github@develop.",
+             _fr3],
+         ac=["AC-1: The drift check of isthmos/.github@develop, run locally against this branch, reports no difference.",
+             "AC-2: The pull request changes only the files of Interfaces."]
+            + ([f"AC-3: In {' and '.join(_own)}, after leaving out the mentions of the organization, no line contains `isthmos` in any case.",
+                "AC-4: On this task's own pull request, the protocol check of isthmos/.github runs and passes, drift steps included."] if _own else
+               ["AC-3: On this task's own pull request, the protocol check of isthmos/.github runs and passes, drift steps included."]),
+         nfr=[f"NFR-{2 if _repo == 'spec' else 1}: The synced files are copies; nothing in them is edited by hand."],
+         scope_out=["Changing the copied files (they change in isthmos/.github)", "Mentions of the organization: N-ORG-PREP and N-REFS tasks", "Any other synced file that the drift check reports: apply the stop rule; do not copy it", "Accepted RFCs, `docs/decisions/` and `reference/`"],
+         interfaces=["AGENTS.md (the common block)", ".github/ISSUE_TEMPLATE/bug.yml", "agents/roles/execution.md"] + _own,
+         verify="\n".join([f"rm -rf {_ref} && git clone -q --depth 1 --branch develop https://github.com/isthmos/.github.git {_ref} && python3 {_ref}/tests/drift-check/drift_check.py --protocol {_ref} --caller .; echo \"drift=$?\"   # AC-1: drift=0",
+                           "git fetch origin && git diff --name-only origin/develop...HEAD   # AC-2: only the files of Interfaces"]
+                          + ([f"git grep -n -i isthmos -- {' '.join(_own)} | grep -viE \"{_ORG_MENTION}\"   # AC-3: prints nothing",
+                              f"npx markdownlint-cli2@0.24.2 {' '.join(_own)}; echo \"exit=$?\"   # lint: \"Summary: 0 issues\", exit=0",
+                              _PRCHECKS.format(owner="isthmos", name=_repo, ac="AC-4")] if _own else
+                             [_PRCHECKS.format(owner="isthmos", name=_repo, ac="AC-3")])))
+
+task("N-LINKS", ".github", "Foundations", "E-FOUND",
+     "Script to back up and check the sub-issue and blocked-by links of the roadmap issues", ["type:chore", "area:governance"],
+     size="S", priority="High",
+     context=_RENAME_CTX + " Before the transfer window, every parent (sub-issue) link and every blocked-by link of the issues of the four repositories is exported to a backup file, the link backup; the pilot of the window checks that `.github` keeps its links, including those with the other three repositories, and the final check compares the links with the backup, because the documentation does not say whether sub-issues and issue dependencies survive a transfer (RFC 0015, unresolved questions). Human decision of 2026-12-22 (Q3 option (a)): a tested script, like the board script of isthmos/.github#128 (`scripts/roadmap-project-migrate.py`), instead of commands written in the task. During the window the repositories have different owners, so the script takes each repository as `OWNER/NAME`.",
+     fr=["FR-1: `scripts/roadmap-links.py` uses only the Python standard library and calls `gh` through `subprocess`, found on `PATH`, as `scripts/roadmap-project-migrate.py` does.",
+         "FR-2: `export --repo OWNER/NAME [--repo OWNER/NAME ...] --out FILE` reads every issue of the given repositories, open and closed, without pull requests, and writes one JSON object with the keys `repos` (the list as given) and `issues`: a list ordered by `url`, where each issue has `url`, `parent` (the URL of its parent issue, or `null`) and `blocked_by` (the sorted URLs of the issues that block it, open or closed, in any repository). Links to issues outside the given repositories are kept as they are. It reads every page; an incomplete or failed read stops the export with a non-zero exit code and no file is written. Running it twice on unchanged repositories writes the same file. It makes no write call.",
+         "FR-3: `check --repo OWNER/NAME [--repo ...] --in FILE [--map OLD=NEW ...]` rewrites the URLs of the file with `--map`, with the same rule and the same errors as `scripts/roadmap-project-migrate.py` (OLD and NEW are `owner` or `owner/repo`, the longest match wins, both sides of a pair have the same form, an `OLD` given twice is an error, errors exit non-zero before any call to `gh`), reads the links of the given repositories as `export` does, and prints every difference: an issue of the file that is missing, an issue that is not in the file, a parent that differs, and each blocked-by link added or removed. It exits 1 if there is any difference and 0, printing `no differences`, otherwise. It makes no write call.",
+         "FR-4: Tests in `tests/roadmap-links/` use `unittest` and a fake `gh` executable put first on `PATH` that answers from fixture data, as in `tests/project-migrate/`. `.github/workflows/protocol-check-tests.yml` runs them with `python3 -m unittest discover -s tests/roadmap-links`, and its `paths:` filter also lists `tests/roadmap-links/**` and `scripts/roadmap-links.py`."],
+     nfr=["NFR-1: No real data in fixtures: the fake repositories use invented issue URLs under a fake owner.",
+          "NFR-2: Read only: neither command makes a write call to GitHub."],
+     ac=["AC-1: Against the fake `gh`, `export` writes the JSON of FR-2, ordered by `url`, with a parent and a blocked-by link that point to an issue of another repository, and makes no write call.",
+         "AC-2: `check` against the same fake state exits 0 and prints `no differences`.",
+         "AC-3: `check` reports a removed parent link, a removed blocked-by link, an added blocked-by link and a missing issue, each on its own line, and exits 1.",
+         "AC-4: `check` with `--map isthmos=barvak-lang --map isthmos/isthmos=barvak-lang/barvak` compares `https://github.com/isthmos/isthmos/issues/1` with `https://github.com/barvak-lang/barvak/issues/1` and `https://github.com/isthmos/spec/issues/2` with `https://github.com/barvak-lang/spec/issues/2`; a pair of different forms, or an `OLD` given twice, exits non-zero before any call to `gh`.",
+         "AC-5: When the fake `gh` fails a read or returns an incomplete list, `export` exits non-zero and writes no file.",
+         "AC-6: `export` against the four real repositories (read only) writes as many issues as `gh api` lists for them, and `check` with that file right away exits 0.",
+         "AC-7: Each of AC-1 to AC-5 has at least one test whose name starts with `test_ac<n>_`, and the CI workflow runs the folder and lists `tests/roadmap-links/**` and `scripts/roadmap-links.py` in its `paths:` filter."],
+     scope_out=["Writing or repairing links on GitHub", "Running the script inside the transfer window (N-PREP and N-WINDOW)", "Board items, labels, milestones and issue types"],
+     interfaces=["scripts/roadmap-links.py (new)", "tests/roadmap-links/** (new)", ".github/workflows/protocol-check-tests.yml (one step that runs tests/roadmap-links, and `tests/roadmap-links/**` and `scripts/roadmap-links.py` added to `paths:`)"],
+     verify="""python3 -m unittest discover -s tests/roadmap-links 2>&1 | tail -1   # AC-1 to AC-5: OK
+for n in 1 2 3 4 5; do grep -rqE "def test_ac${n}_" tests/roadmap-links || echo "missing test_ac${n}_"; done; w=.github/workflows/protocol-check-tests.yml; grep -q 'unittest discover -s tests/roadmap-links' $w && grep -qF 'tests/roadmap-links/**' $w && grep -qF 'scripts/roadmap-links.py' $w; echo "tests=$?"   # AC-7: no "missing" line, tests=0
+R="--repo isthmos/.github --repo isthmos/spec --repo isthmos/rfcs --repo isthmos/isthmos"; out=$(mktemp) && python3 scripts/roadmap-links.py export $R --out "$out" && python3 -c 'import json, sys; print(len(json.load(open(sys.argv[1]))["issues"]))' "$out" && for r in .github spec rfcs isthmos; do gh api --paginate "repos/isthmos/$r/issues?state=all&per_page=100" --jq '.[] | select(.pull_request | not) | .number'; done | wc -l && python3 scripts/roadmap-links.py check $R --in "$out"; echo "check=$?"; rm -f "$out"   # AC-6: the two numbers are equal, "no differences", check=0 (needs gh)""")
+
+task("N-PREP", ".github", "Foundations", "E-FOUND",
+     "Prepare barvak-lang for the transfer window", ["type:chore", "area:governance"],
+     executor="Human", size="S", priority="High", blocked_by=["N-LINKS"],
+     context=_RENAME_CTX + " This task is the preparation that RFC 0015 places before the transfer window. Issue types are kept on transfer only if the destination organization has a type with the same name, so Epic is created first (Task already exists in `barvak-lang`). A copied project keeps its views, fields and workflows, except auto-add workflows, but not its items (RFC 0015, [G3]); the items are loaded with the board script of isthmos/.github#128. Positions recorded with the decision of RFC 0015: until `barvak.dev` is registered, the organization profile points to https://github.com/barvak-lang. Human decision of 2026-12-22 (Q5): the copied board is named \"Barvak Roadmap\". The profile name follows the rule for derived names (\"Isthmos Health\" becomes \"Barvak Health\"); the description \"Health Interoperability Language\" has no derived name and stays. The pull requests of N-ORG-PREP point the issue forms to the number of the copied board, so they wait for this task.",
+     fr=["FR-1: The human creates the issue type `Epic` in `barvak-lang`, with the description and color of the type in `isthmos` (\"Capability grouping several tasks\", purple).",
+         "FR-2: The profile of `barvak-lang` gets the name \"Barvak Health\", the description \"Health Interoperability Language\" and the website https://github.com/barvak-lang.",
+         "FR-3: The human copies the project \"Isthmos Roadmap\" (project 1 of `isthmos`) to `barvak-lang` in the GitHub interface, with the name \"Barvak Roadmap\", and records its number on this issue.",
+         "FR-4: The board backup: `python3 scripts/roadmap-project-migrate.py export --owner isthmos --project 1 --out board-backup.json`, then `import --owner barvak-lang --project <number> --in board-backup.json`, repeated until an import reports no item added and no item changed.",
+         "FR-5: The link backup: `python3 scripts/roadmap-links.py export --repo isthmos/.github --repo isthmos/spec --repo isthmos/rfcs --repo isthmos/isthmos --out link-backup.json`.",
+         "FR-6: The human keeps both files until N-WINDOW ends, and records on this issue the number of the new board, the number of items of both boards and the number of issues of the link backup."],
+     ac=["AC-1: `barvak-lang` has the issue type Epic.",
+         "AC-2: The profile of `barvak-lang` shows the values of FR-2.",
+         "AC-3: The board \"Barvak Roadmap\" exists in `barvak-lang`, has as many items as project 1 of `isthmos`, and one more import of `board-backup.json` makes no change.",
+         "AC-4: `roadmap-links.py check` with `link-backup.json` against the four repositories reports no differences.",
+         "AC-5: A comment on this issue records the values of FR-6."],
+     scope_out=["Transferring any repository (N-WINDOW)", "The workflow that adds sub-issues to the board (step 5 of the window)", "Registering `barvak.dev` or reserving `@barvak` (not reserved on acceptance of RFC 0015)", "Closing the old board (after the final check of N-WINDOW)"],
+     interfaces=["Organization `barvak-lang` (issue types, profile, projects)", "Project 1 of `isthmos` (read only)", "scripts/roadmap-project-migrate.py and scripts/roadmap-links.py (run, not changed)", "This issue (comment with the values of FR-6)"],
+     verify="""gh api graphql -f query='{organization(login:"barvak-lang"){issueTypes(first:20){nodes{name}}}}' --jq '[.data.organization.issueTypes.nodes[].name] | index("Epic") != null'   # AC-1: true
+gh api orgs/barvak-lang --jq '"\\(.name)|\\(.description)|\\(.blog)"'   # AC-2: Barvak Health|Health Interoperability Language|https://github.com/barvak-lang
+gh project view <number> --owner barvak-lang --format json --jq '"\\(.title) \\(.items.totalCount)"'; gh project view 1 --owner isthmos --format json --jq .items.totalCount   # AC-3: "Barvak Roadmap" and the same number of items
+python3 scripts/roadmap-project-migrate.py import --owner barvak-lang --project <number> --in board-backup.json   # AC-3: no item added and no item changed
+python3 scripts/roadmap-links.py check --repo isthmos/.github --repo isthmos/spec --repo isthmos/rfcs --repo isthmos/isthmos --in link-backup.json; echo "check=$?"   # AC-4: no differences, check=0
+# AC-5: the comment on this issue.""")
+
+task("N-ORG-PREP-GITHUB", ".github", "Foundations", "E-FOUND",
+     "Change the organization references of isthmos/.github to barvak-lang (merged in the transfer window)", ["type:chore", "area:governance"],
+     size="S", priority="High", blocked_by=["N-PREP", "N-DOCS"],
+     context=_RENAME_CTX + " Step 4 of the transfer window merges four pull requests, `.github` first, that change every reference to the organization that GitHub or a tool resolves or runs: `uses:`, `repository:`, the `github.repository` conditions, `gh` commands, hooks, `projects:` in the issue forms (pointing to the copied board in `barvak-lang`, numbered in N-PREP), templates and AGENTS.md. This task opens the pull request of `.github`; it is not merged until the window. Before the transfer its Protocol check fails, because the conditions name `barvak-lang/.github` and the reusable workflow does not exist yet; RFC 0015 allows that merge only inside the window, when every failing step fails because of a reference to the organization. The copies in spec, rfcs and isthmos (N-ORG-PREP-SPEC, N-ORG-PREP-RFCS, N-ORG-PREP-ISTHMOS) copy the synced files from this pull request's branch. Human decision of 2026-12-22 (Q4): the pull requests of the window stay minimal, so the registry and schedule scripts (`ORG`, `PROJECT`, the repository names and their file names) change in N-ISSUES, and text references in documents change in N-REFS. One Ready review covers the four N-ORG-PREP tasks (human decision of 2026-12-22).",
+     fr=["FR-1: In these files every reference to the organization `isthmos` becomes `barvak-lang`, and the repository name `isthmos` becomes `barvak` where it names the compiler repository (`isthmos/.github` becomes `barvak-lang/.github`, `isthmos/isthmos` becomes `barvak-lang/barvak`), comments and messages included: `.github/workflows/protocol-check.yml`, `.github/workflows/protocol-check-tests.yml`, `.github/workflows/protocol.yml`, `tests/drift-check/**`, `tests/protocol-check/**` (the `Closes` rule of `protocol_check.py`, its tests and samples), `tests/hooks/**`, `.claude/hooks/block-protected-push.sh` and `.github/ISSUE_TEMPLATE/*`.",
+         f"FR-2: The marker lines of the synced contract become `{_NEW_BEGIN}` and `{_NEW_END}` in `tests/drift-check/drift_check.py` and its tests.",
+         "FR-3: The issue forms point to the copied board: `projects: [\"barvak-lang/<number>\"]`, with the number recorded in N-PREP.",
+         "FR-4: In AGENTS.md and `.github/pull_request_template.md` only the lines that GitHub or a tool runs change: the project line of §3 (\"Barvak Roadmap\", `gh project … <number> --owner barvak-lang`), the `gh` commands of §3 and §8, and the `Closes barvak-lang/<repo>#<number>` lines. Every other line stays (N-REFS).",
+         "FR-5: Nothing else changes: not the registry and schedule scripts (N-ISSUES), not `tests/project-migrate/` (its tests use the old URLs on purpose, for `--map`), not `docs/decisions/` or `reference/`, not other documents.",
+         "FR-6: The pull request stays open until the window, with `needs:review`; its Verification runs locally."],
+     ac=["AC-1: No reference of the kinds of step 4 to the organization `isthmos` is left outside the excluded paths.",
+         "AC-2: The unit tests of `tests/protocol-check`, `tests/drift-check` and `tests/project-migrate`, and the two hook tests, pass.",
+         "AC-3: The pull request changes only the files of Interfaces, and in AGENTS.md and the pull request template only the lines of FR-4.",
+         "AC-4: The issue forms name the board number recorded in N-PREP."],
+     scope_out=["Merging the pull request (the human, in N-WINDOW)", "The registry and schedule scripts: N-ISSUES", "Text references and the organization name in documents: N-REFS", "Copying the synced files to spec, rfcs and isthmos: the other three N-ORG-PREP tasks", "`tests/project-migrate/`, `docs/decisions/` and `reference/`"],
+     interfaces=[".github/workflows/protocol-check.yml", ".github/workflows/protocol-check-tests.yml (comments)", ".github/workflows/protocol.yml (comments)", "tests/drift-check/**", "tests/protocol-check/**", "tests/hooks/**", ".claude/hooks/block-protected-push.sh", ".github/ISSUE_TEMPLATE/*", ".github/pull_request_template.md (the `Closes` line)", "AGENTS.md (the lines of FR-4)"],
+     verify=_ORGREF_CHECK + "   # AC-1: prints nothing and refs=1\n"
+            + """for d in protocol-check drift-check project-migrate; do python3 -m unittest discover -s tests/$d 2>&1 | tail -1; done; bash tests/hooks/test-pre-push.sh >/dev/null 2>&1; echo "pre-push=$?"; bash tests/hooks/test-claude-hook.sh >/dev/null 2>&1; echo "claude-hook=$?"   # AC-2: OK three times, pre-push=0, claude-hook=0
+git fetch origin && git diff --name-only origin/develop...HEAD; git diff origin/develop...HEAD -- AGENTS.md .github/pull_request_template.md | grep -E '^[-+][^-+]'   # AC-3: only files of Interfaces; only the lines of FR-4
+grep -h '^projects:' .github/ISSUE_TEMPLATE/*.yml | sort -u   # AC-4: one line, projects: ["barvak-lang/<number>"] with the number of N-PREP
+# Reviewed by the person who reviews the pull request: AC-3 and AC-4 against N-PREP; the Protocol check of this pull request is expected to fail until the window.""")
+
+for _repo in ["spec", "rfcs", "isthmos"]:
+    _ref = f"../isthmos-github-ref-{_repo}"
+    task(f"N-ORG-PREP-{_repo.upper()}", _repo, "Foundations", "E-FOUND",
+         f"Copy the organization references of barvak-lang to {_repo} (merged in the transfer window)", ["type:chore", "area:governance"],
+         size="XS", priority="High", blocked_by=["N-PREP", f"N-DOCS-{_repo.upper()}"],
+         context=_RENAME_CTX + f" N-ORG-PREP-GITHUB (isthmos/.github#137) opens the pull request of `.github` for step 4 of the transfer window; its issue stays open until the window, so it is not a blocker of this task: this task starts when that pull request is open and copies the synced files from its branch, so that both are merged in the window, `.github` first. Before the transfer, the Protocol check of this pull request fails, because it calls the reusable workflow of `barvak-lang/.github`, which does not exist yet; RFC 0015 allows that merge only inside the window. If the pull request of `.github` changes after this copy, the human records it on this issue and the copy is updated before the window. One Ready review covers the four N-ORG-PREP tasks (human decision of 2026-12-22).",
+         fr=["FR-1: Precondition: an open pull request closes isthmos/.github#137; if there is none, apply the stop rule. Its head branch is the source of the copies of FR-2 and FR-3.",
+             f"FR-2: The begin and end marker lines of AGENTS.md become `{_NEW_BEGIN}` and `{_NEW_END}`, the text between them becomes the whole AGENTS.md of that branch, unchanged, and the text after the end marker does not change.",
+             "FR-3: Every synced file that differs from that branch is copied unchanged from it, and `.github/workflows/protocol.yml` becomes a copy of its `tests/drift-check/protocol-caller.yml`.",
+             "FR-4: No other file changes. The pull request stays open until the window, with `needs:review`; its Verification runs locally."],
+         ac=["AC-1: The drift check of that branch, run locally against this branch, reports no difference.",
+             "AC-2: No reference of the kinds of step 4 to the organization `isthmos` is left in this repository.",
+             "AC-3: The pull request changes only the files of Interfaces."],
+         nfr=["NFR-1: Copies only; nothing is edited by hand."],
+         scope_out=["Merging the pull request (the human, in N-WINDOW)", "Changing the copied files (they change in the pull request of N-ORG-PREP-GITHUB)", "Text references and the organization name in this repository's own files: N-REFS-" + _repo.upper()],
+         interfaces=["AGENTS.md (the marker lines and the common block)", ".github/workflows/protocol.yml",
+                     "The synced files that the pull request of N-ORG-PREP-GITHUB changes, among `CLAUDE.md`, `.github/ISSUE_TEMPLATE/*`, `.github/pull_request_template.md`, `.githooks/pre-push`, `.claude/settings.json`, `.claude/hooks/*`, `agents/roles/*.md` and `.claude/agents/*.md`"],
+         verify="\n".join([f"B=$(gh api graphql -f query='{{repository(owner:\"isthmos\",name:\".github\"){{issue(number:137){{closedByPullRequestsReferences(first:5,includeClosedPrs:false){{nodes{{headRefName}}}}}}}}}}' --jq '.data.repository.issue.closedByPullRequestsReferences.nodes[0].headRefName') && echo \"$B\" && rm -rf {_ref} && git clone -q --depth 1 --branch \"$B\" https://github.com/isthmos/.github.git {_ref} && python3 {_ref}/tests/drift-check/drift_check.py --protocol {_ref} --caller .; echo \"drift=$?\"   # AC-1: the branch name and drift=0",
+                           _ORGREF_CHECK + "   # AC-2: prints nothing and refs=1",
+                           "git fetch origin && git diff --name-only origin/develop...HEAD   # AC-3: only files of Interfaces",
+                           "# The Protocol check of this pull request is expected to fail until the window."]))
+
+task("N-WINDOW", ".github", "Foundations", "E-FOUND",
+     "Transfer window: move the four repositories to barvak-lang", ["type:chore", "area:governance"],
+     executor="Human", size="M", priority="High", blocked_by=["N-PREP", "N-CODE", "N-DOCS-SPEC", "N-DOCS-RFCS", "N-DOCS-ISTHMOS"],
+     context=_RENAME_CTX + " This task is the transfer window of RFC 0015, run by the human with no agent at work. It starts when the four pull requests of N-ORG-PREP (isthmos/.github#137, isthmos/spec#52, isthmos/rfcs#42, isthmos/isthmos#119) are open and reviewed; their issues close when those pull requests are merged in step 4, so they are not blockers of this task. Positions recorded with the decision of RFC 0015: the issues that the window's pull requests close (the four N-ORG-PREP issues) are expected to be Done, so their Status is left out of the comparison with the window backup, and the last import does not set their old Status again; the unresolved questions are checked by the pilot and after the window. Human decision of 2026-12-22 (Q4): the registry and schedule scripts change in N-ISSUES, right after the window, so the final check leaves them out and nobody runs them until then. The link backup is exported again in step 0, like the board, so the final check compares with the state right before the first transfer. The human updates the agent launcher in step 2 (human decision of 2026-12-22).",
+     fr=["FR-1: Preconditions: N-PREP is closed, and its board number is in the four N-ORG-PREP pull requests; no agent is at work (no issue has `agent:working` and no launcher run is active).",
+         "FR-2: Step 0, before the first transfer: the window backup `python3 scripts/roadmap-project-migrate.py export --owner isthmos --project 1 --out window-backup.json`, imported into the new board with `import --owner barvak-lang --project <number> --in window-backup.json` until an import reports no item added and no item changed; the link backup again with `roadmap-links.py export` into `window-links.json`; and, for each repository, the list of its issues with type, milestone and labels: `gh api --paginate \"repos/isthmos/<repo>/issues?state=all&per_page=100\" --jq '.[] | select(.pull_request | not) | \"\\(.number)\\t\\(.type.name // \"-\")\\t\\(.milestone.title // \"-\")\\t\\([.labels[].name] | sort | join(\",\"))\"' | sort -n > meta-<repo>.txt`.",
+         "FR-3: Step 1, the pilot: the human transfers `.github` to `barvak-lang` and checks that its issues keep their types, milestones and labels (the command of FR-2 with the new owner gives the same file), their parent and blocked-by links, including those with the other three repositories (`roadmap-links.py check` with every repository at its current owner and `--map isthmos/.github=barvak-lang/.github` reports no differences), and their items on the new board (an import of `window-backup.json` with that `--map` makes no change). If any of these is lost, the window stops and the human decides on this issue before the other three repositories are transferred.",
+         "FR-4: Step 2, right after each transfer and before any push: the git remote of that repository's local clone (its worktrees share it) and the agent launcher point to `barvak-lang` (`git remote set-url origin https://github.com/barvak-lang/<name>.git`).",
+         "FR-5: Step 3: the human transfers `spec`, `rfcs` and `isthmos`, which becomes `barvak`, each followed by step 2 and the checks of FR-3 for that repository.",
+         "FR-6: Step 4: the human merges the four N-ORG-PREP pull requests, `.github` first. A pull request may be merged with the Protocol check failing only inside the window and only when every failing step fails because of a reference to `isthmos/` (the reusable workflow or the checkout of `isthmos/.github`, the `github.repository` conditions, or drift from the transferred `.github`); any other failure blocks the merge.",
+         "FR-7: Step 5: the workflow that adds sub-issues to the board is set up again on the new board.",
+         "FR-8: The final check: in each of the four clones, at `develop`, no reference of the kinds of step 4 to `isthmos` is left outside the excluded paths and the registry and schedule scripts; a copy of the window backup in which the four N-ORG-PREP issues have Status `Done` (`jq` command in Verification), imported with `--map isthmos=barvak-lang --map isthmos/isthmos=barvak-lang/barvak`, makes no change; `roadmap-links.py check` of the four repositories in `barvak-lang` with `window-links.json` and the same `--map` reports no differences; and the issue lists of FR-2, taken again with the new owners, are equal to those of step 0.",
+         "FR-9: After the final check the human closes project 1 of `isthmos` and keeps it as an archive, not deleted, and records on this issue the result of every step."],
+     ac=["AC-1: The four repositories are in `barvak-lang`, and the compiler repository is `barvak-lang/barvak`.",
+         "AC-2: Every check of FR-3 passed for each repository, or the window stopped and the decision is recorded on this issue.",
+         "AC-3: The four N-ORG-PREP pull requests are merged, and every merge with the Protocol check failing meets FR-6.",
+         "AC-4: Every check of FR-8 passed, and the old board is closed.",
+         "AC-5: A comment on this issue records the result of every step."],
+     scope_out=["Agent work of any kind during the window", "The registry, the schedule script and the open issues: N-ISSUES", "Text references in documents: N-REFS and its copies", "Local folders and notes: N-LOCAL", "Creating any repository or fork in `isthmos` (never, RFC 0015)"],
+     interfaces=["The repositories `.github`, `spec`, `rfcs` and `isthmos` (transfer settings)", "Project 1 of `isthmos` and the board \"Barvak Roadmap\" of `barvak-lang`", "The four N-ORG-PREP pull requests", "The git remotes of the local clones and the agent launcher", "scripts/roadmap-project-migrate.py and scripts/roadmap-links.py (run, not changed)", "This issue (comment with the result of every step)"],
+     verify="for r in .github spec rfcs isthmos; do (cd ../$r && git pull -q --ff-only && " + _ORGREF_CHECK.replace("; echo \"refs=$?\"", "") + "; echo \"$r refs=$?\"); done   # AC-4: prints only the four refs=1 lines (run from a clone whose siblings are the four clones, before N-LOCAL renames them)\n"
+            + """jq --argjson done '["https://github.com/isthmos/.github/issues/137", "https://github.com/isthmos/spec/issues/52", "https://github.com/isthmos/rfcs/issues/42", "https://github.com/isthmos/isthmos/issues/119"]' '.items |= map(if (.url as $u | $done | index($u)) then .status = "Done" else . end)' window-backup.json > window-backup-final.json && python3 scripts/roadmap-project-migrate.py import --owner barvak-lang --project <number> --in window-backup-final.json --map isthmos=barvak-lang --map isthmos/isthmos=barvak-lang/barvak   # AC-4: no item added and no item changed
+python3 scripts/roadmap-links.py check --repo barvak-lang/.github --repo barvak-lang/spec --repo barvak-lang/rfcs --repo barvak-lang/barvak --in window-links.json --map isthmos=barvak-lang --map isthmos/isthmos=barvak-lang/barvak; echo "check=$?"   # AC-4: no differences, check=0
+for r in .github spec rfcs; do gh api --paginate "repos/barvak-lang/$r/issues?state=all&per_page=100" --jq '.[] | select(.pull_request | not) | "\\(.number)\\t\\(.type.name // "-")\\t\\(.milestone.title // "-")\\t\\([.labels[].name] | sort | join(","))"' | sort -n | diff - meta-$r.txt >/dev/null; echo "$r meta=$?"; done; gh api --paginate "repos/barvak-lang/barvak/issues?state=all&per_page=100" --jq '.[] | select(.pull_request | not) | "\\(.number)\\t\\(.type.name // "-")\\t\\(.milestone.title // "-")\\t\\([.labels[].name] | sort | join(","))"' | sort -n | diff - meta-isthmos.txt >/dev/null; echo "barvak meta=$?"   # AC-4: four lines with meta=0
+gh api graphql -f query='{organization(login:"isthmos"){projectV2(number:1){closed}}}' --jq .data.organization.projectV2.closed   # AC-4: true
+# AC-1 to AC-3 and AC-5: the comment on this issue.""")
+
+task("N-ISSUES", ".github", "Foundations", "E-FOUND",
+     "Rename the registry and schedule scripts to barvak-roadmap and update the open issues", ["type:chore", "area:governance"],
+     size="M", priority="High", blocked_by=["N-WINDOW"],
+     context=_RENAME_CTX + " This task is step 5 of the order: the open issues, whose bodies the registry renders. Human decisions of 2026-12-22: the open issues are updated once, after the window (Q2 option (a)); if the window is delayed, the orchestrator proposes a targeted `--update` of the tasks to be launched before it (for example C-INDENT); the scripts are renamed to `barvak-roadmap-*.py` here, not in the window, and their `ORG`, `PROJECT` and repository names change here too, so the final check of N-WINDOW leaves them out and nobody runs them between the window and this task (Q4). The hidden marker `<!-- isthmos-key: KEY -->` that links each entry to its issue stays: closed issues are not edited (RFC 0015), so a new marker would break the link to them.",
+     fr=["FR-1: `scripts/isthmos-roadmap-setup.py` and `scripts/isthmos-roadmap-schedule.py` are renamed with `git mv` to `scripts/barvak-roadmap-setup.py` and `scripts/barvak-roadmap-schedule.py`, and every reference to the old paths changes: the schedule script's import, `agents/roles/README.md`, the workflows, the documents of isthmos/.github and the Verification commands of the registry entries.",
+         "FR-2: `ORG = \"barvak-lang\"`, `PROJECT = \"Barvak Roadmap\"`, the compiler repository is `barvak` in `REPOS` and in every entry, and every `gh` call of both scripts works against `barvak-lang` and the board numbered in N-PREP (project number, project node id and field ids where the scripts hold them).",
+         "FR-3: The text of every entry uses the names of RFC 0015: the language names and the references to the organization (`barvak-lang/<repo>#<n>`, `barvak-lang/barvak#<n>`, links). A line that names Isthmos as the former name stays, and so does the `isthmos-key` marker (Context).",
+         "FR-4: Every open issue that has a registry key gets its body from the branch with `--update`, before the pull request is opened; closed issues do not change (RFC 0015)."],
+     ac=["AC-1: For every open issue that has a registry key, the issue body on GitHub is equal to what the script renders from the branch.",
+         "AC-2: The pull request changes only the two renamed scripts and the files that named their old paths, and its body lists those files.",
+         "AC-3: No key of the registry appears twice.",
+         "AC-4: In the two scripts, the lines that still contain `isthmos` in any case are only the `isthmos-key` marker and lines that name Isthmos as the former name.",
+         "AC-5: The title and body of the pull request say that it renames the scripts and records the registry, and implements none of the tasks it changes."],
+     scope_out=["Closed issues and merged pull requests (RFC 0015)", "Implementing any task of the registry", "Text references in documents other than the paths of FR-1: N-REFS", "Changing the `isthmos-key` marker"],
+     interfaces=["scripts/isthmos-roadmap-setup.py (renamed to scripts/barvak-roadmap-setup.py: `ORG`, `PROJECT`, `REPOS` and every entry)", "scripts/isthmos-roadmap-schedule.py (renamed to scripts/barvak-roadmap-schedule.py)", "agents/roles/README.md (the path of the registry script)", "Any other file of isthmos/.github that names the old script paths", "The open issues of the four repositories (bodies, with `--update`)"],
+     verify="""python3 - <<'PY'   # AC-1: prints [] (needs gh)
+import json, subprocess
+s = open("scripts/barvak-roadmap-setup.py").read(); m = 'if __name__ == "__main__":'; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g)
+index = {it["key"]: it for it in g["ITEMS"]}
+for k, (repo, number) in g["existing_issues"]().items():
+    if k in index: index[k]["number"] = number
+bad = []
+for k, it in index.items():
+    if "number" not in it: continue
+    issue = json.loads(subprocess.run(["gh", "api", f"repos/barvak-lang/{it['repo']}/issues/{it['number']}"], capture_output=True, text=True).stdout)
+    if issue["state"] == "open" and issue["body"].strip() != g["render"](it, index).strip(): bad.append(k)
+print(bad)
+PY
+git fetch origin && git diff --name-status origin/develop...HEAD   # AC-2: the two renames and the files that named the old paths
+python3 -c 'from collections import Counter; s = open("scripts/barvak-roadmap-setup.py").read(); m = "if __name__ == \\"__main__\\":"; i = s.rindex(m); g = {"__name__": "x"}; exec(s[:i] + "if False:" + s[i + len(m):], g); print([k for k, c in Counter(it["key"] for it in g["ITEMS"]).items() if c > 1])'   # AC-3: prints []
+git grep -n -i isthmos -- scripts/barvak-roadmap-setup.py scripts/barvak-roadmap-schedule.py | grep -v 'isthmos-key'   # AC-4: only lines that name Isthmos as the former name
+# AC-4 and AC-5: verified by the person who reviews the pull request.""")
+
+task("N-REFS", ".github", "Foundations", "E-FOUND",
+     "Renew the text references to the organization in isthmos/.github", ["type:docs", "area:governance"],
+     size="S", priority="High", blocked_by=["N-ISSUES"],
+     context=_RENAME_CTX + " After the transfer window, the references to the organization that GitHub or a tool resolves or runs already point to `barvak-lang` (N-ORG-PREP-GITHUB), and the registry and its scripts were renamed in N-ISSUES. This task renews the rest of the text: references such as `(isthmos/.github#25)`, links to `github.com/isthmos/...` and the name of the organization. Whether such references keep working through the redirect is not documented (RFC 0015), and before the transfer a reference to `barvak-lang` would not resolve, so they change only now (human decision of 2026-12-22, Q1 option (a)). Some files are synced, so once this task is merged the drift check fails in spec, rfcs and barvak until N-REFS-SPEC, N-REFS-RFCS and N-REFS-ISTHMOS copy them.",
+     fr=["FR-1: In every file of the repository except `docs/decisions/`, `reference/`, `scripts/barvak-roadmap-setup.py`, `scripts/barvak-roadmap-schedule.py` and `tests/project-migrate/`, every remaining mention of the organization changes: `isthmos/<repo>#<n>` becomes `barvak-lang/<repo>#<n>` and `isthmos/isthmos#<n>` becomes `barvak-lang/barvak#<n>`; links `https://github.com/isthmos/...` point to `https://github.com/barvak-lang/...`, with `isthmos/isthmos` becoming `barvak-lang/barvak`; `isthmos/.github` becomes `barvak-lang/.github`; the name of the organization in text becomes `barvak-lang`.",
+         "FR-2: A line that names Isthmos or the organization `isthmos` as the former name stays as it is.",
+         "FR-3: No rule, behavior or test expectation changes."],
+     ac=["AC-1: In the files of FR-1, every line that still contains `isthmos` in any case names it as the former name.",
+         "AC-2: The unit tests of `tests/protocol-check`, `tests/drift-check`, `tests/project-migrate` and `tests/roadmap-links` pass.",
+         "AC-3: The changed Markdown files have no more markdownlint errors than the same files on `develop`."],
+     scope_out=["`docs/decisions/` and `reference/`", "The markdownlint findings that files already have on `develop`", "The registry and schedule scripts (N-ISSUES)", "`tests/project-migrate/` (its tests use the old URLs on purpose)", "Copying the synced files to spec, rfcs and barvak: N-REFS-SPEC, N-REFS-RFCS and N-REFS-ISTHMOS"],
+     interfaces=["Every file of isthmos/.github except docs/decisions/, reference/, scripts/barvak-roadmap-setup.py, scripts/barvak-roadmap-schedule.py and tests/project-migrate/ (text references to the organization only)"],
+     verify="""git grep -n -i isthmos -- . ':!docs/decisions' ':!reference' ':!scripts/barvak-roadmap-setup.py' ':!scripts/barvak-roadmap-schedule.py' ':!tests/project-migrate'   # AC-1: only lines that name the former name
+for d in protocol-check drift-check project-migrate roadmap-links; do python3 -m unittest discover -s tests/$d 2>&1 | tail -1; done   # AC-2: OK four times
+LINTNOWORSE   # AC-3: after is not greater than before
+# Reviewed by the person who reviews the pull request: AC-1, the rendered Markdown on GitHub and every link.""".replace("LINTNOWORSE", _LINT_NOWORSE))
+
+for _repo, _name in [("spec", "spec"), ("rfcs", "rfcs"), ("isthmos", "barvak")]:
+    _ref = f"../barvak-github-ref-{_name}"
+    _excl = {"spec": "`reference/`", "rfcs": "the accepted RFCs under `text/` and `reference/`", "isthmos": "the existing entries of CHANGELOG.md and `reference/`"}[_repo]
+    _excl_git = {"spec": "':!reference'", "rfcs": "':!text' ':!reference'", "isthmos": "':!CHANGELOG.md' ':!reference'"}[_repo]
+    task(f"N-REFS-{_repo.upper()}", _repo, "Foundations", "E-FOUND",
+         f"Copy the renewed synced files to {_name} and renew its own text references", ["type:docs", "area:governance"],
+         size="XS", priority="Medium", blocked_by=["N-REFS"],
+         context=_RENAME_CTX + f" N-REFS (isthmos/.github#140) renews the text references to the organization in barvak-lang/.github, including synced files, so once it is merged the drift check fails on every pull request of this repository until this copy is merged. This task also renews the text references in this repository's own files, with the same rule. The three copies are launched together." + (" The existing CHANGELOG.md entries stay as written, as in N-CODE (human decision of 2026-12-22)." if _repo == "isthmos" else ""),
+         fr=["FR-1: The text between the marker lines of AGENTS.md becomes the whole AGENTS.md of barvak-lang/.github@develop, unchanged, and every synced file that differs is copied unchanged from it.",
+             f"FR-2: In this repository's own files, except {_excl}, every text reference to the organization is renewed with the rule of N-REFS FR-1, and a line that names Isthmos or the organization `isthmos` as the former name stays.",
+             "FR-3: No rule, behavior or test expectation changes."],
+         ac=["AC-1: The drift check of barvak-lang/.github@develop, run locally against this branch, reports no difference.",
+             f"AC-2: Outside {_excl}, every line that still contains `isthmos` in any case names it as the former name.",
+             "AC-3: The changed Markdown files have no more markdownlint errors than the same files on `develop`.",
+             "AC-4: On this task's own pull request, the protocol check runs and passes, drift steps included."],
+         nfr=[f"NFR-{2 if _repo == 'spec' else 1}: The synced files are copies; nothing in them is edited by hand."],
+         scope_out=["Changing the copied files (they change in barvak-lang/.github)", _excl[0].upper() + _excl[1:], "Any rule specific to this repository"],
+         interfaces=["AGENTS.md (the common block and the text after the end marker)", "The synced files that N-REFS changed",
+                     f"Every other file of this repository except {_excl} (text references to the organization only)"],
+         verify="\n".join([f"rm -rf {_ref} && git clone -q --depth 1 --branch develop https://github.com/barvak-lang/.github.git {_ref} && python3 {_ref}/tests/drift-check/drift_check.py --protocol {_ref} --caller .; echo \"drift=$?\"   # AC-1: drift=0",
+                           f"git grep -n -i isthmos -- . {_excl_git}   # AC-2: only lines that name the former name",
+                           _LINT_NOWORSE + "   # AC-3: after is not greater than before",
+                           _PRCHECKS.format(owner="barvak-lang", name=_name, ac="AC-4")]))
+
+task("N-LOCAL", ".github", "Foundations", "E-FOUND",
+     "Rename the local folders and tools after the Barvak rename", ["type:chore", "area:governance"],
+     executor="Human", size="XS", priority="Medium", blocked_by=["N-ISSUES"],
+     context=_RENAME_CTX + " This is step 6 of the order: local tools, folders and notes. The git remotes are not part of it: they are updated inside the window (N-WINDOW, step 2). The human updates the agent launcher (human decision of 2026-12-22). The orchestrator's notes are changed by the orchestrator with the human's permission. The Claude Code project memory lives in a folder named after the path of the working folder, so it must move with that folder or it is lost.",
+     fr=["FR-1: Folders: the clone `isthmos` becomes `barvak`, the working folder becomes `Barvak`, open worktrees are moved with `git worktree move`, and new worktrees are named after the new repository names.",
+         "FR-2: The orchestrator's notes: the Claude Code project memory moves with the working folder, the shared memory (ai-memoria) uses the new names, and the orchestrator's helper scripts use the new owner, the new script paths and the ids of the new board.",
+         "FR-3: The agent launcher uses the new owner, repository names and paths; the human changes it.",
+         "FR-4: The human records on this issue each item of FR-1 to FR-3 as done or not needed."],
+     ac=["AC-1: A comment on this issue lists each item of FR-1 to FR-3 as done or not needed, with the date."],
+     scope_out=["The git remotes (N-WINDOW, step 2)", "Any file of a repository"],
+     interfaces=["Local folders of the clones and worktrees", "Claude Code project memory and ai-memoria", "The orchestrator's helper scripts", "The agent launcher (changed by the human)", "This issue (comment)"])
+
 task("F-REGISTRY1219D", ".github", "Foundations", "E-FOUND",
      "Record the roadmap registry changes of 2026-12-19: X-SKELETON prints a text", ["type:chore", "area:governance"],
      size="XS", priority="High",
