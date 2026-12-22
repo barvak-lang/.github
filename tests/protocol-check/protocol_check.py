@@ -1,4 +1,4 @@
-"""Protocol check for pull requests in the isthmos organization (isthmos/.github#23).
+"""Protocol check for pull requests in the barvak-lang organization (barvak-lang/.github#23).
 
 Reads the pull request body from the event JSON at $GITHUB_EVENT_PATH and checks that it
 links its issue as AGENTS.md §3.6 requires. The body is untrusted input: it is only read
@@ -15,11 +15,11 @@ import unicodedata
 
 RULE_CLOSES = "AGENTS.md §3.6"
 
-# `Closes` as a whole word (case-insensitive), one space, owner `isthmos`
+# `Closes` as a whole word (case-insensitive), one space, owner `barvak-lang`
 # (case-insensitive), `/`, repo of letters, digits, `.`, `-`, `_`, `#`, digits.
 # What may follow the digits is checked in _ends_cleanly.
 _CLOSES = re.compile(
-    r"(?<![A-Za-z0-9_])closes isthmos/([A-Za-z0-9._-]+)#([0-9]+)",
+    r"(?<![A-Za-z0-9_])closes barvak-lang/([A-Za-z0-9._-]+)#([0-9]+)",
     re.IGNORECASE | re.ASCII,
 )
 
@@ -37,7 +37,7 @@ def _ends_cleanly(line, end):
 
 
 def find_closed_issue(body):
-    """Return (repo, number) of the first valid `Closes isthmos/<repo>#<number>`, else None."""
+    """Return (repo, number) of the first valid `Closes barvak-lang/<repo>#<number>`, else None."""
     for line in (body or "").splitlines():
         for match in _CLOSES.finditer(line):
             if _ends_cleanly(line, match.end()):
@@ -61,13 +61,13 @@ def main(environ):
     found = find_closed_issue(body)
     if found is None:
         print(
-            f"::error::The pull request body must contain `Closes isthmos/<repo>#<number>` "
+            f"::error::The pull request body must contain `Closes barvak-lang/<repo>#<number>` "
             f"with a real repository and issue number ({RULE_CLOSES})."
         )
         return 1
 
     repo, number = found
-    print(f"{RULE_CLOSES}: the pull request closes isthmos/{repo}#{number}.")
+    print(f"{RULE_CLOSES}: the pull request closes barvak-lang/{repo}#{number}.")
     return 0
 
 

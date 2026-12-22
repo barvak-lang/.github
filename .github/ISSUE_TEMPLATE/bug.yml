@@ -2,7 +2,7 @@ name: Bug
 description: Something does not work as specified.
 type: Bug
 labels: ["type:bug"]
-projects: ["isthmos/1"]
+projects: ["barvak-lang/1"]
 body:
   - type: markdown
     attributes:

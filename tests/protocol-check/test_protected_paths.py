@@ -1,4 +1,4 @@
-"""Tests for protected_paths.py (isthmos/.github#26).
+"""Tests for protected_paths.py (barvak-lang/.github#26).
 
 Run: python3 -m unittest discover -s tests/protocol-check
 

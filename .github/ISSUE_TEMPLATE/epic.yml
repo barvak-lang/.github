@@ -2,7 +2,7 @@ name: Epic
 description: A capability that groups several tasks (added as sub-issues).
 type: Epic
 labels: ["type:epic"]
-projects: ["isthmos/1"]
+projects: ["barvak-lang/1"]
 body:
   - type: textarea
     id: goal

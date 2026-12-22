@@ -1,11 +1,11 @@
-"""Drift check for the files synced from isthmos/.github (isthmos/.github#25).
+"""Drift check for the files synced from barvak-lang/.github (barvak-lang/.github#25).
 
-Compares the calling repository, checked out in `.caller`, with the isthmos/.github files
+Compares the calling repository, checked out in `.caller`, with the barvak-lang/.github files
 checked out in `.protocol` (the ref the reusable workflow was called with):
 
 - AGENTS.md starts with the begin marker line, and the text between it and the end marker
-  line equals the whole AGENTS.md of isthmos/.github; the text after the end marker is free.
-- Every synced file of isthmos/.github exists in the calling repository with the same
+  line equals the whole AGENTS.md of barvak-lang/.github; the text after the end marker is free.
+- Every synced file of barvak-lang/.github exists in the calling repository with the same
   content and the same executable bit. Extra files in the synced folders are accepted.
 - .github/workflows/protocol.yml equals tests/drift-check/protocol-caller.yml.
 
@@ -21,8 +21,8 @@ import stat
 import sys
 from pathlib import Path
 
-BEGIN = "<!-- BEGIN isthmos contract: synced from isthmos/.github, do not edit -->"
-END = "<!-- END isthmos contract -->"
+BEGIN = "<!-- BEGIN barvak contract: synced from barvak-lang/.github, do not edit -->"
+END = "<!-- END barvak contract -->"
 
 # Synced files, as glob patterns relative to the repository root (FR-1 (b)).
 SYNCED = [
@@ -36,8 +36,8 @@ SYNCED = [
     ".claude/agents/*.md",
 ]
 
-# Files that SYNCED matches but that stay only in isthmos/.github, as exact paths relative
-# to the repository root (isthmos/.github#80).
+# Files that SYNCED matches but that stay only in barvak-lang/.github, as exact paths relative
+# to the repository root (barvak-lang/.github#80).
 NOT_SYNCED = {
     "agents/roles/README.md",
 }
@@ -46,8 +46,8 @@ CALLER_SOURCE = "tests/drift-check/protocol-caller.yml"
 CALLER_TARGET = ".github/workflows/protocol.yml"
 
 FIX = (
-    "Fix: copy the file from isthmos/.github in a pull request to this repository, "
-    "and change it only in isthmos/.github."
+    "Fix: copy the file from barvak-lang/.github in a pull request to this repository, "
+    "and change it only in barvak-lang/.github."
 )
 
 
@@ -61,7 +61,7 @@ class Drift:
 
 
 def synced_files(protocol):
-    """Relative paths of the synced files present in isthmos/.github, sorted."""
+    """Relative paths of the synced files present in barvak-lang/.github, sorted."""
     found = set()
     for pattern in SYNCED:
         for path in protocol.glob(pattern):
@@ -84,7 +84,7 @@ def _diff(expected, actual, path):
         for line in difflib.unified_diff(
             _text(expected),
             _text(actual),
-            fromfile=f"isthmos/.github: {path}",
+            fromfile=f"barvak-lang/.github: {path}",
             tofile=f"this repository: {path}",
         )
     ]
@@ -95,13 +95,13 @@ def compare_file(protocol, caller, source, target):
     expected = protocol / source
     actual = caller / target
     if not actual.is_file():
-        return Drift(target, f"missing (copy of isthmos/.github {source})")
+        return Drift(target, f"missing (copy of barvak-lang/.github {source})")
     expected_data = expected.read_bytes()
     actual_data = actual.read_bytes()
     if expected_data != actual_data:
         return Drift(
             target,
-            f"differs from isthmos/.github {source}",
+            f"differs from barvak-lang/.github {source}",
             _diff(expected_data, actual_data, target),
         )
     if _is_executable(expected) != _is_executable(actual):
@@ -128,14 +128,14 @@ def compare_agents(protocol, caller):
     if block != expected:
         return Drift(
             "AGENTS.md",
-            "the block between the markers differs from isthmos/.github AGENTS.md",
+            "the block between the markers differs from barvak-lang/.github AGENTS.md",
             _diff(expected, block, "AGENTS.md"),
         )
     return None
 
 
 def find_drift(protocol, caller):
-    """Every difference between the calling repository and isthmos/.github."""
+    """Every difference between the calling repository and barvak-lang/.github."""
     results = [compare_agents(protocol, caller)]
     for path in synced_files(protocol):
         results.append(compare_file(protocol, caller, path, path))
@@ -145,7 +145,7 @@ def find_drift(protocol, caller):
 
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--protocol", default=".protocol", help="isthmos/.github checkout")
+    parser.add_argument("--protocol", default=".protocol", help="barvak-lang/.github checkout")
     parser.add_argument("--caller", default=".caller", help="calling repository checkout")
     args = parser.parse_args(argv)  # Exits 2 on wrong arguments.
 
@@ -157,23 +157,23 @@ def main(argv):
             return 2
     for needed in ("AGENTS.md", CALLER_SOURCE):
         if not (protocol / needed).is_file():
-            print(f"::error::{protocol / needed} does not exist; is {protocol} isthmos/.github?")
+            print(f"::error::{protocol / needed} does not exist; is {protocol} barvak-lang/.github?")
             return 2
 
     drifts = find_drift(protocol, caller)
     if not drifts:
-        print("Drift check: every synced file matches isthmos/.github.")
+        print("Drift check: every synced file matches barvak-lang/.github.")
         return 0
     for drift in drifts:
         print(f"::error::{drift.path}: {drift.message}")
         for line in drift.details:
             print(line)
-    print(f"Drift check: {len(drifts)} file(s) differ from isthmos/.github.")
+    print(f"Drift check: {len(drifts)} file(s) differ from barvak-lang/.github.")
     print(FIX)
     if any(drift.path == "AGENTS.md" for drift in drifts):
         print(
             f"For AGENTS.md, the file must start with the line {BEGIN}, followed by the whole "
-            f"AGENTS.md of isthmos/.github and the line {END}; this repository's own text goes "
+            f"AGENTS.md of barvak-lang/.github and the line {END}; this repository's own text goes "
             "after it."
         )
     return 1

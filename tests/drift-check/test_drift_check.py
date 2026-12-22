@@ -1,4 +1,4 @@
-"""Tests for drift_check.py (isthmos/.github#25).
+"""Tests for drift_check.py (barvak-lang/.github#25).
 
 Run: python3 -m unittest discover -s tests/drift-check
 

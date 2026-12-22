@@ -54,14 +54,14 @@ proves, does not; note it on the issue.
 
 ## 3. Work loop
 
-Project: **Isthmos Roadmap** (`gh project … 1 --owner isthmos`).
+Project: **Barvak Roadmap** (`gh project … 1 --owner barvak-lang`).
 Fields: Status, Type (native issue type), Executor, Size, Priority, Start date, Target date.
 
 1. **Pick** one Task that meets all of these:
    - Status = `Ready`;
    - Executor = `Agent`;
    - no open blockers:
-     `gh api repos/isthmos/<repo>/issues/<number>/dependencies/blocked_by --jq '[.[] | select(.state == "open")] | length'`
+     `gh api repos/barvak-lang/<repo>/issues/<number>/dependencies/blocked_by --jq '[.[] | select(.state == "open")] | length'`
      returns `0`;
    - no `agent:working` label (another agent has it).
 2. **Claim** it:
@@ -91,7 +91,7 @@ Fields: Status, Type (native issue type), Executor, Size, Priority, Start date, 
    them on GitHub when it creates the issue.
 5. **Verify** with the commands in the Verification section. Run them; do not assume.
 6. **Open a pull request into `develop`** using the repository template:
-   - the body contains `Closes isthmos/<repo>#<number>`;
+   - the body contains `Closes barvak-lang/<repo>#<number>`;
    - copy the acceptance criteria and tick only those you verified;
    - paste the verification output;
    - declare the model that did the work and the role it worked in, in the Agent section. Add no generic
@@ -192,11 +192,11 @@ the person who merges the release reviews them.
 
 ```bash
 # Tasks ready for agents
-gh project item-list 1 --owner isthmos --format json --limit 500 \
+gh project item-list 1 --owner barvak-lang --format json --limit 500 \
   --jq '.items[] | select(.status == "Ready" and .executor == "Agent") | .content.url'
 
 # Status field and option ids
-gh project field-list 1 --owner isthmos --format json \
+gh project field-list 1 --owner barvak-lang --format json \
   --jq '.fields[] | select(.name == "Status")'
 
 # Own worktree for a task, in its own folder (one per agent session)
@@ -205,8 +205,8 @@ git worktree add --no-track ../<repo>-issue-<number> -b feature/issue-<number>-<
 
 # Labels on a pull request or an issue. `gh pr edit` and `gh issue view` fail: they query
 # the retired classic Projects API. Read and edit issues and pull requests with `gh api`.
-gh api -X POST repos/isthmos/<repo>/issues/<number>/labels -f "labels[]=needs:review"
-gh api repos/isthmos/<repo>/issues/<number> --jq .body
+gh api -X POST repos/barvak-lang/<repo>/issues/<number>/labels -f "labels[]=needs:review"
+gh api repos/barvak-lang/<repo>/issues/<number> --jq .body
 
 # Set Status on an item
 gh project item-edit --id <item-id> --project-id <project-id> \
