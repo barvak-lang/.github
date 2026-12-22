@@ -6,6 +6,8 @@ on:
     paths:
       - "tests/protocol-check/**"
       - "tests/drift-check/**"
+      - "tests/project-migrate/**"
+      - "scripts/roadmap-project-migrate.py"
       - ".github/workflows/protocol-check*.yml"
 
 jobs:
@@ -23,3 +25,5 @@ jobs:
         run: python3 -m unittest discover -s tests/protocol-check
       - name: Run the drift check tests
         run: python3 -m unittest discover -s tests/drift-check
+      - name: Run the project migration tests
+        run: python3 -m unittest discover -s tests/project-migrate
