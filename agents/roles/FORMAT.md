@@ -23,7 +23,7 @@ Purpose, Owns and Never each start with this line, where `<role>` is the
 name of the role:
 
 ```markdown
-See [the role registry](https://github.com/isthmos/.github/blob/develop/agents/roles/README.md#<role>).
+See [the role registry](https://github.com/barvak-lang/.github/blob/develop/agents/roles/README.md#<role>).
 ```
 
 The link is absolute so that it resolves in every repository the file is
@@ -68,7 +68,7 @@ Every `.md` file under `agents/roles/` except `README.md`, and every wrapper
 A package owned by a single role can hold its own `<package>/AGENTS.md`,
 with the instructions specific to that package for that role, and a
 `<package>/CLAUDE.md` that imports it with the line `@AGENTS.md`. A-PKGAGENTS
-([isthmos/isthmos#103](https://github.com/isthmos/isthmos/issues/103))
+([barvak-lang/barvak#103](https://github.com/barvak-lang/barvak/issues/103))
 creates them once the packages exist, with at most 80 lines each.
 
-[registry]: https://github.com/isthmos/.github/blob/develop/agents/roles/README.md
+[registry]: https://github.com/barvak-lang/.github/blob/develop/agents/roles/README.md

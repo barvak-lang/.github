@@ -2,7 +2,7 @@
 
 ## Purpose
 
-See [the role registry](https://github.com/isthmos/.github/blob/develop/agents/roles/README.md#orchestrator).
+See [the role registry](https://github.com/barvak-lang/.github/blob/develop/agents/roles/README.md#orchestrator).
 
 ## Reference material
 
@@ -10,7 +10,7 @@ None.
 
 ## Owns
 
-See [the role registry](https://github.com/isthmos/.github/blob/develop/agents/roles/README.md#orchestrator).
+See [the role registry](https://github.com/barvak-lang/.github/blob/develop/agents/roles/README.md#orchestrator).
 
 ## Must pass
 
@@ -18,7 +18,7 @@ None.
 
 ## Never
 
-See [the role registry](https://github.com/isthmos/.github/blob/develop/agents/roles/README.md#orchestrator).
+See [the role registry](https://github.com/barvak-lang/.github/blob/develop/agents/roles/README.md#orchestrator).
 
 ## Stop triggers
 

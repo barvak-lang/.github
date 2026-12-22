@@ -1,6 +1,6 @@
 # Barvak — Working Context
 
-Copy of the working context kept in isthmos/.github/docs. It is non-authoritative (AGENTS.md §1):
+Copy of the working context kept in barvak-lang/.github/docs. It is non-authoritative (AGENTS.md §1):
 issues, their epics and accepted RFCs win on any difference.
 
 This file hands off the context of the design conversation held in Claude (December 2026) so that
@@ -19,7 +19,7 @@ health applications without being experts in HL7 FHIR, openEHR, IHE or clinical 
 
 - Name: **Barvak** (previously "Isthmos", renamed by RFC 0015; before that
   "Istmo", renamed because of an existing Rust crate `istmo`).
-- Intended domain: barvak.dev (not registered). GitHub organization: `isthmos`, display name "Isthmos Health".
+- Intended domain: barvak.dev (not registered). GitHub organization: `barvak-lang`, display name "Barvak Health".
 - Reservations (RFC 0015): only the organization `barvak-lang` is held; the npm scope `@barvak` and the domain `barvak.dev`, with `registry.barvak.dev`, are the intended names and are not reserved.
 - Everything public is in **English**. All repositories are **private until the first beta**,
   except `.github`, made public on 2026-12-06 (organization profile and default community files).
@@ -62,8 +62,8 @@ health applications without being experts in HL7 FHIR, openEHR, IHE or clinical 
   version where another is expected does not compile. Conversion is always explicit, through declared
   functions backed by the HL7 cross-version maps. Types are generated from StructureDefinition
   packages without version-specific logic, so R6 is a package (experimental while in ballot).
-  RFC isthmos/rfcs#18 (also decides R4B 4.3.0); R4 types isthmos/isthmos#92; epics R6
-  (isthmos/isthmos#90) and explicit conversion (isthmos/isthmos#91), both without milestone.
+  RFC barvak-lang/rfcs#18 (also decides R4B 4.3.0); R4 types barvak-lang/barvak#92; epics R6
+  (barvak-lang/barvak#90) and explicit conversion (barvak-lang/barvak#91), both without milestone.
 - Built-in namespaces that connect to preconfigured implementations:
   `fhir`, `snomed`, `loinc`, `icd`, `ucum`, `atc`, `whodrug`, `meddra`, `openehr`, `openhie`,
   `ihe`, `smart`, `db` (also `dicom`, `hl7v2`, `gs1`). They are predeclared names that cannot be
@@ -71,8 +71,8 @@ health applications without being experts in HL7 FHIR, openEHR, IHE or clinical 
 - Reserved words: full list in chapter 01 (spec#19), all reserved from v0.1; allowed as member names
   after `.`, field names and named-argument names. `map[K, V]` is the map type; the mapping
   declaration is `mapping`.
-- Profiles (chapter 17, spec#38): imported from installed IGs in v0.3 (isthmos/isthmos#87),
-  declared with `profile` and exported to FSH in v0.4 (isthmos/isthmos#89). Nominal, narrowed with
+- Profiles (chapter 17, spec#38): imported from installed IGs in v0.3 (barvak-lang/barvak#87),
+  declared with `profile` and exported to FSH in v0.4 (barvak-lang/barvak#89). Nominal, narrowed with
   `conforms`; `Code[ValueSet]` with exhaustive `match`.
 - Canonical `model` with `maps to fhir` / `maps to openehr` (maps without depending on either);
   compiled to FHIRconnect and run on openFHIR.
@@ -88,7 +88,7 @@ health applications without being experts in HL7 FHIR, openEHR, IHE or clinical 
   `requires`, `token.permits`.
 - Data access: `db` for legacy databases (read-only by default); `dataset` compiled to
   SQL on FHIR ViewDefinition. Typed AQL (`query` / `aql"""..."""`) is deferred to the epic
-  "openEHR capabilities" (isthmos/isthmos#65), not scheduled.
+  "openEHR capabilities" (barvak-lang/barvak#65), not scheduled.
 - MCP: `barvak mcp` dev server; apps can expose `mcp` blocks with PHI denied by default.
 
 ### Packages and tooling
@@ -101,10 +101,10 @@ health applications without being experts in HL7 FHIR, openEHR, IHE or clinical 
 - Third-party packages allowed; `extern` means Rust crates in the backend and `extern component` (React) in a view.
 
 ### Implementation
-- Parser and language server: decided by RFC 0009 (isthmos/rfcs#7; RFC 0006 Langium withdrawn 2026-12-11); Tree-sitter grammar in parallel for editors and GitHub.
+- Parser and language server: decided by RFC 0009 (barvak-lang/rfcs#7; RFC 0006 Langium withdrawn 2026-12-11); Tree-sitter grammar in parallel for editors and GitHub.
 - Execution: **Barvak transpiles to Rust from the alpha onwards** (decision of 2026-12-09; replaces
   "TypeScript on Node.js for alpha"). Three RFCs: RFC 0009 compiler and LSP implementation language
-  (isthmos/rfcs#7; the human leans toward TypeScript/Langium emitting Rust); Rust target for v0.1
+  (barvak-lang/rfcs#7; the human leans toward TypeScript/Langium emitting Rust); Rust target for v0.1
   (mapping, `barvak-runtime` crate, cargo pipeline, diagnostics); Rust target for v0.2 (inheritance,
   async). rust-anything (incremental migration tool) was evaluated and **rejected** (2026-12-10);
   principle kept: any future migration uses the golden and conformance suites as equivalence oracle.
@@ -117,12 +117,12 @@ health applications without being experts in HL7 FHIR, openEHR, IHE or clinical 
   types, validation on both sides (the backend has the last word), authorization declared once
   (SMART/OIDC with Keycloak; an unauthorized view action is a compile error), a clinical component
   library `@barvak/clinical-ui` in `packages/clinical-ui`, `extern component` as escape hatch,
-  generated code never edited. Architecture RFC: isthmos/rfcs#12. `view`, `api`, `interface` and
+  generated code never edited. Architecture RFC: barvak-lang/rfcs#12. `view`, `api`, `interface` and
   `component` are reserved from v0.1.
 
 ### Known risks
 - MUMPS precedent (domain-specific languages that isolate their community). Mitigation: generated output
-  can be kept without Barvak (normal cargo workspace and React project; isthmos/rfcs#9 FR-6).
+  can be kept without Barvak (normal cargo workspace and React project; barvak-lang/rfcs#9 FR-6).
 - Software as a Medical Device (SaMD) regulation for clinical logic.
 - Most production systems and national IGs are still FHIR R4: R4 is supported from v0.3 (HAPI FHIR only
   for R4 in v0.3). The radiology pilot runs entirely in the FHIR version of its guide, so it needs no conversion.
@@ -131,15 +131,15 @@ health applications without being experts in HL7 FHIR, openEHR, IHE or clinical 
 
 Schedule (2027, about 5 h/week of human review with Claude and Codex as implementers;
 generated by `.github/scripts/barvak-roadmap-schedule.py`, which also sets project Start/Target dates).
-Dates (applied 2026-12-11, isthmos/.github#51; no fixed windows, later milestones move as needed): Foundations
+Dates (applied 2026-12-11, barvak-lang/.github#51; no fixed windows, later milestones move as needed): Foundations
 2026-12-14 → 2027-03-26 · v0.1.0-alpha → 08-20 · v0.2.0-alpha → 11-12 · v0.3.0-alpha → 2028-02-04 ·
 v0.4.0-alpha → 2028-06-16 · v0.5.0-alpha → 2028-09-29 (v0.4 and v0.5 are provisional and are
-replanned after the adoption gate that closes v0.3, isthmos/isthmos#88).
-The original design document is in isthmos/rfcs as `reference/design-vision.md` (non-normative).
+replanned after the adoption gate that closes v0.3, barvak-lang/barvak#88).
+The original design document is in barvak-lang/rfcs as `reference/design-vision.md` (non-normative).
 Scaffold, CI, chapter 01, the lexer and the walking skeleton start early, in February-March 2027.
 The model: 2 agent lanes, a pace per milestone, the human's 3 slots a week shared
 by reviews and Human tasks (1 slot in the holiday weeks starting 2026-12-21 and 2026-12-28), 5 business days of decision margin on critical-path RFCs. The health
-specification (spec#29) runs in the v0.2 period. isthmos/.github#39 recalibrates the model with the
+specification (spec#29) runs in the v0.2 period. barvak-lang/.github#39 recalibrates the model with the
 measured review velocity, starting no earlier than 2027-02-08.
 Public presentation and videos after v0.3.0-alpha (closes February 2028); first build-in-public videos
 possible after v0.1.0-alpha.
@@ -150,18 +150,19 @@ possible after v0.1.0-alpha.
 | v0.1.0-alpha | Advisory roles and the health-primitives RFC, lightweight syntax test on chapters 01–04 (spec#37), executable sequential core: operators, if/elif/else, match, loops, collections, functions, errors, modules, stdlib (text, math, dates, console), test blocks, Rust code generation, `barvak check/run/test`, VS Code extension, CI |
 | v0.2.0-alpha | Rust v0.2 target RFC, classes, async/await with `Task[T]`, structured parallelism (window also hosts the v0.3 health specification) |
 | v0.3.0-alpha | FHIR version support RFC (in the v0.2 period), FHIR **R5** and **R4** types from the core packages, FHIR client for R5 and R4 (version read from the CapabilityStatement), `Code[ValueSet]`, profiles from installed R4 and R5 IGs, `barvak services` (R4 on HAPI FHIR), end-to-end example running unchanged on **HAPI FHIR, Firely Server and Microsoft FHIR Server** with a national IG profile, interoperability test suite, adoption gate |
-| v0.4.0-alpha | api (isthmos/isthmos#67): Rust backend, OpenAPI contract, typed TypeScript client, SMART/Keycloak authorization, audit by default; role frontend-react activated |
-| v0.5.0-alpha | view (isthmos/isthmos#76): React generation, minimal clinical component library, escape hatch; success criterion: radiology pilot (scheduling and reporting) built with Barvak, front and back |
+| v0.4.0-alpha | api (barvak-lang/barvak#67): Rust backend, OpenAPI contract, typed TypeScript client, SMART/Keycloak authorization, audit by default; role frontend-react activated |
+| v0.5.0-alpha | view (barvak-lang/barvak#76): React generation, minimal clinical component library, escape hatch; success criterion: radiology pilot (scheduling and reporting) built with Barvak, front and back |
 
-## 4. Repositories (organization `isthmos`)
+## 4. Repositories (organization `barvak-lang`)
 
 - `.github` (public since 2026-12-06) — community health files, AGENTS.md, issue forms, org profile, roadmap scripts.
 - `spec` (private) — language specification (one Markdown file per chapter; output of issues).
 - `rfcs` (private) — design proposals and recorded decisions.
-- `isthmos` (private) — monorepo (pnpm workspaces); package list follows RFC 0009 and the Rust v0.1 target RFC.
-- openEHR (advisory role, AQL backend): epic isthmos/isthmos#65 in Backlog, no milestone.
-- Portable clinical logic (CQL/ELM, `@portable` rules): epic isthmos/isthmos#86, no milestone.
-- FHIR R6 (experimental): epic isthmos/isthmos#90; explicit FHIR version conversion: epic isthmos/isthmos#91; no milestone.
+- `barvak` (private) — monorepo (pnpm workspaces); package list follows RFC 0009 and the Rust v0.1 target RFC.
+- openEHR (advisory role, AQL backend): epic barvak-lang/barvak#65 in Backlog, no
+  milestone.
+- Portable clinical logic (CQL/ELM, `@portable` rules): epic barvak-lang/barvak#86, no milestone.
+- FHIR R6 (experimental): epic barvak-lang/barvak#90; explicit FHIR version conversion: epic barvak-lang/barvak#91; no milestone.
 - Later: `tree-sitter-barvak`, `vscode-barvak` (if split), `registry`, `services`, `website`, `playground`.
 - Role files and subagents are copied to every repository (drift-checked).
 - The organization is on the GitHub **Free** plan: private repositories have no branch protection or
@@ -172,7 +173,7 @@ Local layout: one clone per repository under the same parent folder.
 ## 5. Way of working: issues are the only source of truth
 
 - Every requirement (functional and non-functional) lives in GitHub issues in the
-  **"Isthmos Roadmap"** organization project. Nothing is worked on outside an issue.
+  **"Barvak Roadmap"** organization project. Nothing is worked on outside an issue.
 - Hierarchy: Epic → Task (native sub-issues), dependencies with "blocked by".
 - Each Task has: Context, Functional requirements (FR-n), Non-functional requirements,
   Acceptance criteria (AC-n), Scope, Interfaces, Dependencies, Verification commands,
@@ -183,7 +184,7 @@ Local layout: one clone per repository under the same parent folder.
 - Agent loop (AGENTS.md): take a Task with Status=Ready, Executor=Agent, no open blockers → label
   `agent:working` → branch `feature/issue-<number>-<slug>` from `develop` → PR into `develop` with
   `Closes <issue>` → Status=In review, label `needs:review`. Only humans merge.
-- Agent roles (epic isthmos/.github#21): orchestrator, grammar-parser, semantics-types, execution,
+- Agent roles (epic barvak-lang/.github#21): orchestrator, grammar-parser, semantics-types, execution,
   qa-conformance, reviewer; advisory fhir and terminology (RFC drafts and reviews only); planned
   tooling-lsp, package-manager; openEHR excluded until an epic requires it.
 - Cross-model review (Claude ↔ Codex) before human review, triggered by hand for now.
