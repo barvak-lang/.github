@@ -1,4 +1,4 @@
-# Isthmos — Working Context
+# Barvak — Working Context
 
 Copy of the working context kept in isthmos/.github/docs. It is non-authoritative (AGENTS.md §1):
 issues, their epics and accepted RFCs win on any difference.
@@ -11,18 +11,20 @@ Once that happens, delete this file.
 
 ---
 
-## 1. What Isthmos is
+## 1. What Barvak is
 
 A strongly typed programming language for health software. Its purpose is to solve technical,
 syntactic and semantic interoperability inside the language itself, so developers can build
 health applications without being experts in HL7 FHIR, openEHR, IHE or clinical terminologies.
 
-- Name: **Isthmos** (previously "Istmo"; renamed because of an existing Rust crate `istmo`).
-- Domain: isthmos.org. GitHub organization: `isthmos`, display name "Isthmos Health".
+- Name: **Barvak** (previously "Isthmos", renamed by RFC 0015; before that
+  "Istmo", renamed because of an existing Rust crate `istmo`).
+- Intended domain: barvak.dev (not registered). GitHub organization: `isthmos`, display name "Isthmos Health".
+- Reservations (RFC 0015): only the organization `barvak-lang` is held; the npm scope `@barvak` and the domain `barvak.dev`, with `registry.barvak.dev`, are the intended names and are not reserved.
 - Everything public is in **English**. All repositories are **private until the first beta**,
   except `.github`, made public on 2026-12-06 (organization profile and default community files).
-- Legal home (Meddyg, personal, or a dedicated "Isthmos" legal entity) is **not decided yet**.
-- File extension `.isthmos`, MIME type `text/x-isthmos`.
+- Legal home (Meddyg, personal, or a dedicated "Barvak" legal entity) is **not decided yet**.
+- File extension `.bvk`, MIME type `text/x-barvak`.
 - License chosen: **Apache-2.0**.
 
 ## 2. Language design decisions
@@ -81,18 +83,18 @@ health applications without being experts in HL7 FHIR, openEHR, IHE or clinical 
   (even a local one); error `ConsentDenied`.
 - IHE transactions with typed actors (PDQm ITI-78, PIXm ITI-83, MHD ITI-65/67/68).
 - Declarative `authorization` block applied to Keycloak through its admin API:
-  `isthmos auth plan / apply / check`.
+  `barvak auth plan / apply / check`.
 - Scopes: SMART v2 plus IHE transaction scopes, typed: `smart.patient(...)`, `ihe.scope(ITI_78)`;
   `requires`, `token.permits`.
 - Data access: `db` for legacy databases (read-only by default); `dataset` compiled to
   SQL on FHIR ViewDefinition. Typed AQL (`query` / `aql"""..."""`) is deferred to the epic
   "openEHR capabilities" (isthmos/isthmos#65), not scheduled.
-- MCP: `isthmos mcp` dev server; apps can expose `mcp` blocks with PHI denied by default.
+- MCP: `barvak mcp` dev server; apps can expose `mcp` blocks with PHI denied by default.
 
 ### Packages and tooling
-- `isthmos install` / `uninstall`; `isthmos-packages.json` + lock file; `isthmos.toml` only for runtime config.
+- `barvak install` / `uninstall`; `barvak-packages.json` + lock file; `barvak.toml` only for runtime config.
 - IG precedence: institutional > national > international > base. FHIR version inferred from IGs; R6 as ballot.
-- `isthmos services` starts local servers (HAPI FHIR, Firely Server, Microsoft FHIR Server,
+- `barvak services` starts local servers (HAPI FHIR, Firely Server, Microsoft FHIR Server,
   Snowstorm, WHO ICD-API container, EHRbase, Keycloak, Orthanc).
 - Supply-chain security: no install scripts, content-addressed store (no node_modules black hole),
   minimum version selection, 7-day quarantine, Sigstore-style provenance, SBOM, capability declarations.
@@ -100,27 +102,27 @@ health applications without being experts in HL7 FHIR, openEHR, IHE or clinical 
 
 ### Implementation
 - Parser and language server: decided by RFC 0009 (isthmos/rfcs#7; RFC 0006 Langium withdrawn 2026-12-11); Tree-sitter grammar in parallel for editors and GitHub.
-- Execution: **Isthmos transpiles to Rust from the alpha onwards** (decision of 2026-12-09; replaces
+- Execution: **Barvak transpiles to Rust from the alpha onwards** (decision of 2026-12-09; replaces
   "TypeScript on Node.js for alpha"). Three RFCs: RFC 0009 compiler and LSP implementation language
   (isthmos/rfcs#7; the human leans toward TypeScript/Langium emitting Rust); Rust target for v0.1
-  (mapping, `isthmos-runtime` crate, cargo pipeline, diagnostics); Rust target for v0.2 (inheritance,
+  (mapping, `barvak-runtime` crate, cargo pipeline, diagnostics); Rust target for v0.2 (inheritance,
   async). rust-anything (incremental migration tool) was evaluated and **rejected** (2026-12-10);
   principle kept: any future migration uses the golden and conformance suites as equivalence oracle.
 - Compiler passes are pure functions over a simple data representation, separate from the Langium
   AST (principle for the "Compiler stage contracts" RFC).
 - **view and api** (decision of 2026-12-11): class, interface, concurrency, api and view are kept.
   The language core and the backend are generated in Rust; `view` is a higher-level layer that
-  compiles to React. `isthmos build` writes `dist/backend` (Rust crate), `dist/frontend` (React +
+  compiles to React. `barvak build` writes `dist/backend` (Rust crate), `dist/frontend` (React +
   TypeScript with a typed client) and `dist/contract` (OpenAPI and profile types). One source of
   types, validation on both sides (the backend has the last word), authorization declared once
   (SMART/OIDC with Keycloak; an unauthorized view action is a compile error), a clinical component
-  library `@isthmos/clinical-ui` in `packages/clinical-ui`, `extern component` as escape hatch,
+  library `@barvak/clinical-ui` in `packages/clinical-ui`, `extern component` as escape hatch,
   generated code never edited. Architecture RFC: isthmos/rfcs#12. `view`, `api`, `interface` and
   `component` are reserved from v0.1.
 
 ### Known risks
 - MUMPS precedent (domain-specific languages that isolate their community). Mitigation: generated output
-  can be kept without Isthmos (normal cargo workspace and React project; isthmos/rfcs#9 FR-6).
+  can be kept without Barvak (normal cargo workspace and React project; isthmos/rfcs#9 FR-6).
 - Software as a Medical Device (SaMD) regulation for clinical logic.
 - Most production systems and national IGs are still FHIR R4: R4 is supported from v0.3 (HAPI FHIR only
   for R4 in v0.3). The radiology pilot runs entirely in the FHIR version of its guide, so it needs no conversion.
@@ -145,11 +147,11 @@ possible after v0.1.0-alpha.
 | Milestone | Content |
 |---|---|
 | Foundations | Agent specialization (roles, protocol check, push hooks, distribution, test protection, role files), license, community files, board, governance, spec outline, MVP scope, RFC process, RFC 0009 and the Rust v0.1 target RFC |
-| v0.1.0-alpha | Advisory roles and the health-primitives RFC, lightweight syntax test on chapters 01–04 (spec#37), executable sequential core: operators, if/elif/else, match, loops, collections, functions, errors, modules, stdlib (text, math, dates, console), test blocks, Rust code generation, `isthmos check/run/test`, VS Code extension, CI |
+| v0.1.0-alpha | Advisory roles and the health-primitives RFC, lightweight syntax test on chapters 01–04 (spec#37), executable sequential core: operators, if/elif/else, match, loops, collections, functions, errors, modules, stdlib (text, math, dates, console), test blocks, Rust code generation, `barvak check/run/test`, VS Code extension, CI |
 | v0.2.0-alpha | Rust v0.2 target RFC, classes, async/await with `Task[T]`, structured parallelism (window also hosts the v0.3 health specification) |
-| v0.3.0-alpha | FHIR version support RFC (in the v0.2 period), FHIR **R5** and **R4** types from the core packages, FHIR client for R5 and R4 (version read from the CapabilityStatement), `Code[ValueSet]`, profiles from installed R4 and R5 IGs, `isthmos services` (R4 on HAPI FHIR), end-to-end example running unchanged on **HAPI FHIR, Firely Server and Microsoft FHIR Server** with a national IG profile, interoperability test suite, adoption gate |
+| v0.3.0-alpha | FHIR version support RFC (in the v0.2 period), FHIR **R5** and **R4** types from the core packages, FHIR client for R5 and R4 (version read from the CapabilityStatement), `Code[ValueSet]`, profiles from installed R4 and R5 IGs, `barvak services` (R4 on HAPI FHIR), end-to-end example running unchanged on **HAPI FHIR, Firely Server and Microsoft FHIR Server** with a national IG profile, interoperability test suite, adoption gate |
 | v0.4.0-alpha | api (isthmos/isthmos#67): Rust backend, OpenAPI contract, typed TypeScript client, SMART/Keycloak authorization, audit by default; role frontend-react activated |
-| v0.5.0-alpha | view (isthmos/isthmos#76): React generation, minimal clinical component library, escape hatch; success criterion: radiology pilot (scheduling and reporting) built with Isthmos, front and back |
+| v0.5.0-alpha | view (isthmos/isthmos#76): React generation, minimal clinical component library, escape hatch; success criterion: radiology pilot (scheduling and reporting) built with Barvak, front and back |
 
 ## 4. Repositories (organization `isthmos`)
 
@@ -160,7 +162,7 @@ possible after v0.1.0-alpha.
 - openEHR (advisory role, AQL backend): epic isthmos/isthmos#65 in Backlog, no milestone.
 - Portable clinical logic (CQL/ELM, `@portable` rules): epic isthmos/isthmos#86, no milestone.
 - FHIR R6 (experimental): epic isthmos/isthmos#90; explicit FHIR version conversion: epic isthmos/isthmos#91; no milestone.
-- Later: `tree-sitter-isthmos`, `vscode-isthmos` (if split), `registry`, `services`, `website`, `playground`.
+- Later: `tree-sitter-barvak`, `vscode-barvak` (if split), `registry`, `services`, `website`, `playground`.
 - Role files and subagents are copied to every repository (drift-checked).
 - The organization is on the GitHub **Free** plan: private repositories have no branch protection or
   rulesets. Guards are CI checks (protocol check) and local hooks (Claude Code PreToolUse, git pre-push).

@@ -1,4 +1,4 @@
-# AGENTS.md — contract for every agent working on Isthmos
+# AGENTS.md — contract for every agent working on Barvak
 
 These rules apply to every AI agent (Claude, Codex, Copilot or any other) and to every
 repository of the `isthmos` organization. Follow them exactly. When a rule and an

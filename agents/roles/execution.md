@@ -23,7 +23,7 @@ See [the role registry](https://github.com/isthmos/.github/blob/develop/agents/r
 
 See [the role registry](https://github.com/isthmos/.github/blob/develop/agents/roles/README.md#execution).
 
-- Adds to the isthmos-runtime crate a dependency outside the Rust standard
+- Adds to the barvak-runtime crate a dependency outside the Rust standard
   library, or an allow attribute.
 
 ## Stop triggers
