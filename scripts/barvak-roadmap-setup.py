@@ -673,13 +673,20 @@ task("F-LICENSE", ".github", "Foundations", "E-FOUND",
 task("F-COMMUNITY", ".github", "Foundations", "E-FOUND",
      "Add CONTRIBUTING, CODE_OF_CONDUCT and SECURITY policies", ["type:docs", "area:governance"],
      size="S", priority="High", blocked_by=["F-LICENSE", "F-DOCVERIFY"],
-     context="Organization-wide community health files live in the .github repository and apply to every repository that has none of its own.",
-     fr=["FR-1: CONTRIBUTING.md explains: issues are the only source of requirements, the Status flow, the Gitflow branching model (`main`, `develop`, `feature/issue-<number>-<slug>`, `release/*`, `hotfix/*`), Conventional Commits, and that every PR closes an issue.",
-         "FR-2: CODE_OF_CONDUCT.md uses Contributor Covenant 2.1 with the contact address that the human gives in a comment on this issue before the task is launched. The address is not on a domain that the project does not control, such as `barvak.dev`. Without that comment, the stop rule applies (human decision of 2026-12-22).",
-         "FR-3: SECURITY.md asks for private vulnerability reports through GitHub Security Advisories and forbids real patient data (PHI) in issues, PRs and logs."],
+     context="Organization-wide community health files live in the .github repository and apply to every repository that has none of its own. Human decisions of 2026-12-22 on its Ready review (https://github.com/barvak-lang/.github/issues/8#issuecomment-7962017677): B1 option (a), one private reporting channel, in barvak-lang/.github; B2 option (a), the commit rule is the one of AGENTS.md; M1 to M5 as the review proposed; the contact address may be at a public mail provider if the account belongs to the project.",
+     fr=["FR-1: CONTRIBUTING.md explains: requirements come only from the issue and its comments, its parent epic and accepted RFCs (AGENTS.md §1), and no work starts without an issue; the Status flow (Backlog → Ready → In progress → In review → Done; Blocked while a claimed task waits for a human decision; only humans move a task to Ready and merge); the Gitflow branching model (`main`, `develop`, `feature/issue-<number>-<slug>`, `release/*`, `hotfix/*`); the commit rule of AGENTS.md §6.6 (small commits that say what changed, why, and how it was verified); and that every PR closes an issue.",
+         "FR-2: CODE_OF_CONDUCT.md uses Contributor Covenant 2.1 with the contact address that the human gives in a comment on this issue before the task is launched. The address is not on a domain that the project does not control, such as `barvak.dev`, except a public mail provider, which is accepted if the account belongs to the project and is not personal. Without that comment, the stop rule applies. Lines are wrapped at 80 characters and the address is written as `<address>`, so the lint passes; the wording does not change.",
+         "FR-3: SECURITY.md asks for private vulnerability reports for every Barvak repository through GitHub Security Advisories of barvak-lang/.github, linking `https://github.com/barvak-lang/.github/security/advisories/new`, says not to report vulnerabilities in public issues, and forbids real patient data (PHI) in issues, PRs, logs and vulnerability reports. A human enables private vulnerability reporting on barvak-lang/.github before the task is launched; if it is not enabled, the stop rule applies."],
      ac=["AC-1: The three files exist at the root of the .github repository.",
-         "AC-2: CONTRIBUTING.md links to AGENTS.md, and names the Barvak Roadmap board without a link and says that it is not public yet."],
-     interfaces=["CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md"])
+         "AC-2: CONTRIBUTING.md links to AGENTS.md, and names the Barvak Roadmap board without a link and says that it is not public yet. The three files do not link to spec, rfcs or barvak while they are private.",
+         "AC-3: CONTRIBUTING.md covers every item of FR-1 and agrees with AGENTS.md.",
+         "AC-4: CODE_OF_CONDUCT.md has the wording of Contributor Covenant 2.1, with its attribution; the only change of wording is the contact address given on this issue, and no placeholder is left.",
+         "AC-5: SECURITY.md meets FR-3."],
+     interfaces=["CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md"],
+     verify="""ls -d CONTRIBUTING.md CODE_OF_CONDUCT.md SECURITY.md >/dev/null && npx markdownlint-cli2@0.24.2 CONTRIBUTING.md CODE_OF_CONDUCT.md SECURITY.md; echo "exit=$?"   # AC-1 and lint: "Linting: 3 files", "Summary: 0 issues", exit=0
+gh api repos/barvak-lang/.github/private-vulnerability-reporting --jq .enabled   # FR-3: prints true
+grep -c 'INSERT CONTACT METHOD' CODE_OF_CONDUCT.md   # AC-4: prints 0
+# AC-2 to AC-5, the rendered Markdown on GitHub and every link: checked by the person who reviews the pull request.""")
 
 task("F-AGENTS", ".github", "Foundations", "E-FOUND",
      "Write the agent protocol (AGENTS.md), issue forms and PR template", ["type:docs", "area:governance"],
@@ -720,17 +727,18 @@ task("F-GOVERNANCE", ".github", "Foundations", "E-FOUND",
 task("F-PROFILE", ".github", "Foundations", "E-FOUND",
      "Write organization profile README", ["type:docs", "area:governance"],
      size="XS", priority="Low", blocked_by=["F-AGENTS", "F-DOCVERIFY", "N-REFS", "N-BRAND"],
-     context="profile/README.md is shown on github.com/barvak-lang, because barvak-lang/.github is public. GitHub takes it from the default branch of the repository, `develop`. The repositories spec, rfcs and barvak and the Barvak Roadmap board are private, so links to them do not work for the public (human decision of 2026-12-22: no links to them until they are public). N-BRAND adds the logo. The human lifted the freeze of this file only for this task (2026-12-22).",
+     context="profile/README.md is shown on github.com/barvak-lang, because barvak-lang/.github is public. The default branch of the repository is `develop`; GitHub is expected to take the profile from it, which its documentation does not say, so the human confirms it on the organization page after the merge. The repositories spec, rfcs and barvak and the Barvak Roadmap board are private, so links to them do not work for the public (human decision of 2026-12-22: no links to them until they are public). N-BRAND adds the logo. The human lifted the freeze of this file only for this task (2026-12-22).",
      fr=["FR-1: profile/README.md has the title, the logo, the one-line pitch \"A programming language for health interoperability\" and the status (pre-beta). It says that the specification, the RFCs, the compiler and the roadmap are not public yet, and does not link to them.",
          "FR-2: The logo is `brand/logo-light.png`, or `brand/logo-dark.png` when the reader uses a dark theme, with alternative text and with absolute URLs to the default branch of barvak-lang/.github: `https://raw.githubusercontent.com/barvak-lang/.github/develop/brand/logo-light.png` and `https://raw.githubusercontent.com/barvak-lang/.github/develop/brand/logo-dark.png`. The markdownlint rules MD013 and MD033 may be disabled only around the logo."],
      ac=["AC-1: Renders correctly in the repository view, in the light and the dark theme of GitHub.",
-         "AC-2: Every link opens without signing in, and the two URLs of FR-2 answer 200 without signing in."],
+         "AC-2: Every link opens without signing in, and the two URLs of FR-2 answer 200 without signing in.",
+         "AC-3: profile/README.md contains everything FR-1 asks for and has no link to spec, rfcs, barvak or the board."],
      scope_out=["Links to the private repositories and the board", "The files of `brand/` (N-BRAND)"],
      interfaces=["profile/README.md"],
      verify="""ls -d profile/README.md >/dev/null && npx markdownlint-cli2@0.24.2 profile/README.md; echo "exit=$?"   # lint: "Linting: 1 file", "Summary: 0 issues", exit=0
 gh api repos/barvak-lang/.github --jq .default_branch   # FR-2: develop, the branch of the two URLs
-for f in logo-light logo-dark; do u="https://raw.githubusercontent.com/barvak-lang/.github/develop/brand/$f.png"; grep -c "$u" profile/README.md; curl -s -o /dev/null -w '%{http_code}\\n' "$u"; done   # AC-2: 1 and 200, twice (curl sends no session)
-# AC-1 and the rest of AC-2: reviewed by the person who reviews the pull request.""")
+for f in logo-light logo-dark; do u="https://raw.githubusercontent.com/barvak-lang/.github/develop/brand/$f.png"; grep -c "$u" profile/README.md; curl -s -o /dev/null -w '%{http_code}\\n' "$u"; done   # AC-2: a count of 1 or more and then 200, for each logo (curl sends no session)
+# AC-1, AC-3 and the rest of AC-2: reviewed by the person who reviews the pull request.""")
 
 epic("E-SPECBASE", "spec", "Foundations",
      "Epic: Specification structure and MVP scope", ["type:spec"],
@@ -1739,8 +1747,8 @@ task("F-REGISTRY1222D", ".github", "Foundations", "E-FOUND",
 task("F-REGISTRY1222E", ".github", "Foundations", "E-FOUND",
      "Record the roadmap registry changes of 2026-12-22: the visual identity tasks, F-PROFILE and F-COMMUNITY", ["type:chore", "area:governance"],
      size="XS", priority="High",
-     context="Every registry correction goes in a new branch with its own task (human decision of 2026-12-17). Human decisions of 2026-12-22: the visual identity of Barvak is approved and gets two tasks, one per repository (N-BRAND and N-BRAND-VSCODE); F-PROFILE (barvak-lang/.github#12) uses its logo, does not link to the private repositories or the board until they are public, and corrects the address of the organization page, which N-ISSUES left without `-lang`; F-COMMUNITY (barvak-lang/.github#8) takes its contact address from the human, because the project does not control `barvak.dev`, and names the board without a link.",
-     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: the new tasks N-BRAND and N-BRAND-VSCODE, F-PROFILE (Context, FR-1, FR-2, AC-1, AC-2, Scope, Dependencies and Verification), F-COMMUNITY (FR-2 and AC-2) and the entry of this task.",
+     context="Every registry correction goes in a new branch with its own task (human decision of 2026-12-17). Human decisions of 2026-12-22: the visual identity of Barvak is approved and gets two tasks, one per repository (N-BRAND and N-BRAND-VSCODE); F-PROFILE (barvak-lang/.github#12) uses its logo, does not link to the private repositories or the board until they are public, and corrects the address of the organization page, which N-ISSUES left without `-lang`; F-COMMUNITY (barvak-lang/.github#8) takes its contact address from the human, because the project does not control `barvak.dev`, and names the board without a link. The four Ready reviews of the same day (barvak-lang/.github#155, #12 and barvak-lang/barvak#124: Ready; barvak-lang/.github#8: Not ready) and the human decisions on them are applied in the same branch: their minor findings, the rule that L-VSCODE and N-BRAND-VSCODE never run at the same time, also in L-VSCODE (barvak-lang/barvak#52), option (a) for B1 and B2 of F-COMMUNITY, a public mail provider accepted for its contact address if the account belongs to the project, and, in N-BRAND, that the identity replaces the Isthmos logos of `docs/CONTEXT.md` §6. These edits only apply what the reviews and the human asked for, so the reviews are not repeated (AGENTS.md §2).",
+     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: the new tasks N-BRAND and N-BRAND-VSCODE, F-PROFILE (Context, FR-1, FR-2, AC-1 to AC-3, Scope, Dependencies and Verification), F-COMMUNITY (Context, FR-1 to FR-3, AC-2 to AC-5 and Verification), L-VSCODE (Context) and the entry of this task.",
          "FR-2: The pull request changes only the registry: no creation mode and no AGENTS.md; it implements none of the tasks it adds or changes, and its title and body say so."],
      ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
          "AC-2: The diff against `develop` touches only `scripts/barvak-roadmap-setup.py`.",
@@ -1748,7 +1756,7 @@ task("F-REGISTRY1222E", ".github", "Foundations", "E-FOUND",
          "AC-4: No key of the registry appears twice."],
      scope_out=["Implementing any of the tasks of FR-1"],
      interfaces=["scripts/barvak-roadmap-setup.py (registry entries)"],
-     verify=[it for it in ITEMS if it["key"] == "F-REGISTRY1222D"][0]["verify"].replace('["N-WINDOW", "N-PREP", "N-REFS-SPEC", "N-REFS-RFCS", "N-REFS-ISTHMOS", "F-REGISTRY1222D"]', '["N-BRAND", "N-BRAND-VSCODE", "F-PROFILE", "F-COMMUNITY", "F-REGISTRY1222E"]'))
+     verify=[it for it in ITEMS if it["key"] == "F-REGISTRY1222D"][0]["verify"].replace('["N-WINDOW", "N-PREP", "N-REFS-SPEC", "N-REFS-RFCS", "N-REFS-ISTHMOS", "F-REGISTRY1222D"]', '["N-BRAND", "N-BRAND-VSCODE", "F-PROFILE", "F-COMMUNITY", "L-VSCODE", "F-REGISTRY1222E"]'))
 
 # ------------------------------------------------- Barvak rename (RFC 0015)
 
@@ -2085,9 +2093,9 @@ for _repo, _name in [("spec", "spec"), ("rfcs", "rfcs"), ("isthmos", "barvak")]:
 task("N-BRAND", ".github", "Foundations", "E-FOUND",
      "Add the Barvak visual identity", ["type:docs", "area:governance"],
      size="S", priority="Medium", blocked_by=["N-REFS"],
-     context="The human approved the visual identity of Barvak on 2026-12-22. The source files are in the local folder `../brand/barvak-logo/`, next to the clones and outside the repositories. This repository is public, so it keeps the originals. If a source file is missing or its SHA-256 is not the one of FR-1, the stop rule applies.",
+     context="The human approved the visual identity of Barvak on 2026-12-22. The source files are in the local folder `../brand/barvak-logo/`, next to the clones and outside the repositories. This repository is public, so it keeps the originals. If a source file is missing or its SHA-256 is not the one of FR-1, the stop rule applies. This identity replaces the Isthmos logos that `docs/CONTEXT.md` §6 (2026-12-11) calls official (human decision of 2026-12-22); that dated entry is not edited here. The `LICENSE` file does not exist yet (barvak-lang/.github#7), so `brand/README.md` names the license without a link to it.",
      fr=["FR-1: These files are copied unchanged from the source folder: `brand/logo-light.png` from `barvak-logo-transparente-para-claro.png` (SHA-256 `0e2b1e7de225afd889c209073d6f6aa6cf03abb453011b96e4a232208614538b`); `brand/logo-dark.png` from `barvak-logo-transparente-para-oscuro.png` (SHA-256 `4f496a3c9db915296f4b76ba9af32a282091fa565eaa4661cece5bbb801f6714`); `brand/isotype.png` from `barvak-isotipo-transparente.png` (SHA-256 `1d7036c10a7fb5443face494e9c2ee1d0394108e8dad13dba367e3b6b6833d59`); `brand/isotype-dark.png` from `barvak-isotipo-transparente-para-oscuro.png` (SHA-256 `d23de1aac52c79c91a2554eeef1fc2dcf4f4693c6b7f81691ebc7f977bb25850`); `brand/favicon.png` from `favicon/favicon-32.png` (SHA-256 `0178261865d4d1fbbf24d97a0ba8a90a1febddc9b13fad39f37fa6339d56e68b`); `brand/bvk-light.png` from `icono-bvk/bvk-tema-claro-128.png` (SHA-256 `635fc326bd29dd86ea57475b8faecb6edad1cef6cf6294852ed2d50b58ab8745`); `brand/bvk-dark.png` from `icono-bvk/bvk-tema-oscuro-128.png` (SHA-256 `156eeab9371f5fe3b65e2d2c144a1b0a7c93f54333272e95bcc41b40938307ba`); `brand/avatar.png` from `barvak-avatar-github.png` (SHA-256 `d5466cc64edb4fec138c50db9045400a65e3bbf3cb72ef2c601135d675805f6e`).",
-         "FR-2: `brand/README.md` lists each file and its use: `logo-light.png` and `isotype.png` on light backgrounds; `logo-dark.png` and `isotype-dark.png` on dark backgrounds; `bvk-light.png` and `bvk-dark.png` for `.bvk` files in light and dark themes; `favicon.png` for a future website; `avatar.png` on any background.",
+         "FR-2: `brand/README.md` lists each file and its use: `logo-light.png` and `isotype.png` on light backgrounds; `logo-dark.png` and `isotype-dark.png` on dark backgrounds; `bvk-light.png` and `bvk-dark.png` for `.bvk` files in light and dark themes; `favicon.png` for a future website; `avatar.png` on any background. It says that this identity replaces the Isthmos logos that `docs/CONTEXT.md` §6 (2026-12-11) calls official.",
          "FR-3: `brand/README.md` gives the palette: `#243441`, `#365065`, `#FFAC30` and `#F7F4EF`, and for dark backgrounds `#47657E` and `#7393AC`. It says that `#FFAC30` is not used for text on a light background.",
          "FR-4: `brand/README.md` says that the logo uses the typeface Montserrat ExtraBold (SIL Open Font License) and that the font file is not included.",
          "FR-5: `brand/README.md` says that the logo may be used to refer to Barvak, without modifying it or suggesting official endorsement, and that the Apache-2.0 license grants no trademark rights."],
@@ -2864,7 +2872,7 @@ epic("E-EDITOR", "barvak", "v0.1.0-alpha",
 task("L-VSCODE", "barvak", "v0.1.0-alpha", "E-EDITOR",
      "VS Code extension: highlighting, diagnostics, navigation", ["type:feature", "area:lsp"],
      size="M", priority="Medium", blocked_by=["V-TYPES", "G-MOD"],
-     context="Langium provides the language server; the extension packages it.",
+     context="Langium provides the language server; the extension packages it. This task never runs at the same time as N-BRAND-VSCODE (barvak-lang/barvak#124), because both change `packages/vscode-extension/package.json` (human decision of 2026-12-22).",
      fr=["FR-1: TextMate grammar for highlighting; diagnostics from validators; go to definition across modules; hover shows the declared type.",
          "FR-2: File association for `.bvk`."],
      ac=["AC-1: `pnpm --filter vscode-extension package` produces a .vsix that installs and works on the examples."],
@@ -2878,7 +2886,7 @@ task("N-BRAND-VSCODE", "barvak", "v0.1.0-alpha", "E-EDITOR",
          "FR-2: In `packages/vscode-extension/package.json`, `icon` is `icons/barvak.png`, and the language `barvak` of `contributes.languages` has `icon.light` `./icons/bvk-light.png` and `icon.dark` `./icons/bvk-dark.png`.",
          "FR-3: `packages/vscode-extension/test/smoke.test.ts` checks that the three files that FR-2 names exist."],
      ac=["AC-1: The SHA-256 of the three files is the one of FR-1.",
-         "AC-2: The manifest has the three paths of FR-2, and build, lint and test pass.",
+         "AC-2: The manifest has the three paths of FR-2, the smoke test checks that the three files exist (FR-3), and build, lint and test pass.",
          "AC-3: The `.bvk` icon is visible in a light and in a dark theme of VS Code, with a file icon theme that shows language icons."],
      scope_out=["Highlighting, diagnostics and the `.vsix` package (L-VSCODE)", "A file icon theme", "Publishing the extension", "SVG files"],
      interfaces=["packages/vscode-extension/icons/barvak.png", "packages/vscode-extension/icons/bvk-light.png", "packages/vscode-extension/icons/bvk-dark.png", "packages/vscode-extension/package.json (`icon` and the icon of the language `barvak`)", "packages/vscode-extension/test/smoke.test.ts"],
@@ -2889,7 +2897,8 @@ d5466cc64edb4fec138c50db9045400a65e3bbf3cb72ef2c601135d675805f6e  packages/vscod
 SUMS
 node -e 'const p = JSON.parse(require("fs").readFileSync("packages/vscode-extension/package.json", "utf8")); const l = p.contributes.languages.find((x) => x.id === "barvak"); console.log(p.icon, l.icon.light, l.icon.dark)'   # AC-2: icons/barvak.png ./icons/bvk-light.png ./icons/bvk-dark.png
 pnpm install --frozen-lockfile && pnpm build && pnpm lint && pnpm test; echo "exit=$?"   # AC-2: exit=0
-# AC-3: checked by the person who reviews the pull request, in VS Code.""")
+# AC-2, the test of FR-3: checked by the person who reviews the pull request.
+# AC-3: checked by the person who reviews the pull request, in VS Code: after `pnpm build`, start the launch configuration "Run Extension", choose the file icon theme Seti and open `examples/hello/hello.bvk` in a light and in a dark color theme.""")
 
 # ===================================================== v0.2.0-alpha
 
