@@ -8,6 +8,8 @@ on:
       - "tests/drift-check/**"
       - "tests/project-migrate/**"
       - "scripts/roadmap-project-migrate.py"
+      - "tests/roadmap-links/**"
+      - "scripts/roadmap-links.py"
       - ".github/workflows/protocol-check*.yml"
 
 jobs:
@@ -27,3 +29,5 @@ jobs:
         run: python3 -m unittest discover -s tests/drift-check
       - name: Run the project migration tests
         run: python3 -m unittest discover -s tests/project-migrate
+      - name: Run the roadmap links tests
+        run: python3 -m unittest discover -s tests/roadmap-links
