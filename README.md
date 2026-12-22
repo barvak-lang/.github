@@ -1,6 +1,6 @@
-# isthmos/.github
+# barvak-lang/.github
 
-Shared contract and tooling for the repositories of the `isthmos` organization:
+Shared contract and tooling for the repositories of the `barvak-lang` organization:
 [AGENTS.md](AGENTS.md), issue forms, the pull request template and the push guards.
 
 ## Push guards

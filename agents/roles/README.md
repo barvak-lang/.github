@@ -7,18 +7,18 @@ active or planned.
 
 Roles are added, removed or activated only by changing this file in a pull
 request, never by hand on the board. The `Agent role` project field and its
-values are derived from this file by [isthmos/.github#78][g78]; they are
+values are derived from this file by [barvak-lang/.github#78][g78]; they are
 never set by hand.
 
 Tasks with no stage (governance, documentation, RFCs, specification chapters)
 have no role; their pull requests declare `Role: none`.
 
-[g26]: https://github.com/isthmos/.github/issues/26
-[g31]: https://github.com/isthmos/.github/issues/31
-[g40]: https://github.com/isthmos/.github/issues/40
-[g78]: https://github.com/isthmos/.github/issues/78
-[g81]: https://github.com/isthmos/.github/issues/81
-[i99]: https://github.com/isthmos/isthmos/issues/99
+[g26]: https://github.com/barvak-lang/.github/issues/26
+[g31]: https://github.com/barvak-lang/.github/issues/31
+[g40]: https://github.com/barvak-lang/.github/issues/40
+[g78]: https://github.com/barvak-lang/.github/issues/78
+[g81]: https://github.com/barvak-lang/.github/issues/81
+[i99]: https://github.com/barvak-lang/barvak/issues/99
 [agents]: ../../AGENTS.md
 
 ## orchestrator
@@ -39,7 +39,7 @@ have no role; their pull requests declare `Role: none`.
 - Kind: implementer
 - Purpose: implements the grammar and parser stage of the compiler.
 - Owns: the grammar, the AST and syntax errors; the exact paths are added by
-  [isthmos/.github#81][g81] once the compiler packages exist.
+  [barvak-lang/.github#81][g81] once the compiler packages exist.
 - Never: changes files outside the Interfaces section of its issue
   ([AGENTS.md][agents] §3.4); merges (§3.9); edits another agent's branch
   (§7.5).
@@ -50,7 +50,7 @@ have no role; their pull requests declare `Role: none`.
 - Kind: implementer
 - Purpose: implements the semantics and types stage of the compiler.
 - Owns: scoping, the type system and validations; the exact paths are added
-  by [isthmos/.github#81][g81] once the compiler packages exist.
+  by [barvak-lang/.github#81][g81] once the compiler packages exist.
 - Never: changes files outside the Interfaces section of its issue
   ([AGENTS.md][agents] §3.4); merges (§3.9); edits another agent's branch
   (§7.5).
@@ -61,7 +61,7 @@ have no role; their pull requests declare `Role: none`.
 - Kind: implementer
 - Purpose: implements the execution stage of the compiler.
 - Owns: code generation to Rust, the runtime and the standard library; the
-  exact paths are added by [isthmos/.github#81][g81] once the compiler
+  exact paths are added by [barvak-lang/.github#81][g81] once the compiler
   packages exist.
 - Never: changes files outside the Interfaces section of its issue
   ([AGENTS.md][agents] §3.4); merges (§3.9); edits another agent's branch
@@ -72,9 +72,9 @@ have no role; their pull requests declare `Role: none`.
 
 - Kind: implementer
 - Purpose: maintains the golden and conformance tests of the compiler.
-- Owns: `tests/golden/**` and `tests/conformance/**` in isthmos/isthmos, the
-  protected paths of [isthmos/.github#26][g26] declared by
-  [isthmos/isthmos#99][i99]. Unit and snapshot tests under `packages/**`
+- Owns: `tests/golden/**` and `tests/conformance/**` in barvak-lang/barvak, the
+  protected paths of [barvak-lang/.github#26][g26] declared by
+  [barvak-lang/barvak#99][i99]. Unit and snapshot tests under `packages/**`
   belong to the role of their stage and are not protected.
 - Never: changes files outside the Interfaces section of its issue
   ([AGENTS.md][agents] §3.4); merges (§3.9); edits another agent's branch
@@ -95,10 +95,10 @@ have no role; their pull requests declare `Role: none`.
 
 - Kind: advisory
 - Purpose: writes RFC drafts and reviews on FHIR; made active by
-  [isthmos/.github#31][g31].
-- Owns: what [isthmos/.github#31][g31] gives it: RFC drafts under `text/**`
-  of isthmos/rfcs with status Proposed, the row of its own RFC in the index
-  of `README.md` of isthmos/rfcs, and pull request review comments.
+  [barvak-lang/.github#31][g31].
+- Owns: what [barvak-lang/.github#31][g31] gives it: RFC drafts under `text/**`
+  of barvak-lang/rfcs with status Proposed, the row of its own RFC in the index
+  of `README.md` of barvak-lang/rfcs, and pull request review comments.
 - Never: makes design decisions, which exist only as RFCs accepted by a
   human ([AGENTS.md][agents] §1.4); writes anything other than RFC drafts and
   reviews; merges (§3.9).
@@ -108,10 +108,10 @@ have no role; their pull requests declare `Role: none`.
 
 - Kind: advisory
 - Purpose: writes RFC drafts and reviews on terminology; made active by
-  [isthmos/.github#31][g31].
-- Owns: what [isthmos/.github#31][g31] gives it: RFC drafts under `text/**`
-  of isthmos/rfcs with status Proposed, the row of its own RFC in the index
-  of `README.md` of isthmos/rfcs, and pull request review comments.
+  [barvak-lang/.github#31][g31].
+- Owns: what [barvak-lang/.github#31][g31] gives it: RFC drafts under `text/**`
+  of barvak-lang/rfcs with status Proposed, the row of its own RFC in the index
+  of `README.md` of barvak-lang/rfcs, and pull request review comments.
 - Never: makes design decisions, which exist only as RFCs accepted by a
   human ([AGENTS.md][agents] §1.4); writes anything other than RFC drafts and
   reviews; merges (§3.9).
@@ -143,7 +143,7 @@ have no role; their pull requests declare `Role: none`.
 
 - Kind: implementer
 - Purpose: planned role for the React frontend; made active by
-  [isthmos/.github#40][g40].
+  [barvak-lang/.github#40][g40].
 - Owns: none until active
 - Never: changes files outside the Interfaces section of its issue
   ([AGENTS.md][agents] §3.4); merges (§3.9); edits another agent's branch
