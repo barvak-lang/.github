@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Isthmos — roadmap schedule.
+Barvak — roadmap schedule.
 
-Spreads the roadmap tasks defined in isthmos-roadmap-setup.py over time and
+Spreads the roadmap tasks defined in barvak-roadmap-setup.py over time and
 writes the result to GitHub:
   * project date fields "Start date" and "Target date" on every open item
     (epics span their tasks)
@@ -36,9 +36,9 @@ Planning model (change the constants here and re-run):
     task that blocks it ends.
 
 Usage
-  python3 isthmos-roadmap-schedule.py               # print the plan only (reads GitHub)
-  python3 isthmos-roadmap-schedule.py --apply       # write it to GitHub
-  python3 isthmos-roadmap-schedule.py --slots 4 --margin 3   # try other values
+  python3 barvak-roadmap-schedule.py               # print the plan only (reads GitHub)
+  python3 barvak-roadmap-schedule.py --apply       # write it to GitHub
+  python3 barvak-roadmap-schedule.py --slots 4 --margin 3   # try other values
 
 Safe to re-run: every value is set, never appended.
 """
@@ -49,7 +49,7 @@ import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-_spec = importlib.util.spec_from_file_location("roadmap", HERE / "isthmos-roadmap-setup.py")
+_spec = importlib.util.spec_from_file_location("roadmap", HERE / "barvak-roadmap-setup.py")
 roadmap = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(roadmap)
 
@@ -101,8 +101,8 @@ FIRST = [
 ]
 
 # Epic -> milestone its tasks are scheduled with (their milestone does not change).
-# The health specification (isthmos/spec#29) must be finished before the FHIR
-# implementation (isthmos/isthmos#57) starts.
+# The health specification (barvak-lang/spec#29) must be finished before the FHIR
+# implementation (barvak-lang/barvak#57) starts.
 SCHEDULE_IN = {"E-SPEC03": "v0.2.0-alpha"}
 
 # Task -> milestone it is scheduled with (decision of 2026-12-11: local FHIR servers
@@ -359,7 +359,7 @@ def apply(spans, done_keys):
         if (content.get("type") == "Issue" and (repo, content.get("number")) not in known
                 and not (entry.get("start date") and entry.get("target date"))):
             roadmap.warn(f"{content.get('repository')}#{content.get('number')} is in the project "
-                         "without dates and is not defined in isthmos-roadmap-setup.py; date it by hand")
+                         "without dates and is not defined in barvak-roadmap-setup.py; date it by hand")
 
 
 def option(name):
