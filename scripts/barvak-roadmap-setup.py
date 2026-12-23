@@ -670,7 +670,7 @@ _LICENSE_FR1 = (f"FR-1: `LICENSE` at the repository root is the official text, u
                 f"downloaded on 2026-12-23, SHA-256 `{_LICENSE_SHA}`.")
 _LICENSE_AC = ["AC-1: The SHA-256 of `LICENSE` is the one of FR-1.",
                "AC-2: `README.md` ends with the section of FR-2 and has no more markdownlint errors than on `develop`.",
-               "AC-3: GitHub detects Apache-2.0 on the branch of the pull request."]
+               "AC-3: `LICENSE` is the same file (git blob) that GitHub detects as Apache-2.0 in `kubernetes/kubernetes`."]
 _LICENSE_OUT = ["Contributor License Agreement (separate decision)", "a NOTICE file", "license headers in source files"]
 _LICENSE_IFACES = ["LICENSE", 'README.md (section "License")']
 
@@ -682,12 +682,12 @@ def _license_fr2(tail):
     return f"FR-2: `README.md` ends with this section:\n\n  ```markdown\n{block}\n  ```"
 
 
-def _license_verify(repo, errors, lines):
+def _license_verify(errors, lines):
     """AC-1 to AC-3 of a license task."""
     return f"""echo "{_LICENSE_SHA}  LICENSE" | sha256sum -c   # AC-1: LICENSE: OK
 tail -n {lines} README.md   # AC-2: the section of FR-2
 npx markdownlint-cli2@0.24.2 README.md 2>&1 | grep -c ' error '   # AC-2: not greater than on develop ({errors} on 2026-12-23)
-gh api "repos/barvak-lang/{repo}/license?ref=<branch>" --jq .license.spdx_id   # AC-3: Apache-2.0"""
+[ "$(gh api repos/kubernetes/kubernetes/license --jq '.license.spdx_id + " " + .sha')" = "Apache-2.0 $(git hash-object LICENSE)" ] && echo "AC-3: OK"   # AC-3: AC-3: OK"""
 
 
 task("F-LICENSE", ".github", "Foundations", "E-FOUND",
@@ -699,7 +699,7 @@ task("F-LICENSE", ".github", "Foundations", "E-FOUND",
      ac=_LICENSE_AC,
      scope_out=[*_LICENSE_OUT, "`brand/README.md`"],
      interfaces=_LICENSE_IFACES,
-     verify=_license_verify(".github", 11, 6))
+     verify=_license_verify(11, 6))
 
 for _repo, _key in (("spec", "F-LICENSE-SPEC"), ("rfcs", "F-LICENSE-RFCS")):
     task(_key, _repo, "Foundations", "E-FOUND",
@@ -710,27 +710,27 @@ for _repo, _key in (("spec", "F-LICENSE-SPEC"), ("rfcs", "F-LICENSE-RFCS")):
          ac=_LICENSE_AC,
          scope_out=_LICENSE_OUT + (["any change to `reference/`"] if _repo == "rfcs" else []),
          interfaces=_LICENSE_IFACES,
-         verify=_license_verify(_repo, 0, 5))
+         verify=_license_verify(0, 5))
 NO_CODE_TASKS |= {"F-LICENSE-SPEC", "F-LICENSE-RFCS"}
 
 task("F-LICENSE-BARVAK", "barvak", "Foundations", "E-FOUND",
      "Add the Apache-2.0 license to barvak", ["type:chore", "area:governance"],
      size="XS", priority="High", blocked_by=["N-BRAND-VSCODE"], stack=["ts"],
-     context=_LICENSE_CTX + " The icons of the VS Code extension are excepted because the terms of the logo ask not to modify it, and Apache-2.0 allows modification. pnpm adds the root LICENSE to the packages it packs, but not to the runtime crate, which is copied into every generated workspace, nor to the VS Code extension, so both have their own copy. The workspace was generated with generator-langium 4.5.0 (MIT), and parts of its templates remain, so its notice is kept.",
+     context=_LICENSE_CTX + " The icons of the VS Code extension are excepted because the terms of the logo ask not to modify it, and Apache-2.0 allows modification. pnpm adds the root LICENSE to the packages it packs, except `@barvak/codegen-rust`, because its build already contains the LICENSE of the runtime crate. The runtime crate, which is copied into every generated workspace, and the VS Code extension do not get it either, so the three have their own copy. The workspace was generated with generator-langium 4.5.0 (MIT), and parts of its templates remain, so its notice is kept.",
      fr=[_LICENSE_FR1,
          _license_fr2(", except the images in\n`packages/vscode-extension/icons/`, which follow the\n[terms of the Barvak logo](https://github.com/barvak-lang/.github/blob/develop/brand/README.md).\nThird-party code is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)."),
          "FR-3: The six `package.json` files (the root and the five packages) and `crates/barvak-runtime/Cargo.toml` declare the license `Apache-2.0`. The `Cargo.toml` files that the compiler generates declare none, because that code belongs to the user.",
-         "FR-4: `crates/barvak-runtime/LICENSE` and `packages/vscode-extension/LICENSE` are identical to the root `LICENSE`.",
+         "FR-4: `crates/barvak-runtime/LICENSE`, `packages/codegen-rust/LICENSE` and `packages/vscode-extension/LICENSE` are identical to the root `LICENSE`.",
          f"FR-5: `THIRD_PARTY_NOTICES.md` says that parts of the repository were generated with generator-langium 4.5.0 and has, unchanged in a `text` code block, the text of https://github.com/eclipse-langium/langium/blob/861c65a1da20e59a21670044f44bc80e9236c2bf/LICENSE, read on 2026-12-23, SHA-256 `{_LANGIUM_SHA}`."],
-     ac=["AC-1: The SHA-256 of the three LICENSE files is the one of FR-1.", *_LICENSE_AC[1:],
+     ac=["AC-1: The SHA-256 of the four LICENSE files is the one of FR-1.", *_LICENSE_AC[1:],
          "AC-4: The seven manifests declare Apache-2.0, and build, lint and test pass.",
          "AC-5: The workspace that `barvak run` generates has `barvak-runtime/LICENSE`.",
          "AC-6: The license text in `THIRD_PARTY_NOTICES.md` has the SHA-256 of FR-5."],
-     scope_out=[*_LICENSE_OUT, "notices of the dependencies bundled in the extension (before it is published)"],
-     interfaces=["LICENSE, crates/barvak-runtime/LICENSE and packages/vscode-extension/LICENSE", "THIRD_PARTY_NOTICES.md", 'README.md (section "License")',
+     scope_out=[*_LICENSE_OUT, "third-party notices inside the packed packages and the extension, including the dependencies bundled in it (before they are published)"],
+     interfaces=["LICENSE, crates/barvak-runtime/LICENSE, packages/codegen-rust/LICENSE and packages/vscode-extension/LICENSE", "THIRD_PARTY_NOTICES.md", 'README.md (section "License")',
                  "package.json, packages/*/package.json and crates/barvak-runtime/Cargo.toml (license field)", "CHANGELOG.md (one entry)"],
-     verify=_license_verify("barvak", 17, 8).replace(f'echo "{_LICENSE_SHA}  LICENSE" | sha256sum -c   # AC-1: LICENSE: OK',
-         "sha256sum LICENSE crates/barvak-runtime/LICENSE packages/vscode-extension/LICENSE   # AC-1: three times the SHA-256 of FR-1") + r"""
+     verify=_license_verify(17, 8).replace(f'echo "{_LICENSE_SHA}  LICENSE" | sha256sum -c   # AC-1: LICENSE: OK',
+         "sha256sum LICENSE crates/barvak-runtime/LICENSE packages/codegen-rust/LICENSE packages/vscode-extension/LICENSE   # AC-1: four times the SHA-256 of FR-1") + r"""
 grep -H '"license"' package.json packages/*/package.json; grep -H '^license' crates/barvak-runtime/Cargo.toml   # AC-4: seven lines with Apache-2.0
 pnpm install --frozen-lockfile && pnpm build && pnpm lint && pnpm test; echo "exit=$?"   # AC-4: exit=0
 node packages/cli/bin/cli.js run examples/hello/hello.bvk && cmp LICENSE examples/hello/.barvak/build/rust/barvak-runtime/LICENSE; echo "cmp=$?"   # AC-5: cmp=0
@@ -784,16 +784,16 @@ task("F-BOARD", ".github", "Foundations", "E-FOUND",
 task("F-GOVERNANCE", ".github", "Foundations", "E-FOUND",
      "Record the governance model of Barvak", ["type:rfc", "area:governance"],
      size="S", priority="Medium", blocked_by=["F-LICENSE"],
-     context="Human decisions of 2026-12-23: the main maintainer of Barvak is Meddyg, through Alejandro Benavides, creator and lead maintainer; Meddyg is the owner of the name and the logo; the copyright holder in the license texts stays \"The Barvak Authors\"; community contributions are open and the maintainers review them. The documents of this task say that Meddyg manages the name and the logo: the public statement that it owns them waits for F-TRADEMARK, which checks the availability of \"Barvak\" as a trademark. This task stays in Backlog until the human confirms that Meddyg agrees.",
+     context="Human decisions of 2026-12-23: the main maintainer of Barvak is Meddyg, through Alejandro Benavides, creator and lead maintainer; Meddyg is the owner of the name and the logo; the copyright holder in the license texts stays \"The Barvak Authors\"; community contributions are open and the maintainers review them; Barvak accepts sponsorship and financial contributions, Meddyg receives and manages the funds and publishes a yearly summary of their use, and sponsorship gives no right to decide the design or the priorities. The documents of this task say that Meddyg manages the name and the logo: the public statement that it owns them waits for F-TRADEMARK, which checks the availability of \"Barvak\" as a trademark. This task stays in Backlog until the human confirms that Meddyg agrees.",
      fr=["FR-1: `GOVERNANCE.md` has the text approved by the human in a comment on this issue, unchanged.",
          "FR-2: In section 1 of `docs/CONTEXT.md`, the \"Legal home\" line becomes the line approved in the same comment.",
          "FR-3: `profile/README.md` ends with the line approved in the same comment."],
      ac=["AC-1: The three texts are equal to the approved ones.",
          "AC-2: The changed files have no more markdownlint errors than on `develop`.",
          "AC-3: Every link in `GOVERNANCE.md` and `profile/README.md` opens without signing in."],
-     scope_out=["Trademark search or registration (F-TRADEMARK)", "CONTRIBUTING.md (F-COMMUNITY)", "the license texts"],
+     scope_out=["Trademark search or registration (F-TRADEMARK)", "CONTRIBUTING.md (F-COMMUNITY)", "the license texts", "the Sponsor button and `.github/FUNDING.yml` (a later task)"],
      interfaces=["GOVERNANCE.md", "docs/CONTEXT.md (the \"Legal home\" line)", "profile/README.md (last line)"],
-     verify="""echo "26f4c90b2d681cf83cbf7a30c38fc2755b6d39cd3d83c3863bb1e215a362fa7f  GOVERNANCE.md" | sha256sum -c   # AC-1: GOVERNANCE.md: OK
+     verify="""echo "0e4f3e8fc2313bc4f092e1fc1668ce4810476f3139eb026d14dce726a38582c1  GOVERNANCE.md" | sha256sum -c   # AC-1: GOVERNANCE.md: OK
 git fetch -q origin && git diff origin/develop...HEAD -- docs/CONTEXT.md profile/README.md   # AC-1: one line replaced in docs/CONTEXT.md; an empty line and one line added to profile/README.md, equal to the approved ones
 for f in GOVERNANCE.md docs/CONTEXT.md profile/README.md; do echo "$f $(npx markdownlint-cli2@0.24.2 $f 2>&1 | grep -c ' error ')"; done   # AC-2: 0, not greater than on develop (130 on 2026-12-23), 0
 for f in AGENTS.md brand/README.md GOVERNANCE.md; do curl -s -o /dev/null -w "$f %{http_code}\\n" "https://github.com/barvak-lang/.github/blob/<branch>/$f"; done   # AC-3: 200 three times (curl sends no session); the link of the profile to `develop` works after the merge""")
@@ -1857,10 +1857,10 @@ task("F-REGISTRY1223A", ".github", "Foundations", "E-FOUND",
      verify=[it for it in ITEMS if it["key"] == "F-REGISTRY1222E"][0]["verify"].replace('["N-BRAND", "N-BRAND-VSCODE", "F-PROFILE", "F-COMMUNITY", "L-VSCODE", "F-REGISTRY1222E"]', '["F-LICENSE", "F-LICENSE-SPEC", "F-LICENSE-RFCS", "F-LICENSE-BARVAK", "F-REGISTRY1223A"]'))
 
 task("F-REGISTRY1223B", ".github", "Foundations", "E-FOUND",
-     "Record the roadmap registry changes of 2026-12-23: governance, trademark and the license context", ["type:chore", "area:governance"],
+     "Record the roadmap registry changes of 2026-12-23: governance, trademark and the license tasks", ["type:chore", "area:governance"],
      size="XS", priority="High",
-     context="Every registry correction goes in a new branch with its own task (human decision of 2026-12-17). Human decisions of 2026-12-23: the governance model of barvak-lang/.github#11 is decided, so F-GOVERNANCE records it in documents, its executor becomes Agent and F-LICENSE blocks it; the trademark check moves to the new task F-TRADEMARK (Human); and the Context of the four license tasks no longer says that the copyright holder waits for F-GOVERNANCE.",
-     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: F-GOVERNANCE (all sections, the executor and the dependency), the new task F-TRADEMARK, the Context of F-LICENSE, F-LICENSE-SPEC, F-LICENSE-RFCS and F-LICENSE-BARVAK, and the entry of this task.",
+     context="Every registry correction goes in a new branch with its own task (human decision of 2026-12-17). Human decisions of 2026-12-23: the governance model of barvak-lang/.github#11 is decided, so F-GOVERNANCE records it in documents, its executor becomes Agent and F-LICENSE blocks it; the trademark check moves to the new task F-TRADEMARK (Human); the Context of the four license tasks no longer says that the copyright holder waits for F-GOVERNANCE; sponsorship is added to F-GOVERNANCE; and the findings of the Ready reviews of the four license tasks are applied: B1 (AC-3 could not pass before the merge) in the four, and M1 (option a) and M2 in F-LICENSE-BARVAK.",
+     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: F-GOVERNANCE (all sections, the executor and the dependency), the new task F-TRADEMARK, the Context, AC-3 and Verification of F-LICENSE, F-LICENSE-SPEC, F-LICENSE-RFCS and F-LICENSE-BARVAK, also FR-4, AC-1, Scope and Interfaces of F-LICENSE-BARVAK, and the entry of this task.",
          "FR-2: The pull request changes only the registry: no creation mode and no AGENTS.md; it implements none of the tasks it adds or changes, and its title and body say so."],
      ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
          "AC-2: The diff against `develop` touches only `scripts/barvak-roadmap-setup.py`.",
