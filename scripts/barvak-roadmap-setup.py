@@ -665,13 +665,12 @@ epic("E-FOUND", ".github", "Foundations",
 _LICENSE_SHA = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
 _LANGIUM_SHA = "599bf70b4e55f06250571d103dbd8441e0c47cb7f858c0147ca312ce38e9ef2a"
 _LICENSE_CTX = ('Apache-2.0 is chosen for its explicit patent grant, common in health and institutional settings. One issue cannot be closed by four pull requests, '
-                'so each repository has its own task (human decision of 2026-12-23). The copyright holder is "The Barvak Authors" until F-GOVERNANCE '
-                '(barvak-lang/.github#11) decides the legal home.')
+                'so each repository has its own task (human decision of 2026-12-23). The copyright holder is "The Barvak Authors".')
 _LICENSE_FR1 = (f"FR-1: `LICENSE` at the repository root is the official text, unchanged: https://www.apache.org/licenses/LICENSE-2.0.txt, "
                 f"downloaded on 2026-12-23, SHA-256 `{_LICENSE_SHA}`.")
 _LICENSE_AC = ["AC-1: The SHA-256 of `LICENSE` is the one of FR-1.",
                "AC-2: `README.md` ends with the section of FR-2 and has no more markdownlint errors than on `develop`.",
-               "AC-3: GitHub detects Apache-2.0 on the branch of the pull request."]
+               "AC-3: `LICENSE` is the same file (git blob) that GitHub detects as Apache-2.0 in `kubernetes/kubernetes`."]
 _LICENSE_OUT = ["Contributor License Agreement (separate decision)", "a NOTICE file", "license headers in source files"]
 _LICENSE_IFACES = ["LICENSE", 'README.md (section "License")']
 
@@ -683,12 +682,12 @@ def _license_fr2(tail):
     return f"FR-2: `README.md` ends with this section:\n\n  ```markdown\n{block}\n  ```"
 
 
-def _license_verify(repo, errors, lines):
+def _license_verify(errors, lines):
     """AC-1 to AC-3 of a license task."""
     return f"""echo "{_LICENSE_SHA}  LICENSE" | sha256sum -c   # AC-1: LICENSE: OK
 tail -n {lines} README.md   # AC-2: the section of FR-2
 npx markdownlint-cli2@0.24.2 README.md 2>&1 | grep -c ' error '   # AC-2: not greater than on develop ({errors} on 2026-12-23)
-gh api "repos/barvak-lang/{repo}/license?ref=<branch>" --jq .license.spdx_id   # AC-3: Apache-2.0"""
+[ "$(gh api repos/kubernetes/kubernetes/license --jq '.license.spdx_id + " " + .sha')" = "Apache-2.0 $(git hash-object LICENSE)" ] && echo "AC-3: OK"   # AC-3: AC-3: OK"""
 
 
 task("F-LICENSE", ".github", "Foundations", "E-FOUND",
@@ -700,7 +699,7 @@ task("F-LICENSE", ".github", "Foundations", "E-FOUND",
      ac=_LICENSE_AC,
      scope_out=[*_LICENSE_OUT, "`brand/README.md`"],
      interfaces=_LICENSE_IFACES,
-     verify=_license_verify(".github", 11, 6))
+     verify=_license_verify(11, 6))
 
 for _repo, _key in (("spec", "F-LICENSE-SPEC"), ("rfcs", "F-LICENSE-RFCS")):
     task(_key, _repo, "Foundations", "E-FOUND",
@@ -711,27 +710,27 @@ for _repo, _key in (("spec", "F-LICENSE-SPEC"), ("rfcs", "F-LICENSE-RFCS")):
          ac=_LICENSE_AC,
          scope_out=_LICENSE_OUT + (["any change to `reference/`"] if _repo == "rfcs" else []),
          interfaces=_LICENSE_IFACES,
-         verify=_license_verify(_repo, 0, 5))
+         verify=_license_verify(0, 5))
 NO_CODE_TASKS |= {"F-LICENSE-SPEC", "F-LICENSE-RFCS"}
 
 task("F-LICENSE-BARVAK", "barvak", "Foundations", "E-FOUND",
      "Add the Apache-2.0 license to barvak", ["type:chore", "area:governance"],
      size="XS", priority="High", blocked_by=["N-BRAND-VSCODE"], stack=["ts"],
-     context=_LICENSE_CTX + " The icons of the VS Code extension are excepted because the terms of the logo ask not to modify it, and Apache-2.0 allows modification. pnpm adds the root LICENSE to the packages it packs, but not to the runtime crate, which is copied into every generated workspace, nor to the VS Code extension, so both have their own copy. The workspace was generated with generator-langium 4.5.0 (MIT), and parts of its templates remain, so its notice is kept.",
+     context=_LICENSE_CTX + " The icons of the VS Code extension are excepted because the terms of the logo ask not to modify it, and Apache-2.0 allows modification. pnpm adds the root LICENSE to the packages it packs, except `@barvak/codegen-rust`, because its build already contains the LICENSE of the runtime crate. The runtime crate, which is copied into every generated workspace, and the VS Code extension do not get it either, so the three have their own copy. The workspace was generated with generator-langium 4.5.0 (MIT), and parts of its templates remain, so its notice is kept.",
      fr=[_LICENSE_FR1,
          _license_fr2(", except the images in\n`packages/vscode-extension/icons/`, which follow the\n[terms of the Barvak logo](https://github.com/barvak-lang/.github/blob/develop/brand/README.md).\nThird-party code is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)."),
          "FR-3: The six `package.json` files (the root and the five packages) and `crates/barvak-runtime/Cargo.toml` declare the license `Apache-2.0`. The `Cargo.toml` files that the compiler generates declare none, because that code belongs to the user.",
-         "FR-4: `crates/barvak-runtime/LICENSE` and `packages/vscode-extension/LICENSE` are identical to the root `LICENSE`.",
+         "FR-4: `crates/barvak-runtime/LICENSE`, `packages/codegen-rust/LICENSE` and `packages/vscode-extension/LICENSE` are identical to the root `LICENSE`.",
          f"FR-5: `THIRD_PARTY_NOTICES.md` says that parts of the repository were generated with generator-langium 4.5.0 and has, unchanged in a `text` code block, the text of https://github.com/eclipse-langium/langium/blob/861c65a1da20e59a21670044f44bc80e9236c2bf/LICENSE, read on 2026-12-23, SHA-256 `{_LANGIUM_SHA}`."],
-     ac=["AC-1: The SHA-256 of the three LICENSE files is the one of FR-1.", *_LICENSE_AC[1:],
+     ac=["AC-1: The SHA-256 of the four LICENSE files is the one of FR-1.", *_LICENSE_AC[1:],
          "AC-4: The seven manifests declare Apache-2.0, and build, lint and test pass.",
          "AC-5: The workspace that `barvak run` generates has `barvak-runtime/LICENSE`.",
          "AC-6: The license text in `THIRD_PARTY_NOTICES.md` has the SHA-256 of FR-5."],
-     scope_out=[*_LICENSE_OUT, "notices of the dependencies bundled in the extension (before it is published)"],
-     interfaces=["LICENSE, crates/barvak-runtime/LICENSE and packages/vscode-extension/LICENSE", "THIRD_PARTY_NOTICES.md", 'README.md (section "License")',
+     scope_out=[*_LICENSE_OUT, "third-party notices inside the packed packages and the extension, including the dependencies bundled in it (before they are published)"],
+     interfaces=["LICENSE, crates/barvak-runtime/LICENSE, packages/codegen-rust/LICENSE and packages/vscode-extension/LICENSE", "THIRD_PARTY_NOTICES.md", 'README.md (section "License")',
                  "package.json, packages/*/package.json and crates/barvak-runtime/Cargo.toml (license field)", "CHANGELOG.md (one entry)"],
-     verify=_license_verify("barvak", 17, 8).replace(f'echo "{_LICENSE_SHA}  LICENSE" | sha256sum -c   # AC-1: LICENSE: OK',
-         "sha256sum LICENSE crates/barvak-runtime/LICENSE packages/vscode-extension/LICENSE   # AC-1: three times the SHA-256 of FR-1") + r"""
+     verify=_license_verify(17, 8).replace(f'echo "{_LICENSE_SHA}  LICENSE" | sha256sum -c   # AC-1: LICENSE: OK',
+         "sha256sum LICENSE crates/barvak-runtime/LICENSE packages/codegen-rust/LICENSE packages/vscode-extension/LICENSE   # AC-1: four times the SHA-256 of FR-1") + r"""
 grep -H '"license"' package.json packages/*/package.json; grep -H '^license' crates/barvak-runtime/Cargo.toml   # AC-4: seven lines with Apache-2.0
 pnpm install --frozen-lockfile && pnpm build && pnpm lint && pnpm test; echo "exit=$?"   # AC-4: exit=0
 node packages/cli/bin/cli.js run examples/hello/hello.bvk && cmp LICENSE examples/hello/.barvak/build/rust/barvak-runtime/LICENSE; echo "cmp=$?"   # AC-5: cmp=0
@@ -783,13 +782,31 @@ task("F-BOARD", ".github", "Foundations", "E-FOUND",
      ac=["AC-1: The four views exist and the Agent queue shows only Ready agent tasks."])
 
 task("F-GOVERNANCE", ".github", "Foundations", "E-FOUND",
-     "Decide legal home and governance model", ["type:rfc", "area:governance"],
-     executor="Human", size="S", priority="Medium",
-     context="Barvak may be hosted by Meddyg, personally, or by a dedicated legal entity. The decision affects trademark, copyright holder and contribution terms.",
-     fr=["FR-1: Legal owner decided and recorded in this issue.",
-         "FR-2: GOVERNANCE.md describes maintainers, how RFCs are accepted and who approves Ready status and merges.",
-         "FR-3: Trademark availability of 'Barvak' checked and recorded."],
-     ac=["AC-1: GOVERNANCE.md exists in the .github repository."])
+     "Record the governance model of Barvak", ["type:rfc", "area:governance"],
+     size="S", priority="Medium", blocked_by=["F-LICENSE"],
+     context="Proposed on 2026-12-23, pending the written agreement of Meddyg: the main maintainer of Barvak is Meddyg, through Alejandro Benavides, creator and lead maintainer; Meddyg manages the name and the logo; Meddyg receives and manages sponsorship funds and publishes a yearly summary of their use, and sponsorship gives no right to decide the design or the priorities. Decided: the copyright holder in the license texts stays \"The Barvak Authors\"; community contributions are open and the maintainers review them; Barvak accepts sponsorship. The availability of \"Barvak\" as a trademark is checked in F-TRADEMARK. This task stays in Backlog until the human confirms that Meddyg agrees.",
+     fr=["FR-1: `GOVERNANCE.md` has the text approved by the human in a comment on this issue, unchanged.",
+         "FR-2: In section 1 of `docs/CONTEXT.md`, the \"Legal home\" line becomes the line approved in the same comment.",
+         "FR-3: `profile/README.md` ends with the line approved in the same comment."],
+     ac=["AC-1: The three texts are equal to the approved ones.",
+         "AC-2: The changed files have no more markdownlint errors than on `develop`.",
+         "AC-3: Every link in `GOVERNANCE.md` and `profile/README.md` opens without signing in."],
+     scope_out=["Trademark search or registration (F-TRADEMARK)", "CONTRIBUTING.md (F-COMMUNITY)", "the license texts", "the Sponsor button and `.github/FUNDING.yml` (a later task)"],
+     interfaces=["GOVERNANCE.md", "docs/CONTEXT.md (the \"Legal home\" line)", "profile/README.md (last line)"],
+     verify="""echo "0e4f3e8fc2313bc4f092e1fc1668ce4810476f3139eb026d14dce726a38582c1  GOVERNANCE.md" | sha256sum -c   # AC-1: GOVERNANCE.md: OK
+git fetch -q origin && git diff origin/develop...HEAD -- docs/CONTEXT.md profile/README.md   # AC-1: one line replaced in docs/CONTEXT.md; an empty line and one line added to profile/README.md, equal to the approved ones
+for f in GOVERNANCE.md docs/CONTEXT.md profile/README.md; do echo "$f $(npx markdownlint-cli2@0.24.2 $f 2>&1 | grep -c ' error ')"; done   # AC-2: 0, not greater than on develop (130 on 2026-12-23), 0
+for f in AGENTS.md brand/README.md GOVERNANCE.md; do curl -s -o /dev/null -w "$f %{http_code}\\n" "https://github.com/barvak-lang/.github/blob/<branch>/$f"; done   # AC-3: 200 three times (curl sends no session); the link of the profile to `develop` works after the merge""")
+
+task("F-TRADEMARK", ".github", "Foundations", "E-FOUND",
+     "Check the trademark availability of \"Barvak\"", ["type:chore", "area:governance"],
+     executor="Human", size="XS", priority="Medium",
+     context="F-GOVERNANCE asked for this check. The draft texts of F-GOVERNANCE, which wait for the written agreement of Meddyg, say only who manages the name and the logo, not who owns them.",
+     fr=["FR-1: A comment on this issue records the trademark registers consulted, the countries, the classes, the date and the result for \"Barvak\".",
+         "FR-2: The same comment says whether the public documents may state who owns the name and the logo."],
+     ac=["AC-1: The comment has every item of FR-1 and FR-2."],
+     scope_out=["Registering the trademark", "Changing any document"],
+     interfaces=["This issue (comment)"])
 
 task("F-PROFILE", ".github", "Foundations", "E-FOUND",
      "Write organization profile README", ["type:docs", "area:governance"],
@@ -1838,6 +1855,20 @@ task("F-REGISTRY1223A", ".github", "Foundations", "E-FOUND",
      scope_out=["Implementing any of the tasks of FR-1"],
      interfaces=["scripts/barvak-roadmap-setup.py (registry entries)"],
      verify=[it for it in ITEMS if it["key"] == "F-REGISTRY1222E"][0]["verify"].replace('["N-BRAND", "N-BRAND-VSCODE", "F-PROFILE", "F-COMMUNITY", "L-VSCODE", "F-REGISTRY1222E"]', '["F-LICENSE", "F-LICENSE-SPEC", "F-LICENSE-RFCS", "F-LICENSE-BARVAK", "F-REGISTRY1223A"]'))
+
+task("F-REGISTRY1223B", ".github", "Foundations", "E-FOUND",
+     "Record the roadmap registry changes of 2026-12-23: governance, trademark and the license tasks", ["type:chore", "area:governance"],
+     size="XS", priority="High",
+     context="Every registry correction goes in a new branch with its own task (human decision of 2026-12-17). Human decisions of 2026-12-23: F-GOVERNANCE (barvak-lang/.github#11) will record in documents a governance model that is proposed and waits for the written agreement of Meddyg, its executor becomes Agent and F-LICENSE blocks it; the trademark check moves to the new task F-TRADEMARK (Human); the Context of the four license tasks no longer says that the copyright holder waits for F-GOVERNANCE; sponsorship is added to F-GOVERNANCE; and the findings of the Ready reviews of the four license tasks are applied: B1 (AC-3 could not pass before the merge) in the four, and M1 (option a) and M2 in F-LICENSE-BARVAK.",
+     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: F-GOVERNANCE (all sections, the executor and the dependency), the new task F-TRADEMARK, the Context, AC-3 and Verification of F-LICENSE, F-LICENSE-SPEC, F-LICENSE-RFCS and F-LICENSE-BARVAK, also FR-4, AC-1, Scope and Interfaces of F-LICENSE-BARVAK, and the entry of this task.",
+         "FR-2: The pull request changes only the registry: no creation mode and no AGENTS.md; it implements none of the tasks it adds or changes, and its title and body say so."],
+     ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
+         "AC-2: The diff against `develop` touches only `scripts/barvak-roadmap-setup.py`.",
+         "AC-3: The title and body of the pull request say that it only records the registry and implements none of the tasks it adds or changes.",
+         "AC-4: No key of the registry appears twice."],
+     scope_out=["Implementing any of the tasks of FR-1"],
+     interfaces=["scripts/barvak-roadmap-setup.py (registry entries)"],
+     verify=[it for it in ITEMS if it["key"] == "F-REGISTRY1223A"][0]["verify"].replace('["F-LICENSE", "F-LICENSE-SPEC", "F-LICENSE-RFCS", "F-LICENSE-BARVAK", "F-REGISTRY1223A"]', '["F-GOVERNANCE", "F-TRADEMARK", "F-LICENSE", "F-LICENSE-SPEC", "F-LICENSE-RFCS", "F-LICENSE-BARVAK", "F-REGISTRY1223B"]'))
 
 # ------------------------------------------------- Barvak rename (RFC 0015)
 
@@ -3532,7 +3563,7 @@ def ref(item):
 
 # ---------- task kinds and interfaces (decision of 2026-12-11)
 _STACK = {'C-SCAFFOLD': 'ts', 'C-CI': 'ts rust', 'C-INDENT': 'ts', 'G-DECL': 'ts', 'G-FUNC': 'ts', 'G-OPS': 'ts', 'G-FLOW': 'ts', 'G-LOOPS': 'ts', 'G-COLL': 'ts', 'G-ERR': 'ts', 'G-MOD': 'ts', 'G-TEST': 'ts', 'G-VALUESET': 'ts', 'V-TYPES': 'ts', 'V-RULES': 'ts', 'V-RAISES': 'ts', 'V-MATCH': 'ts', 'V-VALUESET': 'ts', 'X-SKELETON': 'ts rust', 'X-CODEGEN': 'ts rust', 'X-VALUESET': 'ts rust', 'X-STDLIB': 'ts rust', 'X-CLI': 'ts rust', 'X-EXAMPLES': 'ts rust', 'L-VSCODE': 'ts', 'I-CLASS': 'ts rust', 'I-ASYNC': 'ts rust', 'I-PARALLEL': 'ts rust', 'I-STDIO': 'ts rust', 'H-TYPES': 'ts rust', 'H-TYPESR4': 'ts rust', 'H-CLIENT': 'ts rust', 'H-VALUESET': 'ts rust', 'H-PROFIMPORT': 'ts', 'H-SERVICES': 'ts', 'H-E2E': 'ts rust', 'H-INTEROP': 'rust', 'P-PROFDECL': 'ts', 'P-CONTRACT': 'ts rust react', 'P-VALID': 'ts rust react', 'P-SERVER': 'ts rust', 'P-AUTH': 'ts rust', 'P-AUDIT': 'ts rust', 'P-CLIENT': 'ts react', 'P-BUILD': 'ts rust', 'P-E2E': 'ts rust', 'U-UILIB': 'react', 'U-CODEPICK': 'react', 'U-SDC': 'react', 'U-CODEGEN': 'ts react', 'U-AUTH': 'ts react', 'U-EXTERN': 'ts react', 'U-PILOT': 'ts rust react'}
-_IFACES = {'S-LEX': ['chapters/01-lexical-structure.md', 'README.md (table of contents)'], 'S-TYPES': ['chapters/02-types.md', 'README.md (table of contents)'], 'S-FLOW': ['chapters/03-operators-and-control-flow.md', 'README.md (table of contents)'], 'S-FUNC': ['chapters/04-functions.md', 'README.md (table of contents)'], 'S-ERR': ['chapters/05-errors-and-contracts.md', 'README.md (table of contents)'], 'S-MOD': ['chapters/06-modules.md', 'README.md (table of contents)'], 'S-TEST': ['chapters/07-testing.md', 'README.md (table of contents)'], 'S-CLASS': ['chapters/08-classes.md', 'README.md (table of contents)'], 'S-ASYNC': ['chapters/09-concurrency.md', 'README.md (table of contents)'], 'S-NS': ['chapters/10-standard-namespaces.md', 'README.md (table of contents)'], 'S-AUDIT': ['chapters/11-audit-provenance-consent.md', 'README.md (table of contents)'], 'S-PKG': ['chapters/12-packages.md', 'README.md (table of contents)'], 'S-AUTH': ['chapters/13-authorization.md', 'README.md (table of contents)'], 'S-DATA': ['chapters/14-data-access.md', 'README.md (table of contents)'], 'S-API': ['chapters/15-api.md', 'README.md (table of contents)'], 'S-VIEW': ['chapters/16-view.md', 'README.md (table of contents)'], 'S-PROFILE': ['chapters/17-profiles.md', 'README.md (table of contents)'], 'F-BOARD': ['Project 1 (Barvak Roadmap): fields, views and workflows'], 'F-GOVERNANCE': ['This issue', 'docs/decisions/ in barvak-lang/.github'], 'I-CLASS': ['packages/language/src/barvak.langium', 'packages/language/src/validation/*.ts', 'code generation package, at the path defined by barvak-lang/rfcs#9', 'packages/language/test/**/*.test.ts'], 'I-ASYNC': ['packages/language/src/barvak.langium', 'packages/language/src/validation/*.ts', 'code generation package, at the path defined by barvak-lang/rfcs#9', 'async module of the `barvak-runtime` crate, at the path defined by barvak-lang/rfcs#9'], 'I-PARALLEL': ['packages/language/src/barvak.langium', 'packages/language/src/validation/*.ts', 'code generation package, at the path defined by barvak-lang/rfcs#9', 'async module of the `barvak-runtime` crate, at the path defined by barvak-lang/rfcs#9'], 'I-STDIO': ['stdlib `.bvk` declarations for files, JSON, CSV, arguments and environment', 'io module of the `barvak-runtime` crate, at the path defined by barvak-lang/rfcs#9'], 'H-CLIENT': ['fhir client module of the `barvak-runtime` crate, at the path defined by barvak-lang/rfcs#9', 'fhir namespace binding in the code generation package, at the path defined by barvak-lang/rfcs#9', '`barvak.toml` (FHIR server base URL)', "contract tests with a mock FHIR server in the crate's tests"], 'H-VALUESET': ['packages/language/src/validation/*.ts (Code[ValueSet] checks)', 'terminology client module of the `barvak-runtime` crate, at the path defined by barvak-lang/rfcs#9', '`barvak.toml` (terminology server)'], 'H-SERVICES': ['packages/cli/src/*.ts (`barvak services`)', 'packages/cli/services/ (container definitions for HAPI FHIR, Firely Server and Microsoft FHIR Server)'], 'H-E2E': ['examples/fhir-patient/ (program and `barvak.toml`)', '.github/workflows/ci.yml (end-to-end job)'], 'H-INTEROP': ['interoperability tests in the `barvak-runtime` crate tests, at the path defined by barvak-lang/rfcs#9', '.github/workflows/interop.yml'], 'P-CONTRACT': ['OpenAPI and type emitters in the code generation package, at the paths defined by the compiler stage contracts RFC', '`dist/contract` layout defined by barvak-lang/rfcs#12'], 'P-VALID': ['validator emitters (Rust and TypeScript) in the code generation package', 'validation module of the `barvak-runtime` crate, at the path defined by barvak-lang/rfcs#9'], 'P-SERVER': ['Rust server emitter in the code generation package', 'server module of the `barvak-runtime` crate, at the path defined by barvak-lang/rfcs#9', '`dist/backend` layout defined by barvak-lang/rfcs#12'], 'P-AUTH': ['auth module of the `barvak-runtime` crate, at the path defined by barvak-lang/rfcs#9', 'packages/language/src/validation/*.ts (scope checks)'], 'P-AUDIT': ['audit module of the `barvak-runtime` crate, at the path defined by barvak-lang/rfcs#9 (AuditEvent and Provenance)'], 'P-CLIENT': ['TypeScript client emitter in the code generation package', '`dist/contract` layout defined by barvak-lang/rfcs#12'], 'P-BUILD': ['packages/cli/src/*.ts (`barvak build`)'], 'P-E2E': ['examples/api-keycloak/ (program, `barvak.toml`, Keycloak realm with synthetic users)', '.github/workflows/ci.yml (end-to-end job)'], 'U-LICENSE': ['This issue', 'packages/clinical-ui/LICENSE', 'docs/decisions/ in barvak-lang/.github'], 'U-CODEPICK': ['packages/clinical-ui/src/code-picker/*'], 'U-SDC': ['packages/clinical-ui/src/questionnaire/*'], 'U-CODEGEN': ['React emitter in the code generation package, at the path defined by the React/TS target RFC', '`dist/frontend` layout defined by barvak-lang/rfcs#12'], 'U-AUTH': ['frontend auth module emitted into `dist/frontend`', 'packages/language/src/validation/*.ts (compile-time authorization)'], 'U-EXTERN': ['packages/language/src/barvak.langium (`extern component`, hooks, themes)', 'React emitter in the code generation package'], 'U-GUIDE': ['This issue (comment with the pinned guide)'], 'U-PILOT': ['examples/radiology-pilot/ (synthetic data only)']}
+_IFACES = {'S-LEX': ['chapters/01-lexical-structure.md', 'README.md (table of contents)'], 'S-TYPES': ['chapters/02-types.md', 'README.md (table of contents)'], 'S-FLOW': ['chapters/03-operators-and-control-flow.md', 'README.md (table of contents)'], 'S-FUNC': ['chapters/04-functions.md', 'README.md (table of contents)'], 'S-ERR': ['chapters/05-errors-and-contracts.md', 'README.md (table of contents)'], 'S-MOD': ['chapters/06-modules.md', 'README.md (table of contents)'], 'S-TEST': ['chapters/07-testing.md', 'README.md (table of contents)'], 'S-CLASS': ['chapters/08-classes.md', 'README.md (table of contents)'], 'S-ASYNC': ['chapters/09-concurrency.md', 'README.md (table of contents)'], 'S-NS': ['chapters/10-standard-namespaces.md', 'README.md (table of contents)'], 'S-AUDIT': ['chapters/11-audit-provenance-consent.md', 'README.md (table of contents)'], 'S-PKG': ['chapters/12-packages.md', 'README.md (table of contents)'], 'S-AUTH': ['chapters/13-authorization.md', 'README.md (table of contents)'], 'S-DATA': ['chapters/14-data-access.md', 'README.md (table of contents)'], 'S-API': ['chapters/15-api.md', 'README.md (table of contents)'], 'S-VIEW': ['chapters/16-view.md', 'README.md (table of contents)'], 'S-PROFILE': ['chapters/17-profiles.md', 'README.md (table of contents)'], 'F-BOARD': ['Project 1 (Barvak Roadmap): fields, views and workflows'], 'I-CLASS': ['packages/language/src/barvak.langium', 'packages/language/src/validation/*.ts', 'code generation package, at the path defined by barvak-lang/rfcs#9', 'packages/language/test/**/*.test.ts'], 'I-ASYNC': ['packages/language/src/barvak.langium', 'packages/language/src/validation/*.ts', 'code generation package, at the path defined by barvak-lang/rfcs#9', 'async module of the `barvak-runtime` crate, at the path defined by barvak-lang/rfcs#9'], 'I-PARALLEL': ['packages/language/src/barvak.langium', 'packages/language/src/validation/*.ts', 'code generation package, at the path defined by barvak-lang/rfcs#9', 'async module of the `barvak-runtime` crate, at the path defined by barvak-lang/rfcs#9'], 'I-STDIO': ['stdlib `.bvk` declarations for files, JSON, CSV, arguments and environment', 'io module of the `barvak-runtime` crate, at the path defined by barvak-lang/rfcs#9'], 'H-CLIENT': ['fhir client module of the `barvak-runtime` crate, at the path defined by barvak-lang/rfcs#9', 'fhir namespace binding in the code generation package, at the path defined by barvak-lang/rfcs#9', '`barvak.toml` (FHIR server base URL)', "contract tests with a mock FHIR server in the crate's tests"], 'H-VALUESET': ['packages/language/src/validation/*.ts (Code[ValueSet] checks)', 'terminology client module of the `barvak-runtime` crate, at the path defined by barvak-lang/rfcs#9', '`barvak.toml` (terminology server)'], 'H-SERVICES': ['packages/cli/src/*.ts (`barvak services`)', 'packages/cli/services/ (container definitions for HAPI FHIR, Firely Server and Microsoft FHIR Server)'], 'H-E2E': ['examples/fhir-patient/ (program and `barvak.toml`)', '.github/workflows/ci.yml (end-to-end job)'], 'H-INTEROP': ['interoperability tests in the `barvak-runtime` crate tests, at the path defined by barvak-lang/rfcs#9', '.github/workflows/interop.yml'], 'P-CONTRACT': ['OpenAPI and type emitters in the code generation package, at the paths defined by the compiler stage contracts RFC', '`dist/contract` layout defined by barvak-lang/rfcs#12'], 'P-VALID': ['validator emitters (Rust and TypeScript) in the code generation package', 'validation module of the `barvak-runtime` crate, at the path defined by barvak-lang/rfcs#9'], 'P-SERVER': ['Rust server emitter in the code generation package', 'server module of the `barvak-runtime` crate, at the path defined by barvak-lang/rfcs#9', '`dist/backend` layout defined by barvak-lang/rfcs#12'], 'P-AUTH': ['auth module of the `barvak-runtime` crate, at the path defined by barvak-lang/rfcs#9', 'packages/language/src/validation/*.ts (scope checks)'], 'P-AUDIT': ['audit module of the `barvak-runtime` crate, at the path defined by barvak-lang/rfcs#9 (AuditEvent and Provenance)'], 'P-CLIENT': ['TypeScript client emitter in the code generation package', '`dist/contract` layout defined by barvak-lang/rfcs#12'], 'P-BUILD': ['packages/cli/src/*.ts (`barvak build`)'], 'P-E2E': ['examples/api-keycloak/ (program, `barvak.toml`, Keycloak realm with synthetic users)', '.github/workflows/ci.yml (end-to-end job)'], 'U-LICENSE': ['This issue', 'packages/clinical-ui/LICENSE', 'docs/decisions/ in barvak-lang/.github'], 'U-CODEPICK': ['packages/clinical-ui/src/code-picker/*'], 'U-SDC': ['packages/clinical-ui/src/questionnaire/*'], 'U-CODEGEN': ['React emitter in the code generation package, at the path defined by the React/TS target RFC', '`dist/frontend` layout defined by barvak-lang/rfcs#12'], 'U-AUTH': ['frontend auth module emitted into `dist/frontend`', 'packages/language/src/validation/*.ts (compile-time authorization)'], 'U-EXTERN': ['packages/language/src/barvak.langium (`extern component`, hooks, themes)', 'React emitter in the code generation package'], 'U-GUIDE': ['This issue (comment with the pinned guide)'], 'U-PILOT': ['examples/radiology-pilot/ (synthetic data only)']}
 for _item in ITEMS:
     if _item["kind"] != "task":
         continue
