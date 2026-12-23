@@ -1893,6 +1893,21 @@ task("F-REGISTRY1223C", ".github", "Foundations", "E-FOUND",
      interfaces=["scripts/barvak-roadmap-setup.py (registry entries)"],
      verify=[it for it in ITEMS if it["key"] == "F-REGISTRY1223B"][0]["verify"].replace('["F-GOVERNANCE", "F-TRADEMARK", "F-LICENSE", "F-LICENSE-SPEC", "F-LICENSE-RFCS", "F-LICENSE-BARVAK", "F-REGISTRY1223B"]', '["S-MVP", "S-LEX", "S-TYPES", "S-FLOW", "S-FUNC", "S-MOD", "S-TEST", "R-DIAG", "R-EXPRSYNTAX", "F-REGISTRY1223C"]'))
 
+task("F-REGISTRY1223D", ".github", "Foundations", "E-FOUND",
+     "Record the roadmap registry changes of 2026-12-23: what RFC 0016 changes in the open tasks", ["type:chore", "area:governance"],
+     size="XS", priority="High",
+     context="Every registry correction goes in a new branch with its own task (human decision of 2026-12-17). RFC 0016 (barvak-lang/rfcs#48, accepted on 2026-12-23, https://github.com/barvak-lang/rfcs/blob/develop/text/0016-fn-numbers-none-match.md) lists the roadmap issues it changes, and a human approved the texts. barvak-lang/spec#17 is closed, so the new task S-MVPRFC16 updates MVP.md. The new task R-COLLCHANGE is an RFC for two gaps found while preparing chapters 01 and 02. The table of that RFC says that barvak-lang/spec#24, barvak-lang/barvak#50 and barvak-lang/barvak#60 need no change.",
+     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: the new tasks C-FN, S-MVPRFC16 and R-COLLCHANGE; the FRs of S-LEX, S-TYPES, S-FLOW, S-FUNC, S-ASYNC, G-FUNC, G-OPS, G-FLOW, V-TYPES, V-MATCH, X-CODEGEN and X-STDLIB; the Context of S-LEX, S-TYPES, S-FLOW, S-FUNC, S-ERR, S-TEST and X-STDLIB; in R-DIAG, Context, FR-3, FR-5, AC-3 and Verification; the dependency of S-LEX and S-TYPES on S-MVPRFC16, of S-TYPES on R-COLLCHANGE and of C-INDENT on C-FN; and the entry of this task.",
+         "FR-2: `docs/CONTEXT.md` uses the keyword of RFC 0016: `fn(item: T) -> bool: ...` in \"Syntax\"; `fn` for free functions, with `(RFC 0016)`; and `async fn` in \"Concurrency (v0.2)\". Nothing else changes in that file.",
+         "FR-3: The pull request changes only the registry and those lines: no creation mode and no AGENTS.md; it implements none of the tasks it adds or changes, and its title and body say so."],
+     ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
+         "AC-2: The diff against `develop` touches only `scripts/barvak-roadmap-setup.py` and `docs/CONTEXT.md`, and `docs/CONTEXT.md` has no `function` as a keyword.",
+         "AC-3: The title and body of the pull request say that it records the registry and implements none of the tasks it adds or changes.",
+         "AC-4: No key of the registry appears twice."],
+     scope_out=["Implementing any of the tasks of FR-1"],
+     interfaces=["scripts/barvak-roadmap-setup.py (registry entries)", "docs/CONTEXT.md (the three lines of FR-2)"],
+     verify=[it for it in ITEMS if it["key"] == "F-REGISTRY1223C"][0]["verify"].replace('["S-MVP", "S-LEX", "S-TYPES", "S-FLOW", "S-FUNC", "S-MOD", "S-TEST", "R-DIAG", "R-EXPRSYNTAX", "F-REGISTRY1223C"]', '["C-FN", "S-MVPRFC16", "R-COLLCHANGE", "S-LEX", "S-TYPES", "S-FLOW", "S-FUNC", "S-ERR", "S-TEST", "S-ASYNC", "C-INDENT", "G-FUNC", "G-OPS", "G-FLOW", "V-TYPES", "V-MATCH", "X-CODEGEN", "X-STDLIB", "R-DIAG", "F-REGISTRY1223D"]').replace("# AC-2: prints only scripts/barvak-roadmap-setup.py", "# AC-2: prints only docs/CONTEXT.md and scripts/barvak-roadmap-setup.py\ngit grep -nE '`(async )?function[(` ]' -- docs/CONTEXT.md; echo \"old=$?\"   # AC-2: prints only old=1"))
+
 # ------------------------------------------------- Barvak rename (RFC 0015)
 
 _RENAME_CTX = ("RFC 0015 (barvak-lang/rfcs#39, https://github.com/barvak-lang/rfcs/blob/develop/text/0015-rename-to-barvak.md), accepted on 2026-12-22, "
@@ -2499,22 +2514,42 @@ f=$(ls text/[0-9][0-9][0-9][0-9]-fn-numbers-none-match.md) && sed -n 1p "$f" | g
 for t in '`fn`' 'async fn' 'extern fn' '`//`' '%' '+=' '/=' '2^53' 'is_none()' 'match' 'decimal' 'RFC 0004' 'RFC 0010' 'RFC 0014'; do grep -qF -- "$t" "$f" || echo "missing: $t"; done; echo "template=$(grep -cxFf <(sed -n '6,$p' template.md | grep -E '^[A-Z]') "$f") rust=$(grep -c '^```rust' "$f")"   # not an empty draft: no "missing" line, template=0, rust at least 5 (AC-2)
 # Reviewed by the person who reviews the pull request: AC-1 (decision comment, final Status: line and README row agree), the content of AC-2 and AC-3, NFR-1, the rendered Markdown on GitHub and every link.""")
 
+task("R-COLLCHANGE", "rfcs", "v0.1.0-alpha", "E-RFC",
+     "RFC: changing collections, and date literals", ["type:rfc", "area:grammar"],
+     size="S", priority="High", blocked_by=["R-PROCESS", "F-DOCVERIFY", "R-BACKFILL", "R-RUSTV01", "R-HEALTHPRIM", "R-EXPRSYNTAX"],
+     context="RFC 0010 gives collections value semantics, but no RFC says how a program adds an item to one (RFC 0016 leaves assignment to an item open). RFC 0014 does not fix how a date is written in source, and `parse_date` gives a `date?`, so a fixed date needs a check. Where an FR leaves a point to the RFC, the agent proposes one answer with its reason and the alternatives; the human decides in the review of the pull request (RFC 0000).",
+     fr=["FR-1: Adding, replacing and removing items in `list`, `nonempty`, `set` and `map`. Starting point: methods used as statements on a variable, such as `delays.append(5)`, following the style rule of RFC 0016. The RFC says how a `map` entry is set (`table[key] = value` or a method), and what happens with a missing key, an index out of range and the last item of a `nonempty`.",
+         "FR-2: Which names can be changed: a `let` variable, a parameter, a loop variable; never a `const`. It confirms the value semantics of RFC 0010: a change through one name is never visible through another.",
+         "FR-3: What happens when a loop changes the collection it goes through.",
+         "FR-4: Literals for `date`, `instant`, `partial_date` and `partial_datetime`. Starting point: `date\"2026-03-01\"`, whose type is `date` and not `date?`; an invalid one is a compile error.",
+         "FR-5: Alternatives, each with its reason: `delays = delays + [5]`, `delays += [5]`, methods that return a new collection, and no date literals.",
+         "FR-6: The changes to accepted RFCs, the Rust mapping and the roadmap issues to update, as RFC 0016 does."],
+     nfr=["NFR-1: Every statement about the behavior of Rust or of another language names its source with a link and the date checked, or is marked unverified."],
+     ac=["AC-1: The RFC follows `template.md`. Its `Status:` line matches the decision the person who reviews recorded as a comment on the pull request, and its row in README.md shows the same state (RFC process, barvak-lang/rfcs#5).",
+         "AC-2: FR-1 to FR-4 each have a fully typed valid example, an invalid one with the error it gives, and the expected Rust of the valid one. The agent builds and tests that Rust with the pinned toolchain (Rust 1.100.1) and it passes `cargo clippy --all-targets -- -D warnings` with the `allow` attribute that RFC 0010 puts in the generated `lib.rs`, with the lint that RFC 0016 adds; new `barvak_runtime` functions are tested with a stand-in; the RFC states how. The examples are marked illustrative and not normative.",
+         "AC-3: The RFC covers FR-5 and FR-6."],
+     scope_out=["Classes and their fields", "Sorting, filtering and other operations", "Formatting of dates"],
+     interfaces=["text/NNNN-collections-and-date-literals.md (number assigned by the RFC process)", "README.md (the row of this RFC in the index)"],
+     verify="ls -d text/[0-9][0-9][0-9][0-9]-collections-and-date-literals.md README.md >/dev/null && npx markdownlint-cli2@0.24.2 text/[0-9][0-9][0-9][0-9]-collections-and-date-literals.md README.md; echo \"exit=$?\"   # lint: \"Linting:\" counts every file above, \"Summary: 0 issues\", exit=0\nf=$(ls text/[0-9][0-9][0-9][0-9]-collections-and-date-literals.md) && sed -n 1p \"$f\" | grep -qE '^# RFC [0-9]{4}: .+' && st=$(sed -n 3p \"$f\" | grep -xE 'Status: (Proposed|Accepted|Rejected|Withdrawn|Superseded)') && diff <(awk '/^```/{c=!c;next} !c && /^## /' template.md) <(awk '/^```/{c=!c;next} !c && /^## /' \"$f\") >/dev/null && grep -qF \"]($f) |\" README.md && grep -F \"]($f) |\" README.md | grep -qE \"\\| ${st#Status: } \\|\\$\"; echo \"structure=$?\"   # AC-1 structure and index: structure=0\nfor t in 'append' '`list' '`nonempty' '`set' '`map' '`const`' 'date\"' 'instant' 'partial_date' 'partial_datetime' 'RFC 0010' 'RFC 0014' 'RFC 0016'; do grep -qF -- \"$t\" \"$f\" || echo \"missing: $t\"; done; echo \"template=$(grep -cxFf <(sed -n '6,$p' template.md | grep -E '^[A-Z]') \"$f\") rust=$(grep -c '^```rust' \"$f\")\"   # not an empty draft: no \"missing\" line, template=0, rust at least 4 (AC-2)\n# Reviewed by the person who reviews the pull request: AC-1 (decision comment, final Status: line and README row agree), the content of AC-2 and AC-3, NFR-1, the rendered Markdown on GitHub and every link.")
+
 task("R-DIAG", "rfcs", "v0.1.0-alpha", "E-RFC",
      "RFC: Diagnostics for generated Rust", ["type:rfc", "area:runtime"],
      size="S", priority="High", blocked_by=["R-RUSTV01", "R-EXPRSYNTAX"],
-     context="Split from the Rust target RFC for v0.1 (barvak-lang/rfcs#9) by decision of 2026-12-10. Users must never have to read generated Rust to understand an error. Rust has no `#line` directive, so mapping compiler and runtime errors back to `.bvk` sources needs its own design. Blocks X-CODEGEN. RFC 0010 (barvak-lang/rfcs#9), accepted on 2026-12-16, defines what this RFC can build on (its FR-5, applied on 2026-12-17 by human decision): the comment `// barvak: <path>:<line>` before every generated item, statement and branch, and the messages of `barvak_runtime::contract` (`contract violated: require <condition> at <location>`) and `barvak_runtime::testing` (`fail(message, location)`). RFC 0010 uses the old names (`isthmos_runtime`, `// isthmos:`); RFC 0015 governs the names. RFC 0010 gives a line but no column, passes a location only to `contract` and `testing` (not to `collections` or `int`, nor to the overflow of `+`, `-`, `*`), does not fix the text that `testing::fail` prints, and leaves to this RFC how the output of cargo and of the program is mapped (its FR-3, step 6). The findings of its Ready review (https://github.com/barvak-lang/rfcs/issues/11#issuecomment-8001352828) are applied by human decision of 2026-12-23: B2 option (a) and B3 option (a). It waits for barvak-lang/rfcs#48, which changes the operators and adds the mapping of `match`.",
+     context="Split from the Rust target RFC for v0.1 (barvak-lang/rfcs#9) by decision of 2026-12-10. Users must never have to read generated Rust to understand an error. Rust has no `#line` directive, so mapping compiler and runtime errors back to `.bvk` sources needs its own design. Blocks X-CODEGEN. RFC 0010 (barvak-lang/rfcs#9), accepted on 2026-12-16, defines what this RFC can build on (its FR-5, applied on 2026-12-17 by human decision): the comment `// barvak: <path>:<line>` before every generated item, statement and branch, and the messages of `barvak_runtime::contract` (`contract violated: require <condition> at <location>`) and `barvak_runtime::testing` (`fail(message, location)`). RFC 0010 uses the old names (`isthmos_runtime`, `// isthmos:`); RFC 0015 governs the names. RFC 0010 gives a line but no column, passes a location only to `contract` and `testing` (not to `collections` or `int`, nor to the overflow of `+`, `-`, `*`), does not fix the text that `testing::fail` prints, and leaves to this RFC how the output of cargo and of the program is mapped (its FR-3, step 6). The findings of its Ready review (https://github.com/barvak-lang/rfcs/issues/11#issuecomment-8001352828) are applied by human decision of 2026-12-23: B2 option (a) and B3 option (a). RFC 0016 (barvak-lang/rfcs#48), accepted on 2026-12-23, changes the operators and adds the mapping of `match`; the messages of its runtime modules `float`, `int` and `optional` have no location either.",
      fr=["FR-1: Compile time: errors and warnings raised by rustc or the lint gate on generated code are reported against the `.bvk` file, line and column. Compare at least two approaches (for example a span table emitted next to the generated code, or post-processing of rustc JSON output).",
          "FR-2: Run time: panics and errors raised by generated code and by `barvak-runtime` point to the `.bvk` file and line.",
-         "FR-3: The RFC defines how each diagnostic is classified: an error of the user's program, an error in an `extern` crate, or a defect of the code generator. A generator defect is reported as such, never as the user's error, even when a `.bvk` line is known. A diagnostic from an `extern` crate names the crate and, when it is known, the `.bvk` line of the `extern` declaration or of the call.",
-         "FR-4: The RFC lists every point where it adds to or changes RFC 0010, without editing that file, and the roadmap issues to update once it is accepted (at least barvak-lang/barvak#47 and barvak-lang/barvak#49); a human applies those changes to the issues."],
+         "FR-3: The RFC defines how each diagnostic is classified: an error of the user's program, an error in an `extern` crate, or a defect of the code generator. A generator defect is reported as such, never as the user's error, even when a `.bvk` line is known; a failure of `barvak_runtime::optional::present` is always one (RFC 0016). A diagnostic from an `extern` crate names the crate and, when it is known, the `.bvk` line of the `extern` declaration or of the call.",
+         "FR-4: The RFC lists every point where it adds to or changes RFC 0010, without editing that file, and the roadmap issues to update once it is accepted (at least barvak-lang/barvak#47 and barvak-lang/barvak#49); a human applies those changes to the issues.",
+         "FR-5: The RFC fixes a gap of RFC 0010: its mapping of `for`, `.iter().cloned()` or `.keys().cloned()`, fails its own lint gate (`clippy::unnecessary_to_owned`, reproduced with Rust 1.100.1) in a loop that needs no owned copy of its item, for example one that never reads the variable or only prints it. Starting point: add that lint to the fixed `allow` list of RFC 0010. Alternative: the generator omits `.cloned()` when the loop needs no owned copy of its item. The RFC tests the `for` over `list`, `nonempty`, `map` and `set`."],
      nfr=["NFR-1: Compile-time diagnostics use the format of the compiler's own diagnostics, `<file>:<line>:<column>: <message>`, with a 1-based line and column. Run-time diagnostics give the `.bvk` file and line (FR-2) and keep the messages of RFC 0010; a column is optional."],
      ac=["AC-1: The RFC follows `template.md`. Its `Status:` line matches the decision the person who reviews recorded as a comment on the pull request, and its row in README.md shows the same state (RFC process, barvak-lang/rfcs#5).",
-         "AC-2: Worked examples: an error caught only by rustc and a runtime error, each with the `.bvk` source, the generated Rust, the output of the pinned toolchain (Rust 1.100.1, RFC 0010) reproduced by the agent, and the expected diagnostic. The RFC states how the output was reproduced; the examples are marked illustrative and not normative (`template.md`)."],
+         "AC-2: Worked examples: an error caught only by rustc and a runtime error, each with the `.bvk` source, the generated Rust, the output of the pinned toolchain (Rust 1.100.1, RFC 0010) reproduced by the agent, and the expected diagnostic. The RFC states how the output was reproduced; the examples are marked illustrative and not normative (`template.md`).",
+         "AC-3: For each of `list`, `nonempty`, `map` and `set`, the RFC shows the generated Rust of three loops: one that never reads its variable, one that only prints it and one that needs an owned copy. All of them pass the lint gate of RFC 0010 with the change of FR-5, and the RFC states how it was reproduced."],
      interfaces=["text/NNNN-diagnostics-generated-rust.md (number assigned by the RFC process)", "README.md (the row of this RFC in the index)"],
      verify="""ls -d text/[0-9][0-9][0-9][0-9]-diagnostics-generated-rust.md README.md >/dev/null && npx markdownlint-cli2@0.24.2 text/[0-9][0-9][0-9][0-9]-diagnostics-generated-rust.md README.md; echo "exit=$?"   # lint: "Linting:" counts every file above, "Summary: 0 issues", exit=0
 f=$(ls text/[0-9][0-9][0-9][0-9]-diagnostics-generated-rust.md) && sed -n 1p "$f" | grep -qE '^# RFC [0-9]{4}: .+' && st=$(sed -n 3p "$f" | grep -xE 'Status: (Proposed|Accepted|Rejected|Withdrawn|Superseded)') && diff <(awk '/^```/{c=!c;next} !c && /^## /' template.md) <(awk '/^```/{c=!c;next} !c && /^## /' "$f") >/dev/null && grep -qF "]($f) |" README.md && grep -F "]($f) |" README.md | grep -qE "\\| ${st#Status: } \\|\\$"; echo "structure=$?"   # AC-1 structure and index: structure=0
-echo "template=$(grep -cxFf <(sed -n '6,$p' template.md | grep -E '^[A-Z]') "$f") rust=$(grep -c '^```rust' "$f")"   # not an empty draft: template=0, rust at least 2 (AC-2)
-# Reviewed by the person who reviews the pull request: AC-1 (decision comment, final Status: line and README row agree), the content of FR-1 to FR-4 and AC-2, the rendered Markdown on GitHub and every link.""")
+echo "template=$(grep -cxFf <(sed -n '6,$p' template.md | grep -E '^[A-Z]') "$f") rust=$(grep -c '^```rust' "$f")"   # not an empty draft: template=0, rust at least 3 (AC-2, AC-3)
+# Reviewed by the person who reviews the pull request: AC-1 (decision comment, final Status: line and README row agree), the content of FR-1 to FR-5, AC-2 and AC-3, the rendered Markdown on GitHub and every link.""")
 
 task("R-VIEWAPI", "rfcs", "Foundations", "E-RFC",
      "RFC: Architecture of view and api — two build artifacts and a generated contract", ["type:rfc", "area:api", "area:view"],
@@ -2655,27 +2690,61 @@ epic("E-SPEC01", "spec", "v0.1.0-alpha",
      scope=["Lexical structure, types, operators and control flow, functions, errors and contracts, modules, testing"],
      exit_criteria=["Chapters 01–07 merged", "Every rule has at least one valid and one invalid example"])
 
+task("S-MVPRFC16", "spec", "v0.1.0-alpha", "E-SPEC01",
+     "Update MVP.md with what RFC 0016 decided", ["type:spec"],
+     size="XS", priority="High", blocked_by=["S-MVP", "R-EXPRSYNTAX"],
+     context="MVP.md (barvak-lang/spec#17) lists as pending the syntax that barvak-lang/rfcs#48 had to decide. RFC 0016 (barvak-lang/rfcs#48, accepted on 2026-12-23, https://github.com/barvak-lang/rfcs/blob/develop/text/0016-fn-numbers-none-match.md) decides it, so those items move to the scope. Chapters 01 and 02 start from MVP.md, so this task goes first.",
+     fr=["FR-1: The section `### Pending RFC` of MVP.md is removed, with its paragraph and its table.",
+         "FR-2: In the table of `### Language`, the first cell of four rows changes to these texts, and the links of their second cell stay:\n"
+         "  - the row of the basic types: The basic types that chapter 02 defines, including `float` (RFC 0016) and `date`, `instant`, `partial_date` and `partial_datetime` (RFC 0014).\n"
+         "  - the row of the operators: Arithmetic, with integer division (`//`) and `int` with `float`; comparison; logical (`and` / `or` / `not`); membership (`in`); string operators.\n"
+         "  - the row of `match`: `match` as a statement and as an expression, with every case covered. Its second cell also links barvak-lang/barvak#42 and barvak-lang/barvak#47.\n"
+         "  - the row of functions: Functions (`fn`) with typed parameters and return type, default values, named arguments, `-> none` and typed anonymous functions.",
+         "FR-3: The same table gets two rows. After the row of the operators: Compound assignment (`+=`, `-=`, `*=`, `/=`, `//=`, `%=`), with links to barvak-lang/spec#21, barvak-lang/barvak#34, barvak-lang/barvak#42 and barvak-lang/barvak#47. After the row of `T?`: `value.is_none()`, and reading a `T?` as a `T` where it is known to be present, with links to barvak-lang/spec#20, barvak-lang/barvak#42 and barvak-lang/barvak#47.",
+         "FR-4: Nothing else changes in MVP.md. The final period of each text of FR-2 is not part of the cell, and the links have the form of the other rows."],
+     ac=["AC-1: MVP.md has no `Pending RFC` and no `rfcs#48`, and every row of `## In scope` links at least one Task of the milestone v0.1.0-alpha.",
+         "AC-2: The table of `### Language` has the texts of FR-2 and FR-3, and the diff changes nothing else; checked by the person who reviews the pull request."],
+     scope_out=["Writing or changing a chapter", "The section `## Out of scope` of MVP.md"],
+     interfaces=["MVP.md"],
+     verify="""npx markdownlint-cli2@0.24.2 MVP.md; echo "exit=$?"   # lint: "Summary: 0 issues", exit=0
+grep -nE 'Pending RFC|rfcs(#|/issues/)48' MVP.md; echo "pending=$?"   # AC-1: prints only pending=1
+awk '/^## In scope/{on=1;next} /^## /{on=0} on' MVP.md | grep -oE 'barvak-lang/[a-z.]+/issues/[0-9]+' | sort -u | while read -r issue; do gh api "repos/$issue" --jq 'if .milestone.title == "v0.1.0-alpha" and (.labels | any(.name == "type:epic") | not) then "ok" else "WRONG" end + " " + .html_url'; done   # AC-1: only "ok" lines
+awk '/^## In scope/{on=1;next} /^## /{on=0} on' MVP.md | grep -E '^\\| ' | grep -vE '^\\| (Item|---)' | grep -v '/issues/'   # AC-1: prints nothing (no row without a link)
+awk '/^### Language/{on=1;next} /^###? /{on=0} on' MVP.md | grep -E '^\\| ' | grep -cvE '^\\| (Item|---)'   # FR-3: prints 17 (15 rows and the two new ones)
+git fetch -q origin && git diff --name-only origin/develop...HEAD   # FR-4: prints only MVP.md
+# Reviewed by the person who reviews the pull request: AC-2, the rendered Markdown on GitHub and every link.""")
+
 SPEC_CHAPTERS = [
     ("S-LEX", "Chapter 01: lexical structure and syntax", "area:grammar",
-     ["FR-1: Indentation rules (spaces only, 4 per level, tabs are an error), line continuation, comments, literals (integer, decimal, text, boolean, none, and the literals of the date and time types of RFC 0014: `date`, `instant`, `partial_date`, `partial_datetime`) and identifiers.",
-      "FR-2: Reserved keywords, all reserved from v0.1 although most are implemented later (decision of 2026-12-11); using one as an identifier is an error. Implemented in v0.1: `let`, `const`, `function`, `if`, `elif`, `else`, `for`, `while`, `match`, `case`, `return`, `break`, `continue`, `and`, `or`, `not`, `in`, `true`, `false`, `none`, `import`, `from`, `as`, `error`, `raises`, `try`, `except`, `finally`, `raise`, `require`, `ensure`, `test`, `expect`, `valueset`. Implemented in v0.2: `class`, `interface`, `method`, `constructor`, `this`, `extends`, `implements`, `public`, `private`, `protected`, `abstract`, `override`, `static`, `readonly`, `async`, `await`. Reserved for later milestones or not yet planned: `conforms`, `profile`, `extension`, `slice`, `invariant`, `bind`, `api`, `roles`, `requires`, `authorization`, `audit`, `view`, `component`, `extern`, `query`, `archetype`, `dataset`, `model`, `consent`, `is`, `pass`, `type`, `super`, `workflow`, `rule`, `mapping`, `on`, `codesystem`, `conceptmap`, `isa`, `via`, `within`, `before`, `after`, `during`, `sign`, `measure`, `questionnaire`, `pathway`, `emergency`, `mcp`, `transaction`, `with`; the string prefix `aql` (openEHR, not planned). The keyword of the structured parallelism block is added when the chapter 09 RFC decides it.",
+     ["FR-1: Indentation rules (spaces only, 4 per level, tabs are an error), line continuation, comments, literals (integer, float, text, boolean, none) and identifiers. A comment starts with `#` and ends at the end of the line. The chapter says that v0.1 has no literal for the date and time types yet, and that barvak-lang/rfcs#50 decides it; until then a date is written as `parse_date(\"2026-03-01\")`. This task does not wait for that RFC: the chapter stays a draft and is adjusted later (human decision of 2026-12-23).",
+      "FR-2: Reserved keywords, all reserved from v0.1 although most are implemented later (decision of 2026-12-11); using one as an identifier is an error. Implemented in v0.1: `let`, `const`, `fn`, `if`, `elif`, `else`, `for`, `while`, `match`, `case`, `return`, `break`, `continue`, `and`, `or`, `not`, `in`, `true`, `false`, `none`, `import`, `from`, `as`, `error`, `raises`, `try`, `except`, `finally`, `raise`, `require`, `ensure`, `test`, `expect`, `valueset`. Implemented in v0.2: `class`, `interface`, `method`, `constructor`, `this`, `extends`, `implements`, `public`, `private`, `protected`, `abstract`, `override`, `static`, `readonly`, `async`, `await`. Reserved for later milestones or not yet planned: `conforms`, `profile`, `extension`, `slice`, `invariant`, `bind`, `api`, `roles`, `requires`, `authorization`, `audit`, `view`, `component`, `extern`, `query`, `archetype`, `dataset`, `model`, `consent`, `is`, `pass`, `type`, `super`, `workflow`, `rule`, `mapping`, `on`, `codesystem`, `conceptmap`, `isa`, `via`, `within`, `before`, `after`, `during`, `sign`, `measure`, `questionnaire`, `pathway`, `emergency`, `mcp`, `transaction`, `with`; the string prefix `aql` (openEHR, not planned). Reserved with no use: `function`; writing it is an error that suggests `fn` (RFC 0016). The keyword of the structured parallelism block is added when the chapter 09 RFC decides it.",
       "FR-3: Reserved keywords are allowed as member names after `.`, as field names and as named-argument names, so FHIR element names such as `type`, `class` or `extension` stay usable.",
       "FR-4: `map[K, V]` is the map type; the declaration of data mappings uses the keyword `mapping`.",
       "FR-5: The standard namespaces `fhir`, `snomed`, `loinc`, `icd10`, `icd11`, `ucum`, `atc`, `whodrug`, `meddra`, `openehr`, `openhie`, `ihe`, `smart`, `db`, `dicom`, `hl7v2` and `gs1` are predeclared names that cannot be redefined; they are not keywords.",
-      "FR-6: File extension `.bvk` and MIME type `text/x-barvak`."]),
+      "FR-6: File extension `.bvk` and MIME type `text/x-barvak`.",
+      "FR-7: The symbols of RFC 0016: `//`, `+=`, `-=`, `*=`, `/=`, `//=` and `%=`. `//` is an operator and cannot start a comment. `++` and `--` do not exist: the two characters written together are always an error. `_` alone is not an identifier; it is only the wildcard of `case _:`."]),
     ("S-TYPES", "Chapter 02: type system (v0.1 subset)", "area:types",
      ["FR-1: Mandatory type annotations on every declaration, parameter and return type; no implicit any.",
-      "FR-2: Basic types and the compact notation T?, list[T], nonempty[T], map[K, V], set[T]; assignability and none-safety rules. The basic types include `date`, `instant`, `partial_date` and `partial_datetime`, with the rules of \"Dates and times\" of RFC 0014 (valid values, kept as written, equality and order, no order on partial types, explicit precision). The relation of `T`, `T?`, `list[T]` and `nonempty[T]` with FHIR cardinality, and bounds other than 0, 1 and `*` as constraints, as in \"Cardinality\" of RFC 0014.",
-      "FR-3: Typed anonymous functions `function(name: T) -> R: …`.",
-      "FR-4: The chapter confirms or changes the semantics that RFC 0010 (barvak-lang/rfcs#9, accepted on 2026-12-16) assumes for it: value semantics (assigning or passing a value gives the receiver its own value); `int` is a signed 64-bit integer and an overflow is a programming error; `float`, if the chapter has it, is an IEEE 754 binary64 number; `str` is UTF-8 text; `map[K, V]` and `set[T]` iterate in ascending order of their keys or items, whose types have a total order. A change is raised as `needs:human-decision`, because it requires an amendment of RFC 0010 (its FR-5, applied on 2026-12-17 by human decision). It also confirms or changes the semantics that RFC 0014 assumes for the four date and time types; a change is raised as `needs:human-decision`, because it requires an amendment of RFC 0014.",
+      "FR-2: Basic types and the compact notation T?, list[T], nonempty[T], map[K, V], set[T]; assignability and none-safety rules. The basic types include `date`, `instant`, `partial_date` and `partial_datetime`, with the rules of \"Dates and times\" of RFC 0014 (valid values, kept as written, equality and order, no order on partial types, explicit precision), and `float`. The rules of \"Absent values\" of RFC 0016: `is_none()`, where a value is present, what `==`, `!=` and `in` do not accept, and that the items of a `set` and the keys of a `map` cannot be or contain a `T?`; they cannot be or contain a `float` either (RFC 0010 leaves it to this chapter; human decision of 2026-12-23). The rules of \"`int` and `float` together\" of RFC 0016; an `int` where a `float` is expected is an error, as that RFC leaves it. The relation of `T`, `T?`, `list[T]` and `nonempty[T]` with FHIR cardinality, and bounds other than 0, 1 and `*` as constraints, as in \"Cardinality\" of RFC 0014.",
+      "FR-3: Typed anonymous functions `fn(name: T) -> R: …`, with the two bodies of RFC 0016 (an expression on the same line, or an indented block with `return`), and function types `fn(T) -> R`.",
+      "FR-4: The chapter confirms or changes the semantics that RFC 0010 (barvak-lang/rfcs#9, accepted on 2026-12-16) assumes for it: value semantics (assigning or passing a value gives the receiver its own value); `int` is a signed 64-bit integer and an overflow is a programming error; `float` is an IEEE 754 binary64 number; `str` is UTF-8 text; `map[K, V]` and `set[T]` iterate in ascending order of their keys or items, whose types have a total order. A change is raised as `needs:human-decision`, because it requires an amendment of RFC 0010 (its FR-5, applied on 2026-12-17 by human decision). It also confirms or changes the semantics that RFC 0014 assumes for the four date and time types; a change is raised as `needs:human-decision`, because it requires an amendment of RFC 0014.",
       "FR-5: The `valueset` declaration of enumerated value sets and `Code[ValueSet]`, with the rules of \"Coded values\" of RFC 0014: URLs that match `absolute-URI` of RFC 3986, an optional version, identity without the code system version, compile-time membership, exact equality and declaration order; a code system of the project is declared with an explicit mark in the `system` block, is complete by definition and has its codes checked locally from v0.1; codes of a `CodeSystem` from an installed FHIR package are checked locally from v0.3; codes of external code systems listed in a value set stay unverified, with a compiler warning (rule 6).",
       "FR-6: Type arguments may name a declaration that is not a type (a value set in v0.1), extending RFC 0003 item 6.",
-      "FR-7: The wire form and the validation of each core primitive, as RFC 0014 sets them, as input for `api` and `view`. On the TypeScript side, equality, `map` keys, `set` items and the iteration order of codes and of the date and time types go through the generated module; the conformance cases cover the elements of `set` as well as the keys of `map` (decision on RFC 0014, 2026-12-19)."]),
+      "FR-7: The wire form and the validation of each core primitive, as RFC 0014 sets them, as input for `api` and `view`. On the TypeScript side, equality, `map` keys, `set` items and the iteration order of codes and of the date and time types go through the generated module; the conformance cases cover the elements of `set` as well as the keys of `map` (decision on RFC 0014, 2026-12-19).",
+      "FR-8: One table with the operations written with a dot of each basic type, by the style rule of RFC 0016, with their parameters and result. Exactly these, and the ones that change a collection if barvak-lang/rfcs#50 decides that they are written with a dot (RFC 0014, RFC 0016, barvak-lang/barvak#48; human decision of 2026-12-23):\n"
+      "  - `T?`: `is_none() -> bool`.\n"
+      "  - `str`: `length() -> int`, `trim() -> str`, `upper() -> str`, `lower() -> str`, `contains(part: str) -> bool`, `split(separator: str) -> list[str]`, `is_empty() -> bool`.\n"
+      "  - `int`: `abs() -> int`. `float`: `abs() -> float`, `round() -> int`, `floor() -> int`, `ceil() -> int`.\n"
+      "  - `partial_date`: `year() -> int`, `to_date() -> date?`. `partial_datetime`: `year() -> int`, `to_instant() -> instant?`.\n"
+      "  - `list[T]`, `nonempty[T]`, `map[K, V]` and `set[T]`: `length() -> int`. `list[T]`, `map[K, V]` and `set[T]`: `is_empty() -> bool`; `nonempty[T]` does not have it, because it is never empty. `list[str]` and `nonempty[str]`: `join(separator: str) -> str`.\n"
+      "  - `bool`, `date`, `instant` and `Code[ValueSet]`: none.\n"
+      "  The chapter says that these are functions and not operations with a dot: `today()`, `now()`, `min(first, second)`, `max(first, second)`, `print(value)` and the four `parse_` functions of RFC 0014. The table fixes names and types only; what no RFC fixes, such as how `length` counts the characters of a text or how `round` treats a tie, and the names for formatting a text and for adding to and subtracting dates, is left to barvak-lang/barvak#48."]),
     ("S-FLOW", "Chapter 03: operators and control flow", "area:grammar",
-     ["FR-1: Precedence and associativity table for arithmetic, comparison, logical (and / or / not), membership (in) and text operators.",
-      "FR-2: if / elif / else, match with typed bindings and exhaustiveness, for … in, while, break, continue, return."]),
+     ["FR-1: Precedence and associativity table for arithmetic, comparison, logical (and / or / not), membership (in) and text operators, with `//` and `%` as RFC 0016 defines them (`//` has the precedence and associativity of `/`), mixed `int` and `float` operands, and what `==`, `!=` and `in` do not accept (\"Absent values\" of RFC 0016).",
+      "FR-2: if / elif / else, for … in, while, break, continue, return, and match in the two forms of RFC 0016 (statement and expression), with its patterns, its typed bindings, every case covered and its wildcard rule.",
+      "FR-3: Compound assignment, `+=`, `-=`, `*=`, `/=`, `//=` and `%=`, as RFC 0016 defines it: a statement whose left side is only a variable."]),
     ("S-FUNC", "Chapter 04: functions", "area:types",
-     ["FR-1: `function` declarations, parameters, defaults, named arguments, `-> none`, recursion.",
+     ["FR-1: `fn` declarations, the entry point `fn main() -> none`, parameters, defaults, named arguments, `-> none`, recursion.",
       "FR-2: Visibility of top-level functions across modules."]),
     ("S-ERR", "Chapter 05: errors and contracts", "area:types",
      ["FR-1: `error Name(field: T)` declarations, `raise`, `raises` in signatures checked by the compiler, try / except / finally.",
@@ -2764,10 +2833,10 @@ f=$(ls text/[0-9][0-9][0-9][0-9]-health-primitives.md) && sed -n 1p "$f" | grep 
 for key, title, area, fr in SPEC_CHAPTERS:
     task(key, "spec", "v0.1.0-alpha", "E-SPEC01", title, ["type:spec", area],
          size="M", priority="High",
-         blocked_by=["S-MVP", "R-BACKFILL"] + (["R-HEALTHPRIM"] if key == "S-TYPES" else [])
+         blocked_by=["S-MVP", "R-BACKFILL"] + (["S-MVPRFC16"] if key in ("S-LEX", "S-TYPES") else []) + (["R-COLLCHANGE"] if key == "S-TYPES" else []) + (["R-HEALTHPRIM"] if key == "S-TYPES" else [])
                     + (["R-EXPRSYNTAX"] if key in ("S-LEX", "S-TYPES", "S-FLOW", "S-FUNC", "S-MOD", "S-TEST") else [])
                     + (["S-TYPES"] if key in ("S-FLOW", "S-FUNC", "S-ERR") else []),
-         context="Normative chapter for the v0.1 subset defined in MVP.md, consistent with accepted RFCs 0001–0005." + (" It is also consistent with RFC 0013 (terminology sources and editions, accepted on 2026-12-19: `icd` is split into `icd10` and `icd11`) and RFC 0014 (health primitives in the core type system, accepted on 2026-12-19: the literals of the date and time types); `dicom`, `hl7v2` and `gs1` stay predeclared and are reserved without content in chapter 10 (human decision of 2026-12-19)." if key == "S-LEX" else "") + (" RFC 0014 (barvak-lang/rfcs#8, accepted on 2026-12-19, https://github.com/barvak-lang/rfcs/pull/37#issuecomment-7875365097) sets the core health primitives this chapter defines; FR-2 and FR-4 to FR-7 apply its section \"Changes this RFC requires in S-TYPES and S-NS\"." if key == "S-TYPES" else ""),
+         context="Normative chapter for the v0.1 subset defined in MVP.md, consistent with accepted RFCs 0001–0005." + (" It is also consistent with RFC 0016 (barvak-lang/rfcs#48, accepted on 2026-12-23, https://github.com/barvak-lang/rfcs/blob/develop/text/0016-fn-numbers-none-match.md), which governs over the earlier RFCs where they differ." if key != "S-MOD" else "") + (" It is also consistent with RFC 0013 (terminology sources and editions, accepted on 2026-12-19: `icd` is split into `icd10` and `icd11`) and RFC 0014 (health primitives in the core type system, accepted on 2026-12-19); `dicom`, `hl7v2` and `gs1` stay predeclared and are reserved without content in chapter 10 (human decision of 2026-12-19)." if key == "S-LEX" else "") + (" RFC 0014 (barvak-lang/rfcs#8, accepted on 2026-12-19, https://github.com/barvak-lang/rfcs/pull/37#issuecomment-7875365097) sets the core health primitives this chapter defines; FR-2 and FR-4 to FR-7 apply its section \"Changes this RFC requires in S-TYPES and S-NS\". It waits for barvak-lang/rfcs#50, which decides how a collection changes and how a date is written in source; the chapter is consistent with it." if key == "S-TYPES" else ""),
          fr=fr,
          ac=["AC-1: Every rule has a valid and an invalid fully typed example.",
              "AC-2: No contradiction with accepted RFCs; any conflict is raised as `needs:human-decision`."]
@@ -2851,7 +2920,7 @@ pnpm ls @types/node --depth 0   # FR-4: @types/node@26.6.12
 
 task("C-INDENT", "barvak", "v0.1.0-alpha", "E-COMPILER",
      "Indentation-sensitive lexer (INDENT / DEDENT tokens)", ["type:feature", "area:grammar"],
-     size="M", priority="High", blocked_by=["C-SCAFFOLD", "C-CI", "S-LEX", "A-ROLE-GRAMMAR"],
+     size="M", priority="High", blocked_by=["C-SCAFFOLD", "C-CI", "S-LEX", "A-ROLE-GRAMMAR", "C-FN"],
      context="Python-like blocks (RFC 0001). Langium needs a custom token builder to emit INDENT and DEDENT.",
      fr=["FR-1: Custom token builder emits INDENT / DEDENT according to chapter 01.",
          "FR-2: Tabs in indentation produce a diagnostic; inconsistent dedent produces a diagnostic.",
@@ -2867,6 +2936,30 @@ epic("E-GRAMMAR", "barvak", "v0.1.0-alpha",
      scope=["Declarations, functions, operators, control flow, collections, errors, modules, tests"],
      exit_criteria=["Every construct in MVP.md parses", "Parser tests cover valid and invalid input"])
 
+# C-FN only renames a keyword of the provisional grammar: no new behavior.
+PROFILE_OVERRIDES["C-FN"] = dict(
+    drop_nfr=[STACKS["ts"]["nfr"][1]],
+    dod={CODE_DOD[0]: "No new behavior: the existing tests pass without changes."})
+task("C-FN", "barvak", "v0.1.0-alpha", "E-GRAMMAR",
+     "Use the `fn` keyword in the provisional grammar and the example", ["type:feature", "area:grammar"],
+     size="XS", priority="High", stack=["ts", "rust"], blocked_by=["R-EXPRSYNTAX", "X-SKELETON"],
+     context="RFC 0016 (barvak-lang/rfcs#48, accepted on 2026-12-23, https://github.com/barvak-lang/rfcs/blob/develop/text/0016-fn-numbers-none-match.md) decides that `fn` is the keyword of functions, in place of `function`, and lists the merged code that uses the old one: the provisional grammar and the example of the walking skeleton. This task goes before C-INDENT (barvak-lang/barvak#30), which edits the same grammar file.",
+     fr=["FR-1: In `packages/language/src/barvak.langium`, the rule `FunctionDeclaration` uses the keyword `'fn'` in place of `'function'`. The rule keeps its name and the rest of the file does not change.",
+         "FR-2: `examples/hello/hello.bvk` starts with `fn main() -> none:`.",
+         "FR-3: CHANGELOG.md gets one entry under Unreleased, in `### Changed`, that names the keyword and RFC 0016; its existing entries do not change."],
+     ac=["AC-1: `node packages/cli/bin/cli.js run examples/hello/hello.bvk` prints exactly `Hello, Barvak!`.",
+         "AC-2: No `.bvk` or `.langium` file of the repository contains the word `function`.",
+         "AC-3: A program that starts with `function main() -> none:` is rejected with an error at line 1, column 1.",
+         "AC-4: The diff changes only the three files of Interfaces; the diff of CHANGELOG.md only adds lines."],
+     scope_out=["The error that suggests `fn` when `function` is written (barvak-lang/barvak#33)", "The `//` comment terminal of the grammar (barvak-lang/barvak#30)", "The other syntax of RFC 0016"],
+     interfaces=["packages/language/src/barvak.langium", "examples/hello/hello.bvk", "CHANGELOG.md (one entry under Unreleased)"],
+     verify="""pnpm install --frozen-lockfile && pnpm build && pnpm lint && pnpm test; echo "exit=$?"   # exit=0
+cargo build --locked && cargo test --locked && cargo clippy --locked --all-targets -- -D warnings && cargo fmt --check; echo "rust=$?"   # rust=0
+node packages/cli/bin/cli.js run examples/hello/hello.bvk   # AC-1: prints Hello, Barvak!
+git grep -nw function -- '*.bvk' '*.langium'; echo "old=$?"   # AC-2: prints only old=1
+f=$(mktemp -d)/old.bvk && printf 'function main() -> none:\\n    print("Hello")\\n' > "$f" && node packages/cli/bin/cli.js run "$f"; echo "rejected=$?"   # AC-3: an error at old.bvk:1:1 and rejected=1
+git fetch -q origin && git diff --numstat origin/develop...HEAD   # AC-4: the three files of Interfaces; the second number of CHANGELOG.md is 0""")
+
 GRAMMAR = [
     ("G-DECL", "Grammar: let / const declarations with explicit types", ["S-TYPES"],
      ["FR-1: `let name: Type = value` and `const name: Type = value`; type annotation mandatory in the grammar.",
@@ -2875,14 +2968,14 @@ GRAMMAR = [
      ["FR-1: The `valueset` declaration of enumerated value sets as written in chapter 02 (RFC 0014, \"Coded values\"): URL, optional version, `system` blocks with their codes, and the explicit mark of a code system of the project.",
       "FR-2: References to a code of a declared value set where a `Code[ValueSet]` is expected."]),
     ("G-FUNC", "Grammar: functions with typed parameters and return type", ["S-FUNC"],
-     ["FR-1: `function name(parameter: Type, …) -> ReturnType:` with an indented body; `-> none`.",
-      "FR-2: Default values and named arguments at call sites; typed anonymous functions as expressions."]),
+     ["FR-1: `fn name(parameter: Type, …) -> ReturnType:` with an indented body; `-> none`. Writing `function` is an error that suggests `fn` (RFC 0016).",
+      "FR-2: Default values and named arguments at call sites; typed anonymous functions as expressions, with the two bodies of RFC 0016."]),
     ("G-OPS", "Grammar: operators with precedence", ["S-FLOW"],
-     ["FR-1: All operators of chapter 03 with the exact precedence and associativity table.",
+     ["FR-1: All operators of chapter 03 with the exact precedence and associativity table, including `//`; the compound assignments `+=`, `-=`, `*=`, `/=`, `//=` and `%=` as statements; and the error for `++` and `--`, which suggests `+= 1` and `-= 1` (RFC 0016).",
       "FR-2: Parenthesized expressions, calls, member access, indexing."]),
     ("G-FLOW", "Grammar: if / elif / else and match", ["S-FLOW"],
      ["FR-1: if / elif / else blocks.",
-      "FR-2: match with case patterns, typed bindings and a wildcard case."]),
+      "FR-2: match as a statement and as an expression, with the patterns of RFC 0016: several codes in one case, `none`, typed bindings and the wildcard `_`. The binding form is tried before the bare name."]),
     ("G-LOOPS", "Grammar: for … in, while, break, continue, return", ["S-FLOW"],
      ["FR-1: `for item: Type in collection:` and `while condition:` blocks; break, continue, return."]),
     ("G-COLL", "Grammar: collection literals and access", ["S-TYPES"],
@@ -2914,8 +3007,8 @@ epic("E-VALID", "barvak", "v0.1.0-alpha",
 VALID = [
     ("V-TYPES", "Type checker: assignability, none-safety and collections",
      ["G-DECL", "G-FUNC", "G-OPS", "G-COLL"],
-     ["FR-1: Type of every expression computed; assignment, argument and return compatibility checked per chapter 02.",
-      "FR-2: Accessing a T? value without a none check is an error."]),
+     ["FR-1: Type of every expression computed; assignment, argument and return compatibility checked per chapter 02, with the types of each operator and `int` with `float` as RFC 0016 defines them.",
+      "FR-2: The rules of \"Absent values\" of RFC 0016: where a value is known to be present, and reading a `T?` as a `T` anywhere else is an error; errors for `== none` and `!= none`, for `==` and `!=` between two `T?` with none known to be present, for `==`, `!=` and `in` on a type that contains a `T?`, and for a `T?` in the items of a `set` or the keys of a `map`."]),
     ("V-RULES", "Validator: explicit types and descriptive identifiers",
      ["G-DECL", "G-FUNC"],
      ["FR-1: Missing type annotation is an error with a quick fix that inserts the inferred type.",
@@ -2925,7 +3018,7 @@ VALID = [
      ["FR-1: Every error that can escape a function is declared in its raises clause or handled; undeclared escapes are errors."]),
     ("V-MATCH", "Validator: match exhaustiveness",
      ["G-FLOW", "V-TYPES"],
-     ["FR-1: match over a closed set of cases without a wildcard must cover every case; the diagnostic lists the missing ones."]),
+     ["FR-1: match must cover every case, and the diagnostic lists the missing ones. A match over codes names every code, with no wildcard; the wildcard is only for a `T?` when no case names a code. A repeated case, a case that can never match and a match with only a wildcard are errors (RFC 0016)."]),
     ("V-VALUESET", "Validation: value sets and `Code[ValueSet]`",
      ["G-VALUESET", "G-DECL"],
      ["FR-1: Well-formed `valueset` declarations (URLs that match `absolute-URI` of RFC 3986, optional version), identity, compile-time membership and exact equality, as RFC 0014 \"Coded values\" sets them.",
@@ -2980,8 +3073,8 @@ task("X-CODEGEN", "barvak", "v0.1.0-alpha", "E-EXEC",
      "Code generation to Rust", ["type:feature", "area:runtime"],
      size="L", priority="High", blocked_by=["V-TYPES", "V-RAISES", "G-LOOPS", "G-MOD", "R-RUSTV01", "R-DIAG", "X-SKELETON"],
      context="Barvak transpiles to Rust (decision of 2026-12-09). The construct mapping, the `barvak-runtime` boundary, the cargo pipeline and the package layout are defined by RFC 0010 (Rust target for v0.1, barvak-lang/rfcs#9, accepted on 2026-12-16); diagnostics by the RFC 'Diagnostics for generated Rust'. This task builds on the walking skeleton (X-SKELETON) and extends it; it does not start from scratch. Any detail those RFCs do not cover is a question for the stop rule, not a choice. Its FR-5 corrections were applied on 2026-12-17 by human decision.",
-     fr=["FR-1: Every v0.1 construct is translated to Rust as RFC 0010 maps it, including errors, raise / raises and require / ensure.",
-         "FR-2: Extend the code generation package and the `barvak-runtime` crate created by the walking skeleton (X-SKELETON); replace its provisional pieces.",
+     fr=["FR-1: Every v0.1 construct is translated to Rust as RFC 0010 maps it, with the changes of RFC 0016 (its mapping tables and its addition to the lint gate), including errors, raise / raises and require / ensure.",
+         "FR-2: Extend the code generation package and the `barvak-runtime` crate created by the walking skeleton (X-SKELETON); replace its provisional pieces. The runtime includes `float::from_int`, `float::divide` and `optional::present`, and `int::divide` and `int::remainder` round as RFC 0016 says.",
          "FR-3: `barvak run` and `barvak test` build the generated workspace with cargo, with the steps of RFC 0010 FR-3.",
          "FR-4: Compile-time and run-time diagnostics point to `.bvk` sources as the diagnostics RFC defines."],
      nfr=["NFR-1: Rust code passes the lint gate of RFC 0010, `cargo clippy --all-targets -- -D warnings`, run at the repository root for the runtime and at the root of the generated workspace for generated code.",
@@ -3005,8 +3098,8 @@ task("X-VALUESET", "barvak", "v0.1.0-alpha", "E-EXEC",
 task("X-STDLIB", "barvak", "v0.1.0-alpha", "E-EXEC",
      "Minimal standard library: text, math, dates, console", ["type:feature", "area:stdlib"],
      size="M", priority="Medium", blocked_by=["X-CODEGEN"],
-     context="Enough standard functionality to write real programs in v0.1. The runtime layout follows RFC 0010 (Rust target for v0.1, barvak-lang/rfcs#9, accepted on 2026-12-16); its FR-5 corrections were applied on 2026-12-17 by human decision. Before this task moves to Ready, a human decides how `today` and `now` handle local time: the Rust standard library has no calendar or time zone support, so local time needs a runtime dependency, which needs its own RFC (AGENTS.md §7.4), or the implementation stays limited to UTC (RFC 0010 FR-5).",
-     fr=["FR-1: Typed declarations in `.bvk` files with Rust implementations in the `barvak-runtime` crate (`crates/barvak-runtime/`, RFC 0010 FR-4) for: text (length, split, join, trim, contains, upper, lower, format), math (round, floor, ceil, min, max, abs), dates (today, now, parse, add, difference), console (print, as `barvak_runtime::console::print`; `print` writes the value followed by one newline, `\\n`, as fixed by X-SKELETON, human decision of 2026-12-19)."],
+     context="Enough standard functionality to write real programs in v0.1. The runtime layout follows RFC 0010 (Rust target for v0.1, barvak-lang/rfcs#9, accepted on 2026-12-16); its FR-5 corrections were applied on 2026-12-17 by human decision. Before this task moves to Ready, a human decides how `today` and `now` handle local time: the Rust standard library has no calendar or time zone support, so local time needs a runtime dependency, which needs its own RFC (AGENTS.md §7.4), or the implementation stays limited to UTC (RFC 0010 FR-5). That person also decides what chapter 02 leaves to this task: how `length` counts the characters of a text, how `round` treats a tie, and the names for formatting a text and for adding to and subtracting dates.",
+     fr=["FR-1: Names follow the style rule of RFC 0016: the operations with a dot are those of FR-8 of chapter 02 (barvak-lang/spec#20), and the rest are functions. Typed declarations in `.bvk` files with Rust implementations in the `barvak-runtime` crate (`crates/barvak-runtime/`, RFC 0010 FR-4) for: text (length, split, join, trim, contains, upper, lower, format), math (round, floor, ceil, min, max, abs), dates (today, now, parse, add, difference), console (print, as `barvak_runtime::console::print`; `print` writes the value followed by one newline, `\\n`, as fixed by X-SKELETON, human decision of 2026-12-19)."],
      ac=["AC-1: Every stdlib function has a test written in Barvak."],
      interfaces=["stdlib `.bvk` declarations and their Rust implementation in `crates/barvak-runtime/`"])
 
@@ -3099,7 +3192,7 @@ task("S-ASYNC", "spec", "v0.2.0-alpha", "E-SPEC02",
      "Chapter 09: async, Task[T] and structured parallelism", ["type:spec", "area:concurrency"],
      size="M", priority="High", blocked_by=["S-FUNC", "S-ERR"],
      context="Async functions return Task[T]; there are no user-facing promises. Parallel work is structured: tasks started in a block finish or are cancelled before the block ends.",
-     fr=["FR-1: `async function` returns Task[T]; `await` only inside async functions; errors propagate through raises.",
+     fr=["FR-1: `async fn` returns Task[T]; `await` only inside async functions; errors propagate through raises.",
          "FR-2: A structured parallelism block whose keyword and semantics (cancellation on first error, result collection) are decided through an RFC drafted in this task."],
      ac=["AC-1: Chapter merged and the parallelism RFC is in Discussion or Accepted."])
 

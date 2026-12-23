@@ -32,9 +32,9 @@ health applications without being experts in HL7 FHIR, openEHR, IHE or clinical 
 ### Syntax
 - Python-like indentation, English keywords.
 - **Explicit types everywhere**: `let name: Type = value`, `const`, parameters, return types,
-  `-> none`, typed anonymous functions `function(item: T) -> bool: ...`, typed `match` bindings.
+  `-> none`, typed anonymous functions `fn(item: T) -> bool: ...`, typed `match` bindings.
 - **No single-letter identifiers**; names must be descriptive.
-- `function` for free functions, `method` inside classes. **No dunder methods** (`__init__` etc.).
+- `fn` for free functions (RFC 0016), `method` inside classes. **No dunder methods** (`__init__` etc.).
 - Compact type notation (decided explicitly; a fully "declarative" notation like
   `list of Patient` was evaluated and **rejected** as less clear and pragmatic):
   `T?`, `list[T]`, `nonempty[T]`, `map[K, V]`, `set[T]`, `Code[ValueSet]`, `Task[T]`,
@@ -51,7 +51,7 @@ health applications without being experts in HL7 FHIR, openEHR, IHE or clinical 
 - `require` / `ensure` contracts; `expect` in tests.
 
 ### Concurrency (v0.2)
-- `async function` returns `Task[T]`, consumed with `await`. **No user-facing promises.**
+- `async fn` returns `Task[T]`, consumed with `await`. **No user-facing promises.**
 - Structured parallelism block (keyword to be decided by RFC) with cancellation and error propagation.
 
 ### Health-specific features
