@@ -2006,6 +2006,20 @@ task("F-REGISTRY1224G", ".github", "Foundations", "E-FOUND",
      interfaces=["scripts/barvak-roadmap-setup.py (registry entries)"],
      verify=[it for it in ITEMS if it["key"] == "F-REGISTRY1224F"][0]["verify"].replace('["R-PERFLINTS", "R-COLLLIT", "X-STDLIB", "F-REGISTRY1224F"]', '["S-ERR", "V-RAISES", "S-FUNC", "V-CHANGES", "R-COLLLIT", "X-CODEGEN", "S-TESTTRY", "F-REGISTRY1224G"]'))
 
+task("F-REGISTRY1224H", ".github", "Foundations", "E-FOUND",
+     "Record the decisions on the syntax test and on accepting the chapters (registry only)", ["type:chore", "area:governance"],
+     size="XS", priority="High", blocked_by=["F-REGISTRY1224G"],
+     context="Every registry correction goes in a new branch with its own task (human decision of 2026-12-17). A human approved on 2026-12-24 the Ready review of T-SYNTAX (barvak-lang/spec#37, https://github.com/barvak-lang/spec/issues/37#issuecomment-8047617921): option (c) in D1, option (b) in D2 to D5, D7 and D8, the language of the participant and only notes in D6, B1 to B3 and m1 to m5. The human also approved two new tasks.",
+     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: T-SYNTAX, with the texts of its Ready review; the new tasks S-EXAMPLES, for the sentence on examples, and S-ACCEPT, which accepts chapters 05 to 07; and the entry of this task.",
+         "FR-2: The pull request changes only the registry: no creation mode and no AGENTS.md; it implements none of the tasks it changes, and its title and body say so."],
+     ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
+         "AC-2: The diff against `develop` touches only `scripts/barvak-roadmap-setup.py`.",
+         "AC-3: The title and body of the pull request say that it records the registry and implements none of the tasks it changes.",
+         "AC-4: No key of the registry appears twice."],
+     scope_out=["Implementing any of the tasks of FR-1"],
+     interfaces=["scripts/barvak-roadmap-setup.py (registry entries)"],
+     verify=[it for it in ITEMS if it["key"] == "F-REGISTRY1224G"][0]["verify"].replace('["S-ERR", "V-RAISES", "S-FUNC", "V-CHANGES", "R-COLLLIT", "X-CODEGEN", "S-TESTTRY", "F-REGISTRY1224G"]', '["T-SYNTAX", "S-EXAMPLES", "S-ACCEPT", "F-REGISTRY1224H"]'))
+
 task("F-REGISTRY1224", ".github", "Foundations", "E-FOUND",
      "Record the decisions on chapter 02 and what they change in six tasks (registry only)", ["type:chore", "area:governance"],
      size="XS", priority="High", blocked_by=["F-REGISTRY1223F"],
@@ -3133,16 +3147,54 @@ git fetch -q origin && git diff --numstat origin/develop...HEAD   # AC-2: prints
 task("T-SYNTAX", "spec", "v0.1.0-alpha", "E-SPEC01",
      "Lightweight syntax test", ["type:spec", "area:grammar"],
      executor="Human", size="S", priority="High", blocked_by=["S-LEX", "S-LEXRFC17", "S-TYPES", "S-FLOW", "S-FUNC"],
-     context="Decision of 2026-12-11: test the syntax with developers before the v0.1 grammar is frozen. Chapters 01 to 04 are merged as drafts; this task tests them, incorporates the findings and marks them accepted. The grammar tasks that implement those chapters are blocked by this task. It replaces the usability test of the original design document with a lighter one.",
+     context="Decision of 2026-12-11: test the syntax with developers before the v0.1 grammar is frozen. Chapters 01 to 04 are merged as drafts; this task tests them, incorporates the findings and marks them accepted. The grammar tasks that implement those chapters are blocked by this task. It replaces the usability test of the original design document with a lighter one. The person who runs the test makes the pull request, or asks an AI session to write it. The review of AC-4 is a comment on it, by a session in the role fhir.",
      fr=["FR-1: 3 to 5 developers solve short tasks using the syntax of chapters 01 to 04. The tasks include counting with a `map` and replacing one item of a list, and the notes of FR-2 say how much each participant misses `delays[0] = 7` and `+=` on an item, which RFC 0017 does not allow (human decision of 2026-12-23). The tasks also give each participant a reason to pass a function to another one, and to use a `nonempty` where a `list` is expected. The notes of FR-2 say who tries to pass a declared function by its name, or the `nonempty` as it is; chapter 02 allows neither (human decision of 2026-12-24).",
-         "FR-2: Their errors and doubts are recorded as a comment on this issue, without personal data of the participants.",
-         "FR-3: Each finding is incorporated into the chapter it affects, or recorded as not applicable with the reason, in a pull request linked to this issue that also changes the status line of chapters 01 to 04 to `Status: Accepted` (decision of 2026-12-16: chapters have the states Draft and Accepted, defined in CONVENTIONS.md)."],
-     ac=["AC-1: Errors and doubts of every participant are recorded.",
-         "AC-2: Every finding is linked to a chapter change or marked not applicable.",
+         "FR-2: One comment on this issue for each participant, with the record sheet of the material: a row for each task, also when there is nothing to record. Participants are P1, P2, and so on. The comment has no name, contact, employer, programming background, photo, handwriting or any other data about the person, and no list that links a label to a person is kept. Before the session, each participant is told what will be public and agrees, and can stop at any moment. A finding is one of these: an answer that the chapters reject, or that does something else than the task asks (error); a question, a `?` in an answer, or more than one minute without progress (doubt); a form that the participant tried or asked for and the chapters do not allow (missed form). For each missed form, the sheet has a number: 0, did not try it; 1, tried it and accepted the other form; 2, would prefer it; 3, could not go on without help.",
+         "FR-3: The person who runs the test decides one result for each finding: (1) a change in the chapter it affects; (2) not applicable, with the reason; or (3) it needs an RFC, because the change contradicts an accepted RFC or needs something that no RFC has, such as a Rust form. A finding with result 3 gets an RFC task, linked from the finding, and the chapter keeps its current rule. If that change would make invalid something that is valid today, the chapter is not accepted until the RFC is decided. If participants disagree, both views are recorded and the person decides; with no decision, the current rule stays. Results 1 and 2 are in a pull request that references this issue. It also changes the status line of chapters 01 to 04 to `Status: Accepted` (decision of 2026-12-16: chapters have the states Draft and Accepted, defined in CONVENTIONS.md). In chapters 01 to 04, the sentence \"The examples are illustrative and not normative until the syntax RFCs are accepted.\" becomes: \"The examples are illustrative. Where an example and a rule differ, the rule governs.\" The rest of the paragraph stays (human decision of 2026-12-24).",
+         "FR-4: The material is a comment on this issue before the first session: the sheets, the tasks and the reference solutions. If it changes after a session, the comment says what changed. Each session lasts 45 to 60 minutes and has two rounds: first with a short sheet, then with the rules, so that the notes show what each participant writes before knowing the rule. The participant chooses the language of the session and of the sheets; the code and the public record are in English. The record is only notes: no audio, video or screen is recorded (human decision of 2026-12-24).",
+         "FR-5: A participant is a developer who has written programs in any language, has not read chapters 01 to 04 and has not worked on Barvak. The pilot of 2026-12-23 does not count. After the third participant, the test ends if that session gave no new finding that asks for a change. If it did, it goes on, up to five (human decision of 2026-12-24).",
+         "FR-6: No compiler accepts this syntax yet, so the answers are checked by reading. The person who runs the session compares each answer with the reference solution and with chapters 01 to 04; a different answer is right when no rule rejects it and it does what the task asks. Then a fresh AI session reads the copied answers against the chapters, and the person decides each difference (human decision of 2026-12-24)."],
+     ac=["AC-1: There is one comment for each participant, three to five in total, with every row of the sheet filled in.",
+         "AC-2: Every finding has one result of FR-3, with the link to the chapter change or to the RFC task, or the reason.",
          "AC-3: Chapters 01 to 04 have the line `Status: Accepted` right after their H1.",
-         "AC-4: Before chapter 01 is accepted, the advisory role fhir verifies against FHIR R5 its list of element names that collide with reserved keywords (barvak-lang/spec#19, FR-3); the pull request shows that review."],
-     interfaces=["chapters/01-lexical-structure.md", "chapters/02-types.md", "chapters/03-operators-and-control-flow.md", "chapters/04-functions.md", "Comments on this issue"],
-     verify="Read the recorded findings and the linked pull request.")
+         "AC-4: Before chapter 01 is accepted, the advisory role fhir verifies against FHIR R5 its list of element names that collide with reserved keywords (barvak-lang/spec#19, FR-3); the pull request shows that review. In the same pull request, the sentence of chapter 01 that says \"This list is **not verified**\" is replaced with: \"The advisory role fhir verified this list against FHIR R5, version 5.0.0, on <date>.\"",
+         "AC-5: The material of FR-4 is on this issue, with a date before the first session, and its tasks cover every point of FR-1."],
+     interfaces=["chapters/01-lexical-structure.md", "chapters/02-types.md", "chapters/03-operators-and-control-flow.md", "chapters/04-functions.md", "chapters/05-errors-and-contracts.md, chapters/06-modules.md and chapters/07-testing.md, only where a change of FR-3 makes their text or examples wrong", "Comments on this issue"],
+     verify="# On the branch of the pull request.\nfor name in 01-lexical-structure 02-types 03-operators-and-control-flow 04-functions; do sed -n 3p \"chapters/$name.md\" | grep -xF 'Status: Accepted' || echo \"not accepted: $name\"; done   # AC-3: prints \"Status: Accepted\" four times\ngrep -n 'not verified' chapters/01-lexical-structure.md; echo \"pending=$?\"   # AC-4: prints only pending=1\nnpx markdownlint-cli2@0.24.2 chapters/01-lexical-structure.md chapters/02-types.md chapters/03-operators-and-control-flow.md chapters/04-functions.md; echo \"exit=$?\"   # lint: exit=0\n# Read by the person who runs the test, who has the record of each session: AC-1, AC-2 and AC-5, on this issue.\n# Reviewed by the person who merges the pull request: AC-2, the review comment of the role fhir (AC-4), the rendered Markdown and every link.")
+
+task("S-EXAMPLES", "spec", "v0.1.0-alpha", "E-SPEC01",
+     "Update the sentence on examples in CONVENTIONS.md and chapters 05 to 07", ["type:spec", "area:grammar"],
+     size="XS", priority="Medium", blocked_by=["S-ERR", "S-MOD", "S-TEST"],
+     context="CONVENTIONS.md and chapters 01 to 07 say that the examples are not normative \"until the syntax RFCs are accepted\". The syntax RFCs that they follow are already accepted, so the sentence no longer says anything useful. A human decided on 2026-12-24 the new sentence. barvak-lang/spec#37 changes it in chapters 01 to 04; this task changes the other files. The two tasks do not wait for each other.",
+     fr=["FR-1: In chapters 05, 06 and 07, the sentence \"The examples are illustrative and not normative until the syntax RFCs are accepted.\" becomes \"The examples are illustrative. Where an example and a rule differ, the rule governs.\" The rest of its paragraph keeps its words, and only its line breaks can change.",
+         "FR-2: In CONVENTIONS.md, the item \"- Examples are illustrative and not normative until the syntax RFCs are accepted.\" becomes \"- Examples are illustrative. Where an example and a rule differ, the rule governs.\"",
+         "FR-3: Nothing else changes in the four files."],
+     ac=["AC-1: The four files have the new sentence and none has the old one.",
+         "AC-2: The diff against `develop` touches only the four files of Interfaces, and only the paragraph or the item of FR-1 and FR-2."],
+     scope_out=["Chapters 01 to 04, which barvak-lang/spec#37 changes", "Chapters 08 to 17, which do not have the sentence"],
+     interfaces=["CONVENTIONS.md", "chapters/05-errors-and-contracts.md", "chapters/06-modules.md", "chapters/07-testing.md"],
+     verify=r"""files='CONVENTIONS.md chapters/05-errors-and-contracts.md chapters/06-modules.md chapters/07-testing.md'
+npx markdownlint-cli2@0.24.2 $files; echo "exit=$?"   # lint: "Linting: 4 files", "Summary: 0 issues", exit=0
+for file in $files; do text=$(tr '\n' ' ' < "$file" | tr -s ' '); case "$text" in *'xamples are illustrative. Where an example and a rule differ, the rule governs.'*) ;; *) echo "missing: $file";; esac; case "$text" in *'until the syntax RFCs'*) echo "old: $file";; esac; done; echo "sentence checked"   # AC-1: prints only "sentence checked"
+git fetch -q origin && git diff --stat origin/develop...HEAD   # AC-2: only the four files
+# Reviewed by the person who reviews the pull request: AC-2 and the rendered Markdown on GitHub.""")
+
+task("S-ACCEPT", "spec", "v0.1.0-alpha", "E-SPEC01",
+     "Accept chapters 05 to 07", ["type:spec", "area:grammar"],
+     size="S", priority="Medium", blocked_by=["T-SYNTAX", "S-TESTTRY", "S-EXAMPLES"],
+     context="Chapters 05, 06 and 07 are merged as drafts, and no task accepted them. barvak-lang/spec#37 tests chapters 01 to 04 with people and accepts those. A human decided on 2026-12-24 that a small task accepts chapters 05 to 07, with no test with people. It waits for barvak-lang/spec#37, because a finding there can change a rule that these chapters use.",
+     fr=["FR-1: Chapters 05, 06 and 07 are read from start to end against chapters 01 to 04 as accepted, against each other and against the accepted RFCs. The pull request has a table with each difference found, with the chapter and the section, or says that there is none.",
+         "FR-2: A difference that an accepted chapter or an accepted RFC already decides is corrected in the chapter. Any other one is a question for the stop rule, and nothing is chosen.",
+         "FR-3: The line `Status: Draft` of the three chapters becomes `Status: Accepted` (CONVENTIONS.md). The person who merges the pull request accepts them."],
+     ac=["AC-1: The pull request has the table of FR-1, and each difference has its correction or the link to the answer of a human.",
+         "AC-2: Chapters 05, 06 and 07 have the line `Status: Accepted` right after their H1.",
+         "AC-3: The diff against `develop` touches only the files of Interfaces, and each change is in the table or is a status line."],
+     scope_out=["A test with people", "New rules, and changes to chapters 01 to 04"],
+     interfaces=["chapters/05-errors-and-contracts.md", "chapters/06-modules.md", "chapters/07-testing.md"],
+     verify=r"""for name in 05-errors-and-contracts 06-modules 07-testing; do sed -n 3p "chapters/$name.md" | grep -xF 'Status: Accepted' || echo "not accepted: $name"; done   # AC-2: prints "Status: Accepted" three times
+npx markdownlint-cli2@0.24.2 chapters/05-errors-and-contracts.md chapters/06-modules.md chapters/07-testing.md; echo "exit=$?"   # lint: "Summary: 0 issues", exit=0
+git fetch -q origin && git diff --stat origin/develop...HEAD   # AC-3: only the three files
+# Reviewed by the person who merges the pull request: AC-1, AC-3 and the rendered Markdown on GitHub.""")
 
 epic("E-COMPILER", "barvak", "v0.1.0-alpha",
      "Epic: Compiler foundation", ["area:grammar", "area:ci"],
