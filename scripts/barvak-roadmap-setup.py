@@ -3062,10 +3062,10 @@ task("C-MESSAGES", "barvak", "v0.1.0-alpha", "E-COMPILER",
      "Name the tokens of lines and blocks in the parser messages", ["type:feature", "area:grammar"],
      size="S", priority="Medium", blocked_by=["C-INDENT"],
      context="The lexer of barvak-lang/barvak#30 adds the tokens `NEWLINE`, `INDENT` and `DEDENT`, which have no text. So the messages of the parser name a token that no program shows, or nothing, as in ``Expecting token of type 'DEDENT' but found ``.`` The agent of that task proposed this change and the cleanup of FR-3, and a human approved both on 2026-12-23.",
-     fr=["FR-1: The messages of the parser name these tokens in words, both as what it expects and as what it found: `NEWLINE` is \"the end of the line\", `INDENT` is \"an indented block\", `DEDENT` is \"the end of the block\" and `EOF` is \"the end of the file\". For example: ``Expecting the end of the line but found `print`.`` No message shows the names `NEWLINE`, `INDENT`, `DEDENT` or `EOF`, or an empty name.",
+     fr=["FR-1: The messages of the parser name these tokens in words, both as what it expects and as what it found: `NEWLINE` is \"the end of the line\", `INDENT` is \"an indented block\", `DEDENT` is \"the end of the block\" and `EOF` is \"the end of the file\". For example: ``Expecting the end of the line but found `print`.`` The words have no quotes around them, also in the messages that list sequences of tokens: `1. [the end of the line, an indented block]` and `but found: the end of the block`. No message shows the names `NEWLINE`, `INDENT`, `DEDENT` or `EOF`, or an empty name.",
          "FR-2: This covers the four messages of the parser of Langium: a token that does not match, text left after the end, no alternative that matches, and a repetition with no element. Messages about other tokens keep their text, and no error changes its position.",
          "FR-3: `packages/language/src/barvak-validator.ts` has no comments of the Langium generator: the `TODO` lines and the examples of `Element`, which is no longer a rule. Its code does not change."],
-     ac=["AC-1: Tests check each of the four messages of FR-2, with a small grammar inside the test for those that the product grammar does not give, and each of the four names of FR-1 as expected and, except `DEDENT` when no program gives it, as found.",
+     ac=["AC-1: Tests check each of the four messages of FR-2, with a small grammar inside the test for those that the product grammar does not give, and each of the four names of FR-1 as expected and as found.",
          "AC-2: The tests of `packages/language/test/lexing/indentation.test.ts` pass with no change.",
          "AC-3: `barvak-validator.ts` has no `TODO` and no `Element`."],
      scope_out=["The messages of the lexer", "other wording of the parser, such as `token of type 'ID'`", "suggestions for a fix"],
@@ -3078,9 +3078,13 @@ says '3:5: Expecting the end of the block but found `print`.' 'fn main() -> none
 says '3:9: Expecting the end of the block but found an indented block.' 'fn main() -> none:\n    print("Late")\n        print("Late")\n'
 says '1:13: Expecting token of type '"'none'"' but found the end of the line.' 'fn main() ->\n    none:\n    print("Late")\n'
 says '1:9: Expecting token of type '"')'"' but found the end of the line.' 'fn main('
+says '1:1: Expecting the end of the file but found `print`.' 'print("Late")\n'
+says '1:19: Expecting an indented block but found the end of the file.' 'fn main() -> none:\n'
+says '2:22: Expecting the end of the file but found the end of the block.' '    fn main() -> none:\n        print("Late")\n'
 echo "messages checked"   # AC-1: prints only "messages checked"
 ! grep -nE 'TODO|Element' packages/language/src/barvak-validator.ts; echo "exit=$?"   # AC-3: only exit=0
-git fetch -q origin && git diff --name-only origin/develop...HEAD   # AC-2: only the files of Interfaces""")
+git fetch -q origin && git diff --name-only origin/develop...HEAD   # AC-2: only the files of Interfaces
+# Reviewed by the person who reviews the pull request: that packages/language/test/parsing/messages.test.ts covers the four messages and the four names of AC-1.""")
 
 epic("E-GRAMMAR", "barvak", "v0.1.0-alpha",
      "Epic: Core grammar (v0.1)", ["area:grammar"],
