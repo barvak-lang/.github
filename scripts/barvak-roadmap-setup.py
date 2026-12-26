@@ -2146,6 +2146,20 @@ task("F-REGISTRY1226D", ".github", "Foundations", "E-FOUND",
      interfaces=["scripts/barvak-roadmap-setup.py (registry entries)"],
      verify=[it for it in ITEMS if it["key"] == "F-REGISTRY1226C"][0]["verify"].replace('["G-FUNC", "G-OPS", "G-FLOW", "G-ERR", "V-TYPES", "G-VALUESET", "X-CODEGEN", "S-ANONCOMMA", "S-ACCEPT", "T-SYNTAX", "F-REGISTRY1226C"]', '["G-FUNC", "G-OPS", "G-FLOW", "G-COLL", "G-ERR", "G-VALUESET", "S-RULEEX", "T-SYNTAX", "S-ACCEPT", "E-SPEC01", "F-REGISTRY1226D"]'))
 
+task("F-REGISTRY1226E", ".github", "Foundations", "E-FOUND",
+     "Record the task on keywords as names and the task on a while in chapter 02 (registry only)", ["type:chore", "area:governance"],
+     size="XS", priority="High", blocked_by=["F-REGISTRY1226D"],
+     context="Every registry correction goes in a new branch with its own task (human decision of 2026-12-17). Human decisions of 2026-12-26: G-IMPORTWORD (barvak-lang/barvak#141) also covers a reserved keyword in place of the name of a `let`, of a `const` or of a `fn`, with priority High (https://github.com/barvak-lang/barvak/issues/141#issuecomment-8102385687); and a new task in barvak-lang/spec says in chapter 02 that the condition of a `while` makes known a name that its block assigns (https://github.com/barvak-lang/spec/issues/18#issuecomment-8102385998). It goes after S-RULEEX (barvak-lang/spec#81), and T-SYNTAX (barvak-lang/spec#37), S-ACCEPT (barvak-lang/spec#72) and V-TYPES (barvak-lang/barvak#42) wait for it.",
+     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: the title, the priority, the Context, FR-3, AC-5, AC-6, the Scope, the Interfaces, the Verification and the dependencies of G-IMPORTWORD; the new task S-WHILEKNOWN, which T-SYNTAX, S-ACCEPT and V-TYPES wait for; and the entry of this task.",
+         "FR-2: The pull request changes only the registry: no creation mode and no AGENTS.md; it implements none of the tasks it changes, and its title and body say so."],
+     ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
+         "AC-2: The diff against `develop` touches only `scripts/barvak-roadmap-setup.py`.",
+         "AC-3: The title and body of the pull request say that it records the registry and implements none of the tasks it changes.",
+         "AC-4: No key of the registry appears twice."],
+     scope_out=["Implementing any of the tasks of FR-1"],
+     interfaces=["scripts/barvak-roadmap-setup.py (registry entries)"],
+     verify=[it for it in ITEMS if it["key"] == "F-REGISTRY1226C"][0]["verify"].replace('["G-FUNC", "G-OPS", "G-FLOW", "G-ERR", "V-TYPES", "G-VALUESET", "X-CODEGEN", "S-ANONCOMMA", "S-ACCEPT", "T-SYNTAX", "F-REGISTRY1226C"]', '["G-IMPORTWORD", "S-WHILEKNOWN", "T-SYNTAX", "S-ACCEPT", "V-TYPES", "F-REGISTRY1226E"]'))
+
 task("F-REGISTRY1224", ".github", "Foundations", "E-FOUND",
      "Record the decisions on chapter 02 and what they change in six tasks (registry only)", ["type:chore", "area:governance"],
      size="XS", priority="High", blocked_by=["F-REGISTRY1223F"],
@@ -3274,7 +3288,7 @@ git fetch -q origin && git diff --numstat origin/develop...HEAD   # AC-2: prints
 
 task("T-SYNTAX", "spec", "v0.1.0-alpha", "E-SPEC01",
      "Lightweight syntax test", ["type:spec", "area:grammar"],
-     executor="Human", size="S", priority="High", blocked_by=["S-LEX", "S-LEXRFC17", "S-TYPES", "S-FLOW", "S-FUNC", "S-ANONCOMMA", "S-RULEEX"],
+     executor="Human", size="S", priority="High", blocked_by=["S-LEX", "S-LEXRFC17", "S-TYPES", "S-FLOW", "S-FUNC", "S-ANONCOMMA", "S-RULEEX", "S-WHILEKNOWN"],
      context="Decision of 2026-12-11: test the syntax with developers before the v0.1 grammar is frozen. Chapters 01 to 04 are merged as drafts; this task tests them, incorporates the findings and marks them accepted. The test can wait until the grammar and the validators of v0.1 are done, but it goes before the code generation: barvak-lang/barvak#47 is blocked by this task. Until the test is done, the grammar is not frozen and can change (human decision of 2026-12-24). It replaces the usability test of the original design document with a lighter one. The person who runs the test makes the pull request, or asks an AI session to write it. The review of AC-4 is a comment on it, by a session in the role fhir.",
      fr=["FR-1: 3 to 5 developers solve short tasks using the syntax of chapters 01 to 04. The tasks include counting with a `map` and replacing one item of a list, and the notes of FR-2 say how much each participant misses `delays[0] = 7` and `+=` on an item, which RFC 0017 does not allow (human decision of 2026-12-23). The tasks also give each participant a reason to pass a function to another one, and to use a `nonempty` where a `list` is expected. The notes of FR-2 say who tries to pass a declared function by its name, or the `nonempty` as it is; chapter 02 allows neither (human decision of 2026-12-24).",
          "FR-2: One comment on this issue for each participant, with the record sheet of the material: a row for each task, also when there is nothing to record. Participants are P1, P2, and so on. The comment has no name, contact, employer, programming background, photo, handwriting or any other data about the person, and no list that links a label to a person is kept. Before the session, each participant is told what will be public and agrees, and can stop at any moment. A finding is one of these: an answer that the chapters reject, or that does something else than the task asks (error); a question, a `?` in an answer, or more than one minute without progress (doubt); a form that the participant tried or asked for and the chapters do not allow (missed form). For each missed form, the sheet has a number: 0, did not try it; 1, tried it and accepted the other form; 2, would prefer it; 3, could not go on without help.",
@@ -3371,9 +3385,27 @@ for file in chapters/0[1-4]-*.md; do sed -n 3p "$file"; done | grep -cxF 'Status
 git fetch -q origin && git diff --numstat origin/develop...HEAD   # AC-2: four lines, each one with 0 in the second column
 # Reviewed by the person who reviews the pull request: AC-1, that each example shows its rule, and the rendered Markdown on GitHub.""")
 
+task("S-WHILEKNOWN", "spec", "v0.1.0-alpha", "E-SPEC01",
+     "Chapter 02: a name that a while checks and assigns is known in its block", ["type:spec", "area:types"],
+     size="XS", priority="Medium", blocked_by=["S-TYPES", "S-RULEEX"],
+     context="Chapter 02 (barvak-lang/spec#20) is merged as a draft. In \"Where a value is present\", rule 4 says that the block of a `while` starts with what its condition gives when true, and rule 8 says that the block of a loop starts without the names that the block assigns. For a name that the condition checks and the block assigns, as in `while not current_note.is_none():` with `current_note = next_note` in its block, the chapter does not give the order (m3 of the Ready review of barvak-lang/spec#81, https://github.com/barvak-lang/spec/issues/81#issuecomment-8101934813). A human decided on 2026-12-26 that rule 8 applies first and the condition after it, so the name is known when the block starts. This task goes after barvak-lang/spec#81, because both change chapter 02 (human decision of 2026-12-26).",
+     fr=["FR-1: In the section \"Where a value is present\", rule 8 gets two more lines after its last one, `not known after the loop.`, which does not change. Each has 3 spaces before it, as the other lines of the rule (human decision of 2026-12-26):\n  ```text\n     For a `while`, this rule applies before rule 4. So a name that the block assigns is known when\n     the block starts if the condition gives it when true.\n  ```",
+         "FR-2: The valid block of that section gets one more function, fully typed and with synthetic data, that shows it: its `while` has the condition `not name.is_none()`, and its block reads `name` as a `T` and then assigns a `T?` to it. It can have one more function, which gives that `T?`. Their names are not in that block yet.",
+         "FR-3: Nothing else changes in the chapter."],
+     ac=["AC-1: Rule 8 has the two lines of FR-1, right after `not known after the loop.`.",
+         "AC-2: The diff against `develop` adds lines and removes none, in `chapters/02-types.md`.",
+         "AC-3: The chapter keeps the line `Status: Draft` right after its H1.",
+         "AC-4: The function of FR-2 is in the valid block of the section, and none of its lines has `# error`."],
+     interfaces=["chapters/02-types.md"],
+     verify=r"""npx markdownlint-cli2@0.24.2 chapters/02-types.md; echo "exit=$?"   # lint: "Summary: 0 issues", exit=0
+sed -n 3p chapters/02-types.md | grep -xF 'Status: Draft'   # AC-3: prints "Status: Draft"
+awk '/^### Where a value is present$/{on=1;next} /^#+ /{on=0} on' chapters/02-types.md | grep -A2 -xF -- '   not known after the loop.' | tail -2 | paste -sd'|' | grep -cxF -- '   For a `while`, this rule applies before rule 4. So a name that the block assigns is known when|   the block starts if the condition gives it when true.'   # AC-1: prints 1
+git fetch -q origin && git diff --numstat origin/develop...HEAD   # AC-2: prints one line, with 0 in the second column and chapters/02-types.md
+# Reviewed by the person who reviews the pull request: AC-4, and the rendered Markdown on GitHub.""")
+
 task("S-ACCEPT", "spec", "v0.1.0-alpha", "E-SPEC01",
      "Accept chapters 05 to 07", ["type:spec", "area:grammar"],
-     size="S", priority="Medium", blocked_by=["T-SYNTAX", "S-TESTTRY", "S-EXAMPLES", "S-ERRTYPE", "S-ANONCOMMA", "S-RULEEX"],
+     size="S", priority="Medium", blocked_by=["T-SYNTAX", "S-TESTTRY", "S-EXAMPLES", "S-ERRTYPE", "S-ANONCOMMA", "S-RULEEX", "S-WHILEKNOWN"],
      context="Chapters 05, 06 and 07 are merged as drafts, and no task accepted them. barvak-lang/spec#37 tests chapters 01 to 04 with people and accepts those. A human decided on 2026-12-24 that a small task accepts chapters 05 to 07, with no test with people. It waits for barvak-lang/spec#37, because a finding there can change a rule that these chapters use.",
      fr=["FR-1: Chapters 05, 06 and 07 are read from start to end against chapters 01 to 04 as accepted, against each other and against the accepted RFCs. The pull request has a table with each difference found, with the chapter and the section, or says that there is none.",
          "FR-2: A difference that an accepted chapter or an accepted RFC already decides is corrected in the chapter. Any other one is a question for the stop rule, and nothing is chosen.",
@@ -3697,24 +3729,33 @@ for key, title, spec_dep, fr in GRAMMAR:
          verify=GRAMMAR_VERIFY.get(key))
 
 task("G-IMPORTWORD", "barvak", "v0.1.0-alpha", "E-GRAMMAR",
-     "Grammar: one error for a keyword in an import", ["type:feature", "area:grammar"],
-     size="S", priority="Medium", blocked_by=["G-TEST"],
-     context="A reserved keyword in place of a name in an import can give several errors, because a keyword that starts a declaration makes the parser read one there. With barvak-lang/barvak#140, `import test` gives four errors, and five when another import follows; `import fn` gives two. Each task that adds a declaration to the grammar adds one more case (human decision of 2026-12-26).",
+     "Grammar: one error for a keyword in an import, a let, a const or a fn", ["type:feature", "area:grammar"],
+     size="S", priority="High", blocked_by=["G-TEST", "G-FUNC"],
+     context="A reserved keyword in place of a name in an import can give several errors, because a keyword that starts a declaration makes the parser read one there. With barvak-lang/barvak#140, `import test` gives four errors, and five when another import follows; `import fn` gives two. Each task that adds a declaration to the grammar adds one more case (human decision of 2026-12-26). The name of a `let`, of a `const` or of a `fn` has the same problem. With barvak-lang/barvak#33, 10 of the 95 keywords, such as `test`, give two or three errors there with a simple type, and `let test: str = visit_type` is an invalid example of chapter 01. With a function type, none gives one error: `let rule: fn(int) -> int = fn(day: int) -> int: day` gives eight, because the parser reads a declaration at each `fn`. And the error does not say that the word is a reserved keyword. `fn model(first: int) -> int:` gives one error, which does not say it either (human decision of 2026-12-26).",
      fr=["FR-1: A reserved keyword in place of a name in an import (in the path, in the list of names or after `as`) gives exactly one error, at the keyword, which says that it is a reserved keyword. It covers every keyword of the rule `Keyword`.",
-         "FR-2: When the name is missing before the `import` or the `as` of the line, as in `from import next_slot`, `import as visits` and `from slots import as other_slot`, there is still only one error, at that keyword, and it says that a name is missing."],
+         "FR-2: When the name is missing before the `import` or the `as` of the line, as in `from import next_slot`, `import as visits` and `from slots import as other_slot`, there is still only one error, at that keyword, and it says that a name is missing.",
+         "FR-3: A reserved keyword in place of the name of a `let`, of a `const` or of a `fn` gives exactly one error, at the keyword, which says that it is a reserved keyword and that the name must be another one, as the error of a parameter does (barvak-lang/barvak#33). It covers every keyword of the rule `Keyword`, with any type and any value that the grammar has when this task is done: also a function type, and an anonymous function with a short body or with a block (human decision of 2026-12-26)."],
      ac=["AC-1: A test takes the list of keywords from the rule `Keyword` of the grammar, so that a keyword added later is covered too. For each one, it checks exactly one error, at the keyword, with another import after it, in each of these places: the only part, the first part and the last part of the path of an `import`; the same in the path of a `from`; the only name, the first name and the last name of a list; and after `as`, of a module and of a name.",
          "AC-2: The keyword does not also give the error of a reference with no target. When it is in the path of a `from`, neither do the names of that import. The other references with no target are not counted.",
          "AC-3: Tests cover the three lines of FR-2; an import with two keywords, such as `from slots import test, fn`, which gives one error for each; and `import test` in the block of a `test`, which gives only the error of its place (barvak-lang/barvak#40).",
-         "AC-4: The other wrong forms of an import keep their error and its position, and the output has no warning of Langium about a rule that is ambiguous. In `imports.test.ts`, only the tests with a keyword in place of a name change their message."],
-     scope_out=["The name of a file that is a keyword, such as `src/test.bvk` (barvak-lang/barvak#137). A keyword in place of a name outside an import. The word `print`, which is in the rule `Keyword` until barvak-lang/barvak#34: until then it gives this error too. Anything not listed above."],
-     interfaces=["packages/language/src/barvak.langium (the rules of the imports)",
-                 "packages/language/src/barvak-validator.ts and packages/language/src/parser-messages.ts (the errors of FR-1 and FR-2)",
+         "AC-4: The other wrong forms of an import keep their error and its position, and the output has no warning of Langium about a rule that is ambiguous. In `imports.test.ts`, only the tests with a keyword in place of a name change their message.",
+         "AC-5: A test takes the list of keywords from the rule `Keyword` of the grammar. For each one, as the name of a `let` in a block and of a `const` at the top level, with another statement or declaration after it, it checks exactly one error, at the keyword, with each of these: a basic type and a literal; a function type and a name; a function type and an anonymous function with a short body; and a function type and an anonymous function with a block. The lines `let test`, `let class` and `let workflow` of \"Reserved keywords\" of chapter 01 are tested too. The same for each one as the name of a `fn` at the top level, with no parameters and with one, with another declaration after it.",
+         "AC-6: The other wrong forms of a `let`, of a `const` and of a `fn` keep their error and its position. In the tests that exist, only those with a keyword in place of the name of a `let`, of a `const` and of a `fn` change their message or their number of errors."],
+     scope_out=["The name of a file that is a keyword, such as `src/test.bvk` (barvak-lang/barvak#137). A keyword in place of any other name: the one of a parameter has its error (barvak-lang/barvak#33). A keyword used as a value. The word `print`, which is in the rule `Keyword` until barvak-lang/barvak#34: until then it gives this error too. Anything not listed above."],
+     interfaces=["packages/language/src/barvak.langium (the rules of the imports, and the name of a `let`, of a `const` and of a `fn`)",
+                 "packages/language/src/barvak-validator.ts and packages/language/src/parser-messages.ts (the errors of FR-1 to FR-3)",
                  "packages/language/src/barvak-module.ts and packages/language/src/barvak-scope.ts (only for AC-2)",
-                 "packages/language/test/parsing/imports.test.ts"],
-     verify=r"""pnpm install && pnpm build && pnpm lint && pnpm test; echo "exit=$?"   # AC-1 to AC-4: exit=0
+                 "packages/language/test/parsing/imports.test.ts",
+                 "packages/language/test/parsing/declarations.test.ts and packages/language/test/parsing/functions.test.ts (FR-3), and the other tests of packages/language/test/parsing only where they expect the old error of a keyword as the name of a `let`, of a `const` or of a `fn`"],
+     verify=r"""pnpm install && pnpm build && pnpm lint && pnpm test; echo "exit=$?"   # AC-1 to AC-6: exit=0
 d=$(mktemp -d); count() { printf '%s\n\nfn main() -> none:\n    print("Late")\n' "$1" > "$d/a.bvk"; node packages/cli/bin/cli.js run "$d/a.bvk" 2>&1 | grep -c 'a\.bvk:'; }
 for line in 'import test' 'import fn' 'import import' 'import scheduling.test' 'from test import next_slot' 'import as visits'; do echo "$(count "$line") $line"; done   # AC-1, AC-2, AC-3: prints 1 before each line
 printf 'import test\n\nfn main() -> none:\n    print("Late")\n' > "$d/a.bvk"; node packages/cli/bin/cli.js run "$d/a.bvk" 2>&1 | grep -c 'a\.bvk:1:8: .*reserved keyword'   # AC-1: prints 1
+for line in 'const rule: int = 3' 'const test: fn(int) -> int = fn(day: int) -> int: day' 'const fn: fn(int) -> int = fn(day: int) -> int: day'; do echo "$(count "$line") $line"; done   # AC-5: prints 1 before each line
+block() { printf 'test "a visit":\n    %s\n\nfn main() -> none:\n    print("Late")\n' "$1" > "$d/a.bvk"; node packages/cli/bin/cli.js run "$d/a.bvk" 2>&1 | grep -c 'a\.bvk:'; }
+for line in 'let test: str = "late"' 'let rule: fn(int) -> int = fn(day: int) -> int: day' 'let fn: fn(int) -> int = fn(day: int) -> int: day'; do echo "$(block "$line") $line"; done; node packages/cli/bin/cli.js run "$d/a.bvk" 2>&1 | grep -c 'a\.bvk:2:9: .*reserved keyword'   # AC-5: prints 1 before each line, and 1
+count $'fn model(first: int) -> int:\n    pass'; node packages/cli/bin/cli.js run "$d/a.bvk" 2>&1 | grep -c 'a\.bvk:1:4: .*reserved keyword'   # AC-5: prints 1 and 1
+count $'fn test() -> none:\n    pass'   # AC-5: prints 1
 git fetch -q origin && git diff --name-only origin/develop...HEAD   # only the files of Interfaces""")
 
 epic("E-VALID", "barvak", "v0.1.0-alpha",
@@ -3725,7 +3766,7 @@ epic("E-VALID", "barvak", "v0.1.0-alpha",
 
 VALID = [
     ("V-TYPES", "Type checker: assignability, none-safety and collections",
-     ["G-DECL", "G-FUNC", "G-OPS", "G-COLL", "G-FLOW", "G-LOOPS", "G-ERR", "V-NAMES"],
+     ["G-DECL", "G-FUNC", "G-OPS", "G-COLL", "G-FLOW", "G-LOOPS", "G-ERR", "V-NAMES", "S-WHILEKNOWN"],
      ["FR-1: Type of every expression computed; assignment, argument and return compatibility checked per chapter 02, with the types of each operator and `int` with `float` as RFC 0016 defines them, and the types of the date and time literals and of the operations that change a collection as RFC 0017 defines them. A condition and the operands of `and`, `or` and `not` are `bool`; the variable of a `for` has exactly the type of the items or keys; and chapter 03 (barvak-lang/spec#21) says which form of `return` a function accepts. A visible name of the wrong kind is an error: a declaration that is not a type used as a type, a name that is not a value set in `Code[…]`, and a type, an error or a value set used as a value. A name with an error of barvak-lang/barvak#138 has no type, and gives no second error.",
       "FR-2: The rules of \"Absent values\" of RFC 0016: where a value is known to be present, and reading a `T?` as a `T` anywhere else is an error; errors for `== none` and `!= none`, for `==` and `!=` between two `T?` with none known to be present, for `==`, `!=` and `in` on a type that contains a `T?`, and for a `T?` in the items of a `set` or the keys of a `map`. After an `expect`, the names assigned in its block are not known to be present, as after a `try` (FR-3 of chapter 07, barvak-lang/spec#25).",
       "FR-3: The calls of chapter 04 (barvak-lang/spec#22, FR-4 and FR-5): the errors of matching arguments with parameters, also an argument without a name after a named one, named arguments where there are none, what can be called, and a call that gives `none` used as a value. The name of a declared `fn` used as a value is an error (chapter 02)."]),
