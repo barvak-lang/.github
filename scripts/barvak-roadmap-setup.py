@@ -2094,7 +2094,7 @@ task("F-REGISTRY1226A", ".github", "Foundations", "E-FOUND",
      "Record the decisions on let and const, and the task on errors as types (registry only)", ["type:chore", "area:governance"],
      size="XS", priority="High", blocked_by=["F-REGISTRY1224M"],
      context="Every registry correction goes in a new branch with its own task (human decision of 2026-12-17). Human decisions of 2026-12-26: the Ready review of G-DECL (barvak-lang/barvak#32, https://github.com/barvak-lang/barvak/issues/32#issuecomment-8049544643) is approved with option (a) in D1 to D3 and m2, and with the texts of B1 to B4 and m1 to m4; and a new task in barvak-lang/spec says that an error of another module can be a type.",
-     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: G-DECL, with the texts of its Ready review, which waits for G-TEST; G-FUNC, G-OPS, G-FLOW, G-LOOPS, G-COLL and G-VALUESET, which wait for G-DECL; AC-2 of G-FUNC and of G-LOOPS, on a missing type; AC-3 of G-ERR; FR-1 of V-RULES; FR-2 and FR-3 of V-NAMES; the new task S-ERRTYPE; and the entry of this task.",
+     fr=["FR-1: `develop` gets the registry changes applied on GitHub from this branch: G-DECL, with the texts of its Ready review, which waits for G-TEST; G-FUNC, G-OPS, G-FLOW, G-LOOPS, G-COLL and G-VALUESET, which wait for G-DECL; AC-2 of G-FUNC and of G-LOOPS, on a missing type; AC-3 of G-ERR; FR-1 of V-RULES; FR-2 and FR-3 of V-NAMES; the new task S-ERRTYPE; S-ACCEPT, which waits for S-ERRTYPE; and the entry of this task.",
          "FR-2: The pull request changes only the registry: no creation mode and no AGENTS.md; it implements none of the tasks it changes, and its title and body say so."],
      ac=["AC-1: For every entry of FR-1, the issue body on GitHub is equal to what the script renders from the branch.",
          "AC-2: The diff against `develop` touches only `scripts/barvak-roadmap-setup.py`.",
@@ -2102,7 +2102,7 @@ task("F-REGISTRY1226A", ".github", "Foundations", "E-FOUND",
          "AC-4: No key of the registry appears twice."],
      scope_out=["Implementing any of the tasks of FR-1"],
      interfaces=["scripts/barvak-roadmap-setup.py (registry entries)"],
-     verify=[it for it in ITEMS if it["key"] == "F-REGISTRY1224M"][0]["verify"].replace('["T-SYNTAX", "G-DECL", "G-FUNC", "G-OPS", "G-FLOW", "G-LOOPS", "G-COLL", "G-VALUESET", "G-TEST", "G-ERR", "X-CODEGEN", "F-REGISTRY1224M"]', '["G-DECL", "G-FUNC", "G-OPS", "G-FLOW", "G-LOOPS", "G-COLL", "G-VALUESET", "G-ERR", "V-RULES", "V-NAMES", "S-ERRTYPE", "F-REGISTRY1226A"]'))
+     verify=[it for it in ITEMS if it["key"] == "F-REGISTRY1224M"][0]["verify"].replace('["T-SYNTAX", "G-DECL", "G-FUNC", "G-OPS", "G-FLOW", "G-LOOPS", "G-COLL", "G-VALUESET", "G-TEST", "G-ERR", "X-CODEGEN", "F-REGISTRY1224M"]', '["G-DECL", "G-FUNC", "G-OPS", "G-FLOW", "G-LOOPS", "G-COLL", "G-VALUESET", "G-ERR", "V-RULES", "V-NAMES", "S-ERRTYPE", "S-ACCEPT", "F-REGISTRY1226A"]'))
 
 task("F-REGISTRY1224", ".github", "Foundations", "E-FOUND",
      "Record the decisions on chapter 02 and what they change in six tasks (registry only)", ["type:chore", "area:governance"],
@@ -3299,7 +3299,7 @@ git fetch -q origin && git diff --numstat origin/develop...HEAD   # AC-2: prints
 
 task("S-ACCEPT", "spec", "v0.1.0-alpha", "E-SPEC01",
      "Accept chapters 05 to 07", ["type:spec", "area:grammar"],
-     size="S", priority="Medium", blocked_by=["T-SYNTAX", "S-TESTTRY", "S-EXAMPLES"],
+     size="S", priority="Medium", blocked_by=["T-SYNTAX", "S-TESTTRY", "S-EXAMPLES", "S-ERRTYPE"],
      context="Chapters 05, 06 and 07 are merged as drafts, and no task accepted them. barvak-lang/spec#37 tests chapters 01 to 04 with people and accepts those. A human decided on 2026-12-24 that a small task accepts chapters 05 to 07, with no test with people. It waits for barvak-lang/spec#37, because a finding there can change a rule that these chapters use.",
      fr=["FR-1: Chapters 05, 06 and 07 are read from start to end against chapters 01 to 04 as accepted, against each other and against the accepted RFCs. The pull request has a table with each difference found, with the chapter and the section, or says that there is none.",
          "FR-2: A difference that an accepted chapter or an accepted RFC already decides is corrected in the chapter. Any other one is a question for the stop rule, and nothing is chosen.",
